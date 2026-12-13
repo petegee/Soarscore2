@@ -7,12 +7,8 @@ using Xunit;
 
 namespace Soarscore.Domain.Tests;
 
-/// <summary>
-/// Property-based tests for PhaseAggregator's drop-worst logic (LADR-0003:
-/// CsCheck, for scoring-engine invariants). Every drop policy here has no
-/// gates, so "first matching policy wins" always matches — the gate itself
-/// is exercised separately in Drop_policy_with_unmet_gate_is_skipped.
-/// </summary>
+/// <summary>Properties of PhaseAggregator's drop-worst logic. These drop policies have no
+/// gates; the gate is covered by Drop_policy_with_unmet_gate_is_skipped.</summary>
 public class PhaseAggregatorPropertyTests
 {
     private static readonly Gen<decimal> ScoreValue =
@@ -115,22 +111,10 @@ public class PhaseAggregatorPropertyTests
         });
     }
 
-    // ---------------------------------------------------- bounds (WI-5 #4)
+    // ---------------------------------------------------- bounds
 
-    /// <summary>
-    /// WI-5 invariant 4 (kanban/completed/scoring-steel-thread-plan.md): the phase
-    /// aggregate never exceeds the sum of every task-round score, and never
-    /// falls below the sum of the best (n - dropCount) of them. Stated over
-    /// NON-NEGATIVE scores, unlike ScoreValue's -100..100 range above: with a
-    /// negative score in the mix, dropping the WORST (most negative) score
-    /// can raise the aggregate past the full sum, which is correct behaviour,
-    /// not a violation — a raw score reaching this stage is never negative in
-    /// practice (a task's own rounding/clamping floors it before
-    /// aggregation), so the bound is checked over the domain it actually
-    /// holds for. The tests above already cover conservation and
-    /// worst-first-dropped for both dimensions; this is the literal ≤ / ≥
-    /// bound the plan names, checked separately rather than folded in.
-    /// </summary>
+    /// <summary>The aggregate lies between the best (n - dropCount) sum and the full sum, for non-negative
+    /// scores only: dropping a negative worst score can legitimately raise the total.</summary>
     private static readonly Gen<decimal> NonNegativeScoreValue = Gen.Int[0, 10_000].Select(i => i / 100m);
 
     [Fact]
@@ -206,19 +190,8 @@ public class PhaseAggregatorPropertyTests
         });
     }
 
-    // ------------------------------------------------ WI-6 arbitrary bounds
-    // rem_scoring-test-coverage-gaps.md WI-6: the bounds above are stated over
-    // a 2–6 round generator with the task count hard-wired at two, so a mutant
-    // that only misbehaves on larger phases (or a phase with a single task, or
-    // five) survives them. These two properties state the SAME bounds over
-    // arbitrary round counts (2–20) and arbitrary tasks per round (1–5) — the
-    // invariants named in the story's Test plan:
-    //   PhaseAggregator_drop_worst_conservation_bounds_hold_for_arbitrary_round_counts
-    //   PhaseAggregator_drop_worst_conservation_bounds_hold_for_arbitrary_tasks_per_round
-    // The bounds are checked over non-negative scores (see the note on
-    // NonNegativeScoreValue above — a raw score is never negative in practice,
-    // and with negatives in the mix dropping the worst can legitimately raise
-    // the aggregate past the full sum).
+    // ------------------------------------------------ arbitrary bounds
+    // The same bounds over 2-20 rounds and 1-5 tasks per round, with non-negative scores.
 
     [Fact]
     public void PhaseAggregator_drop_worst_conservation_bounds_hold_for_arbitrary_round_counts()

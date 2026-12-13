@@ -1,10 +1,5 @@
-// authentication-and-authorisation.md WI-7. The plain RenamePerson
-// read→fold→decide→append template: GrantRole's decide (WI-3) refuses a role
-// the person already holds (person.roleAlreadyHeld); the handler only loads,
-// decides and appends — no role logic lives here. D3's bootstrap grant is
-// LinkSignIn's business, deliberately not this command's: an organiser
-// granting a held role is a mistake worth surfacing, while a re-sign-in must
-// stay silent.
+// No role logic here: the decide refuses a held role. The bootstrap grant is LinkSignIn's,
+// where a repeat must stay silent.
 
 using Soarscore.Application.Auth;
 using Soarscore.Application.Common.People;

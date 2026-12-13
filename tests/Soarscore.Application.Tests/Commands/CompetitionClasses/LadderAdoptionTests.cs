@@ -8,11 +8,8 @@ using static Soarscore.Application.Tests.Common.CompetitionClasses.ClassDefiniti
 
 namespace Soarscore.Application.Tests.Commands.CompetitionClasses;
 
-/// <summary>
-/// Adoption check 27 and the seed-JSON round trip for the ladder flight
-/// selection. A test-only class stands in for a real one: nothing is added to
-/// the seed catalogue.
-/// </summary>
+/// <summary>Adoption check 27 and the seed-JSON round trip for ladder flight selection, on a
+/// test-only class.</summary>
 public class LadderAdoptionTests
 {
     private static ClassDefinition LadderClass(

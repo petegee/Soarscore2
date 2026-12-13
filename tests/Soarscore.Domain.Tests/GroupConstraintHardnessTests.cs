@@ -1,9 +1,5 @@
-// kanban/completed/should-level-minima-warn-dont-refuse.md WI-1.
-//
-// The hardness datum (GroupConstraint.MinEnforcement) is vocabulary +
-// resolution + JSON only: absent behaves exactly as today (Shall), present
-// resolves and round-trips. No decide reads it yet (WI-2), no seed sets it
-// yet (WI-3).
+// MinEnforcement is vocabulary, resolution and JSON: absent resolves to Shall,
+// present resolves and round-trips.
 
 using System.Collections.Immutable;
 using System.Text.Json;

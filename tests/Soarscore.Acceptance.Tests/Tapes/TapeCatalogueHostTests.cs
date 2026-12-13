@@ -1,10 +1,5 @@
-// ss_tape-catalogue-on-the-wire.md WI-3/WI-5 — the host policy's own tests.
-// TapeCatalogueHost is deployment policy around TapeCatalogueLoader's
-// mechanics; these Facts drive the host directly (in-memory configuration, a
-// bare ServiceCollection — no WebApplicationFactory, no store, no fixture),
-// pinning the gate scheme: disabled stays empty, a missing directory warns
-// and skips with an EMPTY catalogue, a defective file fails fast naming it,
-// and re-boot reloads from disk as a safe no-op.
+// TapeCatalogueHost's gate, driven without a web host: disabled stays empty, a missing directory
+// warns and skips, a defective file fails fast naming it, and re-boot reloads safely.
 
 using AwesomeAssertions;
 using Microsoft.Extensions.Configuration;
@@ -51,9 +46,7 @@ public sealed class TapeCatalogueHostTests
     [Fact]
     public async Task The_directory_defaults_under_the_corpus_directory()
     {
-        // No SeedTapesDirectory set and no SeedCorpusDirectory pointing at the
-        // repo (a bare base directory): the host looks under <base>/seed/tapes,
-        // finds nothing, and starts empty rather than failing.
+        // With no directory configured the host looks under <base>/seed/tapes and starts empty.
         var (host, catalogue) = BuildHost([]);
 
         await host.StartAsync(TestContext.Current.CancellationToken);

@@ -1,12 +1,5 @@
-// WI-1 of tape-points-landing-seeds.md — the composition function, proven
-// against the shipped corpus without a duplicate table in a test.
-//
-// Every award table below is extracted from Corpus.All definitions, and every
-// instrument snapshot is mapped from the WI-2 tape catalogue (TapeMapping) —
-// no landing table and no tape scale is re-transcribed here. The sweep oracle
-// (DirectAward) reads the class table at an in-band distance; the pinned
-// anchors beside it are the story's owner-supplied screenshot values, cited,
-// not a table.
+// The composition function against the shipped corpus: tables and tapes are read from
+// Corpus.All and the tape catalogue, never re-transcribed.
 
 using AwesomeAssertions;
 using Soarscore.Domain.PublishedClassDefinition;
@@ -51,11 +44,7 @@ public class TapeCompositionTests
         _ => null,
     };
 
-    /// <summary>
-    /// The class table read at one distance: the first row whose upper bound
-    /// covers it. Test-local oracle — the same walk the distance path
-    /// evaluates — throwing past a bounded-final table rather than guessing.
-    /// </summary>
+    /// <summary>Test-local oracle: the first row covering the distance, throwing past a bounded table.</summary>
     private static decimal DirectAward(IReadOnlyList<LookupRow> rows, decimal distance)
     {
         foreach (var row in rows)
@@ -73,11 +62,7 @@ public class TapeCompositionTests
 
     private static ReadingScale AlesMetreTape() => SeedTapeNzAlesM10M.Definition.ToReadingScale();
 
-    /// <summary>
-    /// The generic tape-measure snapshot, mapped from the WI-2 catalogue
-    /// (TapeMapping) — no landing table and no tape scale is re-transcribed
-    /// here either.
-    /// </summary>
+    /// <summary>The generic tape-measure snapshot, mapped from the tape catalogue.</summary>
     private static ReadingScale TapeMeasure() => SeedTapeMeasure.Definition.ToReadingScale();
 
     // ---------------------------------------------------------------- identity
@@ -91,9 +76,7 @@ public class TapeCompositionTests
         var composed = TapeComposition.Compose(tape, unit, lookup.Rows);
         composed.IsSuccess.Should().BeTrue(composed.Code);
 
-        // 23 marks plus the distinguished off-the-tape reading — derived
-        // counts, not literals: the reading looks like points because the
-        // composition is the identity (story §The arithmetic that settles it).
+        // 23 marks plus the off-the-tape reading, as derived counts.
         composed.Value.Awards.Should().HaveCount(tape.Marks.Length + 1);
         foreach (var award in composed.Value.Awards)
         {
@@ -119,10 +102,7 @@ public class TapeCompositionTests
     [Fact]
     public void F3B_side_tape_is_identity_over_the_F3B_table()
     {
-        // The F3B side is F3B.2.3 d read backwards (owner-confirmed printed in
-        // points, 2026-09-09), so composing it with its own table is the
-        // identity — the same coincidence that makes F3J readings look like
-        // points, now witnessed for F3B.
+        // F3B.2.3 d read backwards, printed in points, so composing it with its own table is the identity.
         var (lookup, unit) = LandingLookup("20-f3b");
         var tape = NzF3BSide();
 
@@ -156,9 +136,8 @@ public class TapeCompositionTests
         var composed = TapeComposition.Compose(tape, unit, lookup.Rows);
         composed.IsSuccess.Should().BeTrue(composed.Code);
 
-        // Row-for-row against the corpus oracle: each reading resolves to the
-        // class table's own award at an in-band distance (the mark's inclusive
-        // upper bound, the last mark's end plus one for the terminal band).
+        // Each reading resolves to the class table's award at the mark's upper bound (last end + 1
+        // for the terminal band).
         var lastUpTo = tape.Marks[^1].UpTo;
         foreach (var mark in tape.Marks)
         {
@@ -169,8 +148,7 @@ public class TapeCompositionTests
         TapeComposition.Resolve(tape, unit, lookup.Rows, tape.OffScaleReading!.Value).Value
             .Should().Be(DirectAward(lookup.Rows, lastUpTo + 1m), "off-the-tape reading");
 
-        // Owner anchors from the story's verified arithmetic table
-        // (tape-points-landing-seeds.md §The arithmetic that settles it).
+        // Anchors from verified arithmetic.
         TapeComposition.Resolve(tape, unit, lookup.Rows, 100m).Value.Should().Be(50m);
         TapeComposition.Resolve(tape, unit, lookup.Rows, 95m).Value.Should().Be(45m);
         TapeComposition.Resolve(tape, unit, lookup.Rows, 90m).Value.Should().Be(40m);
@@ -181,9 +159,7 @@ public class TapeCompositionTests
     [Fact]
     public void F3J_side_tape_reproduces_F3B_enter_points_row_for_row()
     {
-        // Verified row-for-row against gliderscore/f3b-enter-points.png since
-        // 2026-09-09 (previously owner-description-only): 30-90 in fives plus
-        // 91-95 -> 95 and 96-100 -> 100.
+        // F3B tape: 30-90 in fives, then 91-95 -> 95 and 96-100 -> 100.
         var (lookup, unit) = LandingLookup("20-f3b");
         var tape = NzF3JSide();
 
@@ -210,12 +186,8 @@ public class TapeCompositionTests
 
     // ---------------------------------------------------------------- refusals
 
-    /// <summary>
-    /// The shipped F3B side (TapeCorpus seeds it since the 2026-09-09 owner
-    /// evidence: printed in points, gliderscore/f3b-enter-points.png). Its
-    /// {1 ... 15} boundaries straddle F3J's 0.2-granular awards — that side of
-    /// the tape cannot score this class.
-    /// </summary>
+    /// <summary>The shipped F3B side (printed in points): its {1 ... 15} boundaries straddle
+    /// F3J's 0.2-granular awards, so it cannot score that class.</summary>
     private static ReadingScale ShippedF3BSide() => NzF3BSide();
 
     [Fact]
@@ -240,9 +212,7 @@ public class TapeCompositionTests
     [Fact]
     public void Metre_tape_cannot_score_ALES_N_or_P()
     {
-        // The shipped ALES M instrument (no off-tape reading — the catalogue
-        // is honest about the tape ending at 10 m) against the N/P tables,
-        // whose 25-point boundary at 15 m lies past its last mark.
+        // ALES M has no off-tape reading and ends at 10 m, short of the N/P 25-point boundary at 15 m.
         var tape = AlesMetreTape();
         tape.OffScaleReading.Should().BeNull("the catalogue defines no beyond-the-tape reading");
         var (nzN, nzNUnit) = LandingLookup("83-nz-n-ales123");
@@ -261,9 +231,7 @@ public class TapeCompositionTests
     [Fact]
     public void Metre_tape_cannot_score_F3J()
     {
-        // Seed-cited (SeedTapeNzAlesM10m header): the 0.2 m award steps
-        // straddle the 1 m marks — reading 1 means [0, 1], which F3J splits
-        // five ways.
+        // F3J's 0.2 m award steps straddle the 1 m marks: reading 1 means [0, 1].
         var tape = AlesMetreTape();
         var (f3J, unit) = LandingLookup("50-f3j");
 
@@ -295,10 +263,7 @@ public class TapeCompositionTests
     [Fact]
     public void Tape_measure_is_identity_over_the_NZ_M_table()
     {
-        // Positive control: the generic centimetre scale reads metres, so
-        // composing it with a distance-keyed table is the identity — the
-        // same coincidence that makes the ALES M metre tape compose, now
-        // witnessed at centimetre grain (kanban/completed/tape-measure-scale.md).
+        // Positive control: the centimetre scale reads metres, so composition is the identity.
         var tape = TapeMeasure();
         var (nzM, unit) = LandingLookup("80-nz-m-ales200");
 
@@ -316,9 +281,7 @@ public class TapeCompositionTests
     [Fact]
     public void Tape_measure_off_scale_zero_resolves_to_no_bonus()
     {
-        // An entered 0.0 is not a mark — the first mark is above 0 — so it
-        // is the off-scale reading denoting (15, inf) → 0 points through the
-        // existing OffScaleReading machinery, no engine change.
+        // An entered 0.0 is below the first mark, so it is off-scale: (15, inf) gives 0 points.
         var tape = TapeMeasure();
         tape.OffScaleReading.Should().Be(0m);
         tape.Marks[0].UpTo.Should().Be(0.01m, "the first mark is above 0");
@@ -329,9 +292,7 @@ public class TapeCompositionTests
     [Fact]
     public void Tape_measure_refuses_a_unitless_metric()
     {
-        // As for every metre scale: a lookup over a unitless metric (e.g.
-        // the F5K flight.sequence tables) cannot be scored off a tape that
-        // reads in metres — never guess an instrument.
+        // A lookup over a unitless metric (flight.sequence) cannot be scored off a metre tape.
         var (lookup, _) = LandingLookup("50-f3j");
         var tape = TapeMeasure();
 

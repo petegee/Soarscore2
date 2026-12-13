@@ -1,7 +1,5 @@
-// kanban/completed/class-definition-adoption-steel-thread-plan.md WI-1. A fixture
-// just inside each ceiling passes; one just outside is rejected with a stable
-// code. Corpus.All is also checked to sit inside every limit — the ceilings
-// were set relative to those actuals in the first place.
+// Just inside each ingestion ceiling passes, just outside is rejected with a stable code, and
+// every seed class sits inside every limit.
 
 using AwesomeAssertions;
 using Soarscore.Application.Commands.CompetitionClasses;

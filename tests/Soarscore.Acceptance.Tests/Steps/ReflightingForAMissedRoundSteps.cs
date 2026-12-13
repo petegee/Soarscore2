@@ -1,51 +1,5 @@
-// kanban/completed/reflight-aggregate-destination.md WI-3 ("Acceptance BDD,
-// parallel with WI-4") — step definitions for
-// Features/ReflightingForAMissedRound.feature. Every step drives real HTTP
-// against the real Soarscore.Api (AcceptanceFixture.Client), the same
-// discipline ClosingACompetitionSteps.cs established and
-// ReflightingAGroupSteps.cs follows.
-//
-// A self-contained [Binding] class with its own Given/When/Then phrasing:
-// Reqnroll binds step regexes assembly-wide, so a regex shared verbatim across
-// two Binding classes is an ambiguous match (ClosingACompetitionSteps.cs's own
-// header). Nothing here reuses another Steps class's phrasing — the ordinary-
-// reflight scenario deliberately mirrors ReflightingAGroupSteps's shape with
-// different words, and even "the open is refused because ..." had to be
-// reworded (CapturingAScoreSteps.cs owns that literal).
-//
-// Two corpus classes, each where it belongs:
-//   - 30-f5j hosts the scored make-up scenarios. A make-up's cell keys to the
-//     destination round's walked slot at the HOSTING task-round's
-//     (ordinal, task code) — D7's score.reflightDestinationTaskMismatch — and
-//     F5J is a fixed-sequence single-task class, so every round's task-round
-//     is (1, "D") and a make-up across rounds resolves. 10-f3k cannot host a
-//     scored make-up: its catalogue-choice draw requires a different task
-//     every round (RequireDistinctTaskPerRound, F3K.10), so no destination
-//     round ever holds the hosting task's slot and the law refuses the shape.
-//     F5J is also the class of the story's richer corpus witness
-//     (f5j-hawkes-bay-trials, comp 135). The scored scenarios assert the
-//     leaderboard total, which is exact only when every round cell is: the
-//     make-up's normalised score lands in the missed round's slot (not a
-//     synthesised zero), the hosting-round cells are untouched, and no drop
-//     fires (F5J's discard gate needs 5 completed rounds; 3 are flown).
-//   - 10-f3k hosts the write-side refusals and the ordinary-reflight
-//     regression. The distinct-task draw makes the handler's D8 destination
-//     lookups skip (the destination round's task-round carries a different
-//     task code), so each refusal code fires deterministically from the
-//     decide; scenario 4 needs no flights at all. Scenario 7 re-proves the
-//     same-round Original+Entitled collapse (F3K.9.6 Replacement) that
-//     ReflightingAGroup has always scored, now under the destination-aware
-//     law with no counts-for anywhere.
-//
-// Flight-time conventions, identical to those files':
-//   - F5J (ClosingACompetitionSteps.cs's): constant time per competitor
-//     across rounds (250..500 by group position), every metric but flightTime
-//     contributing zero, so raw == flightTime and each round cell is exactly
-//     2 * flightTime (winner 500). A make-up's flight is captured in the
-//     hosting round's own group below the 500 s winner, so the group's
-//     normalisation basis — and every other competitor's cell — is untouched.
-//   - F3K (ReflightingAGroupSteps.cs's): winner 300, every time divides 300,
-//     so each normalised score is the whole number 1000 * raw / 300.
+// Make-ups use F5J: one task every round, so the slot resolves. F3K's distinct tasks (F3K.10)
+// suit the refusals and Replacement (F3K.9.6). F5J times 250..500 (winner 500); F3K winner 300.
 
 using System.Net;
 using System.Net.Http.Json;
@@ -97,9 +51,7 @@ public sealed class ReflightingForAMissedRoundSteps
     [Given(@"^an F3K competition of (\d+) competitors has (\d+) rounds drawn for tasks A, B and D$")]
     public async Task GivenAnF3KCompetitionHasRoundsDrawnForTasksAbAndD(int competitorCount, int rounds)
     {
-        // The drawn round count must equal the task list below: F3K's
-        // catalogue-choice draw demands a distinct task per round
-        // (drawPhase.taskSelectionNotDistinct otherwise).
+        // F3K's catalogue-choice draw demands a distinct task per round, so the counts must match.
         rounds.Should().Be(3);
         await CreateCompetitionAsync(F3KDefinition, isF3K: true, "Makeup F3K", competitorCount, rounds, ["A", "B", "D"], firstTime: 300m, step: -30m);
     }
@@ -141,10 +93,8 @@ public sealed class ReflightingForAMissedRoundSteps
     {
         var group = await SingleGroupAsync(hostingRoundOrdinal);
 
-        // The comp-135 shape: the pilot's Original plus two Entitled make-ups
-        // live in one task-round, each destination slot holding exactly one
-        // candidate. 200 s -> 400 and 300 s -> 600 against the 500 s winner —
-        // both below the winner's raw, so the group's basis is untouched.
+        // The Original and two Entitled make-ups share one task-round, one candidate per slot:
+        // 200 s -> 400 and 300 s -> 600 against the 500 s winner, leaving its basis untouched.
         await CaptureFlightAsync(
             hostingRoundOrdinal, group.Id, this.makeUpPilot, 200m,
             ReflightRole.Entitled, firstDestination, $"Round {firstDestination} launch equipment fault");
@@ -196,10 +146,8 @@ public sealed class ReflightingForAMissedRoundSteps
     [When("^the CD attempts to open an original entry for the drawn pilot into the other group$")]
     public async Task WhenTheCdAttemptsToOpenAnOriginalEntryIntoTheOtherGroup()
     {
-        // A 12-competitor F5J field draws to two groups of 6 — the drawn-check
-        // relaxation (D5) lifts the requirement for reflight-role entries
-        // only, so an Original into the group the pilot was not drawn into
-        // must still refuse exactly as before.
+        // A 12-pilot F5J field draws two groups of 6; only reflight roles skip the drawn check,
+        // so an Original into the wrong group is still refused.
         var groups = await ResolveGroupsAsync(1);
         groups.Should().HaveCount(2);
 
@@ -215,9 +163,7 @@ public sealed class ReflightingForAMissedRoundSteps
         var group = await SingleGroupAsync(1);
         var winner = this.flightTimeByCompetitor.MaxBy(kv => kv.Value).Key;
 
-        // The ordinary reflight shape: role Entitled, NO counts-for, NO
-        // reason — the destination datum is absent, so the entry counts for
-        // its own round and the collapse is the class rule verbatim.
+        // Role Entitled with no counts-for or reason: the entry counts for its own round.
         await CaptureFlightAsync(1, group.Id, winner, 150m, ReflightRole.Entitled, null, null);
     }
 
@@ -230,12 +176,8 @@ public sealed class ReflightingForAMissedRoundSteps
         var score = view.Scores.Single(s => s.CompetitorRef == this.makeUpPilot);
         score.Disqualified.Should().BeFalse();
 
-        // The make-up normalises within its HOSTING group (round 2's, against
-        // its 500 s winner): 300 s -> 600. The pilot's own rounds 2 and 3
-        // score 2 * 250 = 500 each. A synthesised zero in the missed slot (or
-        // the make-up cell silently dropped) would total 1000; the make-up
-        // wrongly collapsing into its hosting round would total 1100. Only
-        // the faithful 600 + 500 + 500 proves the destination slot filled.
+        // The make-up normalises in its hosting group (300 s -> 600) and fills the missed slot.
+        // 600 + 500 + 500 only; a zero or dropped cell gives 1000, a collapse 1100.
         var expected = 1000m * 300m / 500m + 2 * 2m * this.flightTimeByCompetitor[this.makeUpPilot];
         score.Score.Should().Be(expected);
         score.Score.Should().Be(1600m);
@@ -263,11 +205,8 @@ public sealed class ReflightingForAMissedRoundSteps
         var score = view.Scores.Single(s => s.CompetitorRef == this.makeUpPilot);
         score.Disqualified.Should().BeFalse();
 
-        // Round 3 hosts the pilot's Original and both make-ups, every entry
-        // normalising against the group's 500 s winner: 200 s -> 400 into
-        // round 1's slot, 300 s -> 600 into round 2's slot, and the Original
-        // 250 s -> 500 in round 3. Zeros in the missed slots would total 500;
-        // only 400 + 600 + 500 proves both destination slots filled.
+        // Round 3 hosts the Original (500) and both make-ups (400, 600), normalised to 500 s.
+        // Only 400 + 600 + 500 proves both missed slots filled.
         var expected = 1000m * 200m / 500m + 1000m * 300m / 500m + 2m * this.flightTimeByCompetitor[this.makeUpPilot];
         score.Score.Should().Be(expected);
         score.Score.Should().Be(1500m);
@@ -305,10 +244,7 @@ public sealed class ReflightingForAMissedRoundSteps
         var score = view.Scores.Single(s => s.CompetitorRef == winner);
         score.Disqualified.Should().BeFalse();
 
-        // EntitledScores is Replacement (F3K.9.6): the re-flight's 500
-        // (1000 * 150 / 300) is official even though the original scored a
-        // better 1000 — the no-destination law the counts-for datum changed
-        // nothing about.
+        // F3K.9.6 Replacement: the re-flight's 500 (1000 * 150 / 300) stands over the better 1000.
         score.Score.Should().Be(1000m * 150m / 300m);
         score.Score.Should().Be(500m);
     }
@@ -346,9 +282,7 @@ public sealed class ReflightingForAMissedRoundSteps
         var contentHash = await ApiClient.PostCommandAsync<string>(
             Client, "/publish-class-definition", new PublishClassDefinition(definition));
 
-        // A hyphen-free GUID slug — the same discipline every Steps class uses
-        // to keep scenarios sharing one database from colliding
-        // (Person.IsPlausibleEmail rejects whitespace).
+        // A hyphen-free GUID slug keeps scenarios apart; Person email rejects whitespace.
         var slug = Guid.NewGuid().ToString("N");
         this.competitionId = await ApiClient.PostCommandAsync<CompetitionId>(
             Client,
@@ -380,13 +314,8 @@ public sealed class ReflightingForAMissedRoundSteps
         // D4: flights require an accepted draw.
         await ApiClient.PostCommandAsync<CompetitionId>(Client, "/accept-draw", new AcceptDraw(this.competitionId));
 
-        // Constant flight time per competitor, assigned by group position. A
-        // 6-competitor field draws exactly one group per round here (F5J's
-        // MinPerGroup 6; F3K's MinPerGroup 5), so position i flies
-        // firstTime + step * i and the last position is the group winner; a
-        // 12-competitor F5J field draws two groups of 6 with the same time
-        // spread per group (scenario 5 never flies, so only the shape
-        // matters there).
+        // Constant time per competitor by group position, so the last position wins. Six or
+        // fewer draw one group; 12 draw two with the same spread.
         var groups = await ResolveGroupsAsync(1);
         foreach (var group in groups)
         {
@@ -415,13 +344,8 @@ public sealed class ReflightingForAMissedRoundSteps
     }
 
     /// <summary>
-    /// Opens the make-up (role Entitled, counts-for the missed round, the
-    /// recorded entitlement reason) into the hosting round's own group and
-    /// captures its 300 s flight — 600 normalised against the 500 s winner,
-    /// below every other raw in the group. The hosting round's Original must
-    /// already be open: the write side refuses any open once a live entry
-    /// exists, so a make-up opened first would strand the Original behind
-    /// openEntry.alreadyOpen (the story's trap 2 — GS's own flying order).
+    /// Opens the make-up in the hosting round's group (600 normalised). The hosting round's
+    /// Original must already be open, since a live make-up would block its open.
     /// </summary>
     private async Task FlyMakeUpAsync(int hostingRoundOrdinal, int countsForRoundOrdinal)
     {
@@ -446,9 +370,8 @@ public sealed class ReflightingForAMissedRoundSteps
         await ApiClient.GetAsync<CompetitionScoreView>(Client, new Uri($"/competition-result?competitionRef={this.competitionId.Value}", UriKind.RelativeOrAbsolute));
 
     /// <summary>
-    /// Opens an Entry (carrying the make-up datum when present), opens its one
-    /// flight, and captures every metric the scenario's class references, so
-    /// raw == flightTime throughout (this file's header).
+    /// Opens an Entry (with any make-up datum) and flight and captures every
+    /// metric the class references, so raw == flightTime.
     /// </summary>
     private async Task CaptureFlightAsync(
         int roundOrdinal, GroupId groupRef, CompetitorId competitorRef, decimal flightTime,

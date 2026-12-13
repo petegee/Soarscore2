@@ -1,6 +1,5 @@
-// ss_entry-measurements-read: GetEntry folds one stream and projects
-// flights/measurements with current values and amendments. Mirrors
-// Competitions/GetCompetitionHandlerTests.cs's found/not-found style.
+// GetEntry folds one stream and projects flights and measurements
+// with their current values and amendments.
 
 using AwesomeAssertions;
 using Soarscore.Application.Queries.Entries;

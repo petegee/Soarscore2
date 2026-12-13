@@ -11,9 +11,7 @@ public sealed record ParallelRun(
     int PhaseDrawnWarnings);
 
 /// <summary>
-/// Replays a fixture once per run and mode and hands the same comparison to
-/// every test that asks, so the registry-driven test and the named
-/// fixture-specific tests share one replay.
+/// Replays a fixture once per run and mode, sharing the comparison among tests.
 /// </summary>
 public static class GliderscoreRuns
 {

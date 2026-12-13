@@ -1,37 +1,5 @@
-// kanban/completed/entry-completeness-indicator.md WI-3.
-//
-// Property tests for RecordingCore (internal, Application/Queries/Scoring/
-// TaskRoundRecording.cs), driven directly over hand-built aggregate state —
-// no store, no clock. Three invariants, named up front per AGENTS.md:
-//
-//   P1 — buckets partition expected. For any shape, Expected is exactly the
-//        drawn-and-not-withdrawn field, and NotRecorded ⊎
-//        RecordedWithoutFlight ⊎ (recorded-and-flown) partitions it disjointly,
-//        preserving draw order; nobody outside Expected appears anywhere.
-//
-//   P2 — gap soundness. Every reported missing-metric list is exactly
-//        declared-minus-captured for that flight (hence a subsequence of the
-//        declared names, in declared order), reported for live entries of
-//        expected competitors only, and a flight with every declared metric
-//        captured never appears.
-//
-//   P3 — the awaited distinction (metric-absence-semantics.md WI-3).
-//        AwaitingCapture is exactly the missing metrics the task references
-//        and declares no assumed value for — absence on an assumed metric
-//        resolves to the assumption, absence on an unreferenced one scoring
-//        never reads — while MissingMetrics stays the pure recorded fact, a
-//        superset of AwaitingCapture.
-//
-// This is what no example suite can cover: withdrawal-after-entry,
-// annulled-only entries and the reflight double-entry interact
-// combinatorially. The generator includes them all, plus noise entries at
-// wrong coordinates and a foreign group that the coordinate filter must drop,
-// and pads capture masks with false so unrecorded metrics are common rather
-// than edge-case.
-//
-// Non-vacuity: each interesting shape class is counted across the run and
-// asserted to have occurred at least once; weakening any oracle makes this
-// test fail (checked during this thread).
+// RecordingCore properties over hand-built state: buckets partition the expected field; missing
+// metrics are declared minus captured; AwaitingCapture is the referenced ones with no assumption.
 
 using System.Collections.Immutable;
 using AwesomeAssertions;
@@ -70,10 +38,8 @@ public class TaskRoundRecordingPropertyTests
 
     private sealed record LiveRow(int Index, List<PlacedEntry> Live);
 
-    /// <summary>Referenced and Assumed are masks over Metrics: which names the
-    /// task's predicates/terms read and which declare a whenNotRecorded
-    /// assumed value — the two facts AwaitingCapture's distinction is made
-    /// from (metric-absence-semantics.md WI-3).</summary>
+    /// <summary>Referenced and Assumed are masks over Metrics: names the task's predicates and
+    /// terms read, and names that declare a whenNotRecorded assumed value.</summary>
     private sealed record Shape(
         ImmutableArray<string> Metrics,
         ImmutableArray<bool> Referenced,
@@ -146,9 +112,8 @@ public class TaskRoundRecordingPropertyTests
             var world = BuildWorld(shape, fieldSize);
             var entriesById = world.EntriesById;
 
-            // The declared metrics as the class would carry them: an assumed
-            // value on the generated assumed subset, none elsewhere — and the
-            // referenced set exactly the handler passes from the Domain's walk.
+            // Declared metrics carry an assumed value on the generated subset, and the
+            // referenced set is what the handler passes from the Domain's walk.
             var declaredMetrics = metricNames
                 .Select((name, i) => new MetricDefinition
                 {
@@ -213,9 +178,8 @@ public class TaskRoundRecordingPropertyTests
                 .Where(i => recordedOracle.Contains(i) && !flownOracle.Contains(i))
                 .ToList();
 
-            // The gap oracle: declared-minus-captured per flight of every live
-            // entry, plus the awaited subset — referenced by the task and
-            // declared without an assumption (P3).
+            // The gap oracle: declared minus captured per flight of every live entry, plus
+            // the awaited subset (referenced and with no assumption).
             var expectedGaps = new Dictionary<(EntryId, int), (string[] Missing, string[] Awaiting)>();
             foreach (var row in liveRows.Where(x => !shape.Withdrawn[x.Index]))
             {
@@ -259,8 +223,7 @@ public class TaskRoundRecordingPropertyTests
             }
 
             // ---- act ---------------------------------------------------------
-            // add-recorded-predicate.md WI-3 adds the recordedness set; the
-            // generated shapes declare no IsRecorded predicates, so it is empty.
+            // The generated shapes declare no IsRecorded predicates, so the recordedness set is empty.
             var view = RecordingCore.ComputeGroupViews(
                 world.Competition, PhaseOrdinal, RoundOrdinal, TaskRoundOrdinal,
                 [world.Group], entriesById, declaredMetrics, referencedMetrics,
@@ -314,22 +277,8 @@ public class TaskRoundRecordingPropertyTests
         sawNoiseEntry.Should().BeTrue("the generator should produce entries at wrong coordinates/groups");
     }
 
-    // --------------------------------------- the recordedness carve-out (story WI-3 item 3)
-
-    /// <summary>
-    /// WI-5 of kanban/completed/add-recorded-predicate.md, the F5J-NDC-shaped
-    /// case through the real handler inputs: the referenced and recordedness
-    /// sets come from the Domain's walks over the real NDC F5J task D
-    /// (85c-nz-f5j-ndc), exactly as GetTaskRoundRecordingHandler passes them. A
-    /// flight with only flightTime recorded: blank startHeight sits under
-    /// MissingMetrics — the column stays demanded (blank ⇒ zero, typed ⇒
-    /// valid, one input) — and never under AwaitingCapture, because its absence
-    /// is the gate's false (5.5.11.7 e), not a capture gap; landingDistance, an
-    /// ordinary awaited metric, keeps its awaiting fact untouched, and the
-    /// assumed exceptions stay out of AwaitingCapture as they always were.
-    /// The generated property above covers the general masks; this pins the
-    /// real seed's shape.
-    /// </summary>
+    /// <summary>Real NZ F5J task D, one flight with only flightTime: blank startHeight is missing but
+    /// not awaited, as its absence is the gate's false (5.5.11.7 e); landingDistance is awaited.</summary>
     [Fact]
     public void Recordedness_gate_facts_show_under_missing_metrics_and_never_under_awaiting_capture()
     {
@@ -419,13 +368,8 @@ public class TaskRoundRecordingPropertyTests
             "startHeight's absence is the gate's false (5.5.11.7 e) — a fact, never an await; landingDistance is the ordinary awaited metric, untouched");
     }
 
-    // ------------------------------------------------------------------ world
-
-    /// <summary>
-    /// Builds the aggregate state RecordingCore consumes, keeping each
-    /// generated spec beside the Entry minted from it so the oracle can key
-    /// gaps by real ids without any index bookkeeping.
-    /// </summary>
+    /// <summary>Builds the state RecordingCore consumes, keeping each generated spec beside
+    /// its Entry so the oracle can key gaps by real ids.</summary>
     private static World BuildWorld(Shape shape, int fieldSize)
     {
         var competitorIds = Enumerable.Range(0, fieldSize)

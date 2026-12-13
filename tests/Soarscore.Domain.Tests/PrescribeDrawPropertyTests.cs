@@ -1,28 +1,5 @@
-// Property tests for Competition.PrescribeDraw —
-// kanban/completed/prescribed-draw-import.md WI-2. CsCheck, in
-// DrawAcceptancePropertyTests's style, driven on Corpus.All[0] (F3K): its
-// MinPerGroup is a literal (5), so resolved minima are known without binding
-// parameters, and its preliminary is ChooseFromCatalogue with
-// RequireDistinctTaskPerRound.
-//
-// PD-P1 — generation/prescription self-consistency. For any generated field
-// and round count on which PhaseDraw.BuildGroups succeeds, feeding its output
-// back through PrescribeDraw succeeds, and the two events fold to schedules
-// equal up to GroupId minting. Invariant: EVERY DRAW THE SYSTEM CAN GENERATE
-// IS A LEGAL PRESCRIPTION — this guards the validation set drifting stricter
-// than what generation guarantees (the exact-once partition, the >=2 floor and
-// the minPerGroup floor are precisely what generation promises — nothing more
-// may be required).
-//
-// PD-P2 — partition enforcement. For any valid prescription, mutating it —
-// deleting a competitor from a group, duplicating one across groups of a
-// round, swapping in an unregistered or withdrawn id, shrinking a group below
-// 2 or below the resolved minimum — is rejected with the corresponding code
-// from WI-1's table. Invariant: NOTHING ENTERS THE LOG THAT VIOLATES THE
-// DRAWN-ALLOCATION INVARIANTS. Non-vacuity (task-round-lifecycle WI-10
-// discipline): the mutation-check test pins each check to its code directly,
-// so weakening any single check in the decide fails the suite instead of
-// silently re-routing which defect answers.
+// PD-P1: every draw the system can generate is a legal prescription and folds to the same schedule.
+// PD-P2: any mutation breaking the partition or minima is rejected with its own code.
 
 using System.Collections.Immutable;
 using AwesomeAssertions;
@@ -103,11 +80,8 @@ public class PrescribeDrawPropertyTests
         _ => "prescribeDraw.groupBelowClassMinimum",
     };
 
-    /// <summary>
-    /// The generated schedule as mutable lists plus the mutation applied to one
-    /// round (chosen by <paramref name="seed"/>). Returns the prescription input
-    /// and, for WithdrawAMember, the id to withdraw before prescribing.
-    /// </summary>
+    /// <summary>The generated schedule with one round mutated (chosen by <paramref name="seed"/>);
+    /// returns the input and, for WithdrawAMember, the id to withdraw first.</summary>
     private static (IReadOnlyList<PrescribedRound> Rounds, CompetitorId? WithdrawnId) Mutate(
         PhaseDrawn drawn, Mutation mutation, int seed)
     {
@@ -149,12 +123,8 @@ public class PrescribeDrawPropertyTests
                 break;
 
             case Mutation.MoveBetweenGroups:
-                // Generated groups may exceed the minimum (e.g. two groups of
-                // six against a minimum of five), so a single moved member
-                // does not necessarily breach it. Shrinking the round's
-                // smallest group to exactly the 2-member floor — overflow
-                // moved to another group, keeping the partition exact — lands
-                // below any resolved minimum BuildGroups honours.
+                // Groups may exceed the minimum, so shrink the smallest to the 2-member floor
+                // (overflow moved, partition kept exact) to land below any resolved minimum.
                 var donorIndex = 0;
                 foreach (var candidate in Enumerable.Range(1, round.Count - 1))
                 {
@@ -292,13 +262,8 @@ public class PrescribeDrawPropertyTests
         });
     }
 
-    /// <summary>
-    /// Mutation-check non-vacuity: each mutation kind, run deterministically
-    /// against one valid prescription, is rejected with its own code — and the
-    /// six kinds cover exactly the five partition codes. Weakening or removing
-    /// any single check in PrescribeDraw flips its mutation from reject to
-    /// accept here, so PD-P2 cannot pass while a check is missing.
-    /// </summary>
+    /// <summary>Non-vacuity: each of the six mutation kinds is rejected with its own code (covering the five
+    /// partition codes), so removing any one check in PrescribeDraw fails here.</summary>
     [Fact]
     public void Every_mutation_kind_yields_its_own_distinct_code_the_PD_P2_non_vacuity_check()
     {

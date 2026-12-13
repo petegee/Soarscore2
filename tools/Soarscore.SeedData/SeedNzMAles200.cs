@@ -1,17 +1,5 @@
-// NZ Class M — ALES 200 (Altitude Limited Electric Soaring)
-// Rule refs: NZMAA Flying Rules, Section 5: Soaring, October 2024 Rev 3.0
-//            (NZ.7.4, plus NZ.4.13 electric landing table and its 75 m
-//            flight cancellation at NZ.4.13(c), NZ.4.17, NZ.3.6)
-//
-// It adds its landing bonus to the NORMALISED flight score, where F5J and F5L
-// add theirs to the raw score and normalise the sum. Both are coherent rules,
-// which is why a task has a ScoreNormalised list.
-//
-// The +1/−1 turning point is the target time the CD announces
-// on the day, not a rule constant, so a Band bound has to read a parameter.
-//
-// The NDC variant of this class scores raw and is a separate definition — and
-// drops the 75 m gate by local ruling; see SeedNzMNdc's header.
+// NZ Class M ALES 200 (NZ.7.4, NZ.4.13, NZ.4.13(c), NZ.4.17, NZ.3.6): landing is
+// added after normalising, and the target time is announced by the CD.
 
 using System.Collections.Immutable;
 using Soarscore.Domain.PublishedClassDefinition;
@@ -28,21 +16,7 @@ internal static class SeedNzMAles200
         [
             Metric.Number("flightTime", "s", RoundingMode.Truncate, 1, duration: true),             // NZ.7.4(d)(i) "truncated for scoring purposes"
             Metric.Number("landingDistance", "m", RoundingMode.Ceiling, 1),         // NZ.4.13 "rounded to the next full metre"
-            // The metric name carries the WHOLE of NZ.7.4(c)(iv), which is
-            // conjunctive: "No landing points will be given if the plane sustains
-            // significant damage during the landing AND, IN THE OPINION OF THE
-            // CONTEST DIRECTOR OR HIS DESIGNATE, IS NOT SAFELY FLYABLE." Named for
-            // the damage alone it asked the scorer a question the rule does not,
-            // and a flyable broken canopy lost 50 points — unscaled, because Class
-            // M adds landing points after normalising. Deliberately NOT two flags:
-            // the CD's opinion is not independently observable, and a second flag
-            // would invite the damage to be recorded on its own.
-            // The three flags are the NZMAA observation protocol's recorded
-            // EXCEPTIONS: NZ.4.13(c) records a cancelled flight when the model does
-            // NOT come to rest within 75 m, NZ.7.4(c)(iv)/(v) record "no landing
-            // points" rulings when the model is damaged-and-not-flyable or
-            // touched. A compliant flight is recorded as its measurements only,
-            // so each flag's absence resolves to compliance.
+            // NZ.7.4(c)(iv) is one CD flag. NZ.4.13(c), NZ.7.4(c)(iv)/(v) flags are exceptions.
             Metric.Flag("damagedAndNotSafelyFlyable", whenNotRecorded: false),      // NZ.7.4(c)(iv) — recorded exception; absence ⇒ no such damage
             Metric.Flag("touchedByCompetitor", whenNotRecorded: false),             // NZ.7.4(c)(v) "touches EITHER THE PILOT OR HIS HELPER"; absence ⇒ no touch
             Metric.Flag("landedWithin75m", whenNotRecorded: true),                  // NZ.4.13(c) — the outside-75m cancellation is what is recorded; absence ⇒ within
@@ -62,17 +36,11 @@ internal static class SeedNzMAles200
                                                                                //   1000"; no precision stated
         FlightValidWhen = Predicate.Is("landedWithin75m", true),                       // NZ.4.13(c) "the flight is cancelled and recorded as a zero score"
 
-        // Local practice (Joe Wurts, senior MFNZ Soaring SIG member, verbal
-        //   2026-09-30: "I would go with the assumption of no negative scores",
-        //   in reply to max(0, raw) per round for M+NDC/N/P where NZ.7.4/7.5/7.7
-        //   state no floor): floor the task-round score at zero. docs/rules/nz/
-        //   untouched (house-keeping rule 1) — cf. the 75 m NDC deviation.
+        // Local practice (senior MFNZ SIG member): floor at zero; NZ.7.4 states no floor.
         FloorAtZero = true,
 
-        // Raw score — flight points only. Cumulative bands, F3B Task A's shape at a
-        // parameterised turning point: at target 600 a 700 s flight scores
-        // 600x1 + 100x(−1) = 500, not 600. Both sides of the join are the SAME
-        // parameter, which the band list carries rather than restates (check 8).
+        // Cumulative bands turning at the target: at 600, a 700 s flight scores 500. Both
+        // sides of the join use the same parameter.
         Score =
         [
             ScoreTerm.Piecewise("flightTime",                                          // NZ.7.4(d)(ii)
@@ -83,10 +51,8 @@ internal static class SeedNzMAles200
                                                                                //   will be decreased by 1 point/second"
         ],
 
-        // Landing points, added AFTER normalising. This is the whole reason
-        // the second term list exists — NZ.7.4(b)(v) "landing points will be added
-        // to the normalized flight score", NZ.7.4(d)(iv) "the sum of the pilot's
-        // normalized flight score and the landing score".
+        // Added AFTER normalising: NZ.7.4(b)(v) "added to the normalized flight score",
+        // restated in NZ.7.4(d)(iv).
         ScoreNormalised =
         [
             ScoreTerm.When(Predicate.All(Predicate.Is("damagedAndNotSafelyFlyable", false),            // NZ.7.4(c)(iv)
@@ -116,9 +82,7 @@ internal static class SeedNzMAles200
                                                                             //   0 points for the round"
         new() { InfractionType = "lostPart", Effects = [new(PenaltyEffect.ZeroFlight)] },   // NZ.3.7(a)(ii) a part lost in launch or flight annuls the flight
 
-        // No launchHeightExceeded: NZ.4.17(c) and (f) say the CD "may assign a score
-        // of zero" for a 10% launch overrun. A discretion is not a rule the class
-        // can state, so the CD's zero is recorded as a ruling on the Competition.
+    // NZ.4.17(c), (f): the CD "may assign a score of zero", so it is a ruling, not here.
     ];
 
     public static ClassDefinition Definition => new()
@@ -133,10 +97,8 @@ internal static class SeedNzMAles200
             Params.Number("targetTime", "s", 600, boundAt: ParameterBindingPoint.BeforeFlying,
                 label: "Target time",
                 description: "Target flight time in seconds — 10 min recommended; CD may change it for local conditions (NZ.7.4(b)(vi–vii))."),
-                                                                               // NZ.7.4(b)(vi) "a target time announced by the CD. 10 minutes is
-                                                                               //   recommended"; NZ.7.4(b)(vii) the CD may change it "based on
-                                                                               //   local conditions" — announced at the contestants meeting
-                                                                               //   (NZ.4.14(a)), hence BeforeFlying
+                                                                               // NZ.7.4(b)(vi) CD announces the target ("10 minutes is recommended"), NZ.7.4(b)(vii) may
+                                                                               // change it; announced at the meeting (NZ.4.14(a)), hence BeforeFlying.
             Params.Number("groupSize",
                 label: "Group size",
                 description: "Pilots per group for Man-On-Man scoring (NZ.7.4 states no size; CD decides)."),                                        // NZ.7.4 states no group size at all
@@ -148,11 +110,8 @@ internal static class SeedNzMAles200
                 description: "Minimum pilots for a re-flight group (NZ.7.4(f)(xii) states no minimum; CD decides)."),                                      // NZ.7.4(f)(xii) states no minimum for a re-flight group
         ],
 
-        // NZ.7.4(f)(xii) grants the re-flight and stops: nothing about placement or
-        // which score counts. That is F5L's case exactly, and it is why
-        // NotPermitted had to be a separate value rather than a re-reading of this
-        // one — Classes N and P, two clauses away in the same rulebook, need the
-        // opposite.
+        // NZ.7.4(f)(xii) grants the re-flight but not which score counts, so it is
+        // UndefinedRequiresRuling, not NotPermitted.
         Reflight = new()
         {
             EntitledScores = ReflightSelection.UndefinedRequiresRuling,         // NZ.7.4(f)(xii)
@@ -162,10 +121,8 @@ internal static class SeedNzMAles200
 
         Penalties = Penalties,
 
-        // Competition-total floor: NZ rulebook silent — applied per owner decision
-        //   2026-09-30 (universal corpus-wide application). The round-grain task
-        //   datum (Joe Wurts local practice) is untouched — different datum,
-        //   different grain.
+        // NZ rules are silent on a total floor (owner decision applies it); the
+        // round-grain floor is separate local practice.
         FloorTotalAtZero = true,
 
         Phases =
@@ -175,14 +132,9 @@ internal static class SeedNzMAles200
                 Ordinal = 1,
                 Type = PhaseType.Preliminary,
                 Validity = new() { MinRounds = NumberOrParam.Param("minRounds") },
-                // no drop: NZ.7.4 states no discard
-                // no tie-breaking: the NZ rules state none anywhere
-                //   (docs/rules/nz/00-nz-general-rules.md:117), and Pete's
-                //   2026-09-04 ruling fixes what that silence left open:
-                //   ties are never broken — equal places ("1st equal") at
-                //   every placing
+                // no drop: NZ.7.4 states none; NZ rules state no tie-break, so by owner ruling
+                // ties stand equal
                 TieBreaks = [new EqualPlaces()],                               // Pete 2026-09-04: ties stand equal, every placing
-                                                                               //   encoding: kanban/completed/tie-break-policy-in-class-definition.md
                 Tasks = [TaskD],
             },
         ],

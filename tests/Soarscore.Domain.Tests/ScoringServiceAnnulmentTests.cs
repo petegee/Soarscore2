@@ -9,14 +9,8 @@ using Xunit;
 
 namespace Soarscore.Domain.Tests;
 
-/// <summary>
-/// The F3F.1.5 provisional re-flight shape, exercised through the scoring
-/// pipeline — kanban/completed/annul-and-penalise-the-second-entry-thread.md.
-/// One competitor has two Entries for the same task-round: an annulled first
-/// attempt and a live replacement. The annulled Entry must contribute nothing
-/// and must not collide with the replacement when group entries are keyed by
-/// competitor. Pins the WI-10 fix (annulled entries excluded from group scoring).
-/// </summary>
+/// <summary>The F3F.1.5 provisional re-flight: an annulled first Entry and a live replacement.
+/// The annulled one contributes nothing and must not collide when keyed by competitor.</summary>
 public class ScoringServiceAnnulmentTests
 {
     private static readonly DateTimeOffset Now = new(2026, 8, 9, 9, 0, 0, TimeSpan.Zero);

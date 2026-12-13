@@ -1,7 +1,4 @@
-// Shared minimal ClassDefinition baseline for validation tests, example-based
-// (ClassDefinitionValidationTests.cs) and property-based
-// (ClassDefinitionValidationPropertyTests.cs) alike — one construction, not
-// duplicated per file.
+// Minimal ClassDefinition baseline shared by the example and property validation tests.
 
 using System.Collections.Immutable;
 using Soarscore.Domain.PublishedClassDefinition;
@@ -41,11 +38,8 @@ internal static class ClassDefinitionFixtures
     public static ClassDefinition WithSingleTask(ClassDefinition definition, TaskDefinition task) =>
         definition with { Phases = [definition.Phases[0] with { Tasks = [task] }] };
 
-    /// <summary>Minimal's task plus a flag metric the flight-validity predicate
-    /// reads: the class declares the assumption landedOut ⇒ false (officials
-    /// record the exception, not compliance), while flightTime stays unassumed —
-    /// the two absence shapes the views must distinguish
-    /// (kanban/completed/metric-absence-semantics.md WI-3).</summary>
+    /// <summary>Minimal's task plus a flag read by flight validity with the assumption landedOut ⇒
+    /// false, while flightTime stays unassumed: the two absence shapes views must distinguish.</summary>
     public static ClassDefinition AbsenceSemantics() => WithSingleTask(
         Minimal(),
         new TaskDefinition

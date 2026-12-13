@@ -7,19 +7,8 @@ using Xunit;
 
 namespace Soarscore.Domain.Tests;
 
-/// <summary>
-/// Model-based property test for Competition's fold (LADR-0003: CsCheck's
-/// SampleModelBased) — complements CompetitionFoldTests's single, hand-written
-/// event stream and CompetitionReplaceTaskRoundPropertyTests's single-event
-/// navigation check by driving long, randomly-interleaved sequences of
-/// CompetitorRegistered / CompetitorWithdrawn plus the four flat append-only
-/// events (PenaltyRecorded, RulesAmended, ParameterBound, Finalised) against
-/// the real <see cref="Competition"/> fold and a plain mutable reference
-/// model in lockstep. Phase/Round/TaskRound mutation is deliberately left out
-/// here — that navigation already has its own dedicated, more targeted
-/// property test — so this one stays focused on the field (register/withdraw
-/// addressing across many competitors) and the flat append lists.
-/// </summary>
+/// <summary>Competition's fold against a reference model over interleaved register, withdraw
+/// and the flat append-only events. TaskRound navigation is tested separately.</summary>
 public class CompetitionModelBasedFoldTests
 {
     private sealed class CompetitorModel
@@ -51,9 +40,8 @@ public class CompetitionModelBasedFoldTests
 
     private static readonly ClassDefinition SampleDefinition = Corpus.All[0].Definition;
 
-    // A wide raw index, reduced modulo the *current* live competitor count
-    // inside the operation — the count isn't known when the Gen is built,
-    // only when the operation actually runs against whatever state came before it.
+    // Reduced modulo the live competitor count when the operation runs,
+    // since the count isn't known when the Gen is built.
     private static readonly Gen<int> Pick = Gen.Int[0, 999];
 
     private static readonly GenOperation<Actual, Model> RegisterCompetitor =

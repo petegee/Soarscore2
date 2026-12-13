@@ -1,7 +1,5 @@
-// kanban/completed/widen-audit-endpoint-to-person-and-class-streams.md.
-// The audit view of one class-definition stream (publish / retire, with the
-// actor of each). Addressed by content hash, like GetClassDefinition; the
-// stream is read raw. Organiser-only: actor identifiers are audit data.
+// Audit view of one class definition's stream, by content hash. Organiser-only: actor
+// identifiers are audit data.
 
 using System.Collections.Immutable;
 using Soarscore.Application.Common.CompetitionClasses;

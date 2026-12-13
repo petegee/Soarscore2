@@ -1,31 +1,5 @@
-// kanban/completed/catalogue-choice-draws-plan.md WI-6 — the store-backed
-// payoff tests for catalogue-choice draws, against a real PostgreSQL via
-// Testcontainers. Same style as DrawPhaseEventStoreTests.cs /
-// BindParameterEventStoreTests.cs: calls the real handlers directly against
-// fixture.EventStore/fixture.EntryQuery, no dispatcher needed for a
-// store-level test.
-//
-// kanban/completed/multi-backend-deployment.md WI-6 made these generic over
-// the fixture, so they now run unchanged against every backend Soarscore
-// supports — Marten/PostgreSQL and Fisher/SQLite — one concrete subclass per
-// backend at the foot of the file. Only the Postgres subclass keeps
-// Trait("Category", "Storage"); EventStoreTests.cs's header says why.
-//
-// F3K (10-f3k) and F5K (40-f5k) are used throughout — the two corpus classes
-// this thread's own plan exists to unblock. Both declare
-// CompositionKind.ChooseFromCatalogue phases, which Competition.DrawPhase
-// rejected outright before this thread. F3K's task A carries a literal
-// Group.MinPerGroup == 5 (SeedF3K.cs); task D is its `like`-derived twin,
-// same three flight metrics (flightTime, landedWithinWindow,
-// launchedInWorkingTime) and Fixed timing, so the two can stand in for
-// "different tasks, same shape" without dragging in F3K's more exotic
-// catalogue members (Poker targets, UntilAllFlightsComplete, ...).
-//
-// F5K's Group.MinPerGroup is `param("minPerGroup")` with NO declared default
-// (SeedF5K.cs:103,315) — the leg BindParameterEventStoreTests.cs's own
-// header comment says it had to abandon to NZ Class M ALES 200 because
-// catalogue choice blocked the draw before BindParameter could even be
-// exercised for F5K. Test 2 below is that leg, finally completing.
+// Catalogue-choice draws against a real store, on both backends, using F3K and F5K.
+// F5K's minPerGroup has no declared default, so it must be bound before a draw.
 
 using AwesomeAssertions;
 using Soarscore.Application.Auth;
@@ -98,9 +72,8 @@ public abstract class CatalogueDrawEventStoreTests<TFixture>(TFixture fixture) :
     {
         var competitionId = await CreateCompetitionAsync(fixture, F3KDefinition, "F3K Catalogue Payoff");
 
-        // F3K task A's literal Group.MinPerGroup == 5 (SeedF3K.cs) — every
-        // catalogue task inherits it through `with`, so a field of exactly 5
-        // gives one group per round regardless of which task is drawn.
+        // F3K task A's MinPerGroup 5 is inherited by every catalogue task, so a field
+        // of exactly 5 gives one group per round whichever task is drawn.
         await RegisterFieldAsync(fixture, competitionId, "f3k", 5);
 
         var taskRefs = new[] { "A", "B", "C", "D", "E" };
@@ -184,9 +157,8 @@ public abstract class CatalogueDrawEventStoreTests<TFixture>(TFixture fixture) :
         before.Value.Competition.Phases.Single().Rounds
             .OrderBy(r => r.Ordinal).Select(r => r.TaskRounds.Single().TaskRef).Should().Equal(taskRefs);
 
-        // Drop the read model's data only — the event log, and therefore
-        // GetCompetition's fold, is untouched (LADR-0001 §4.10), the same
-        // pattern DrawPhaseEventStoreTests.cs's replay test uses.
+        // Drop only the read model's data: the event log, and so GetCompetition's fold,
+        // is untouched.
         await fixture.DropDocumentsAsync<CompetitionSummary>(TestContext.Current.CancellationToken);
 
         await fixture.RebuildProjectionAsync("CompetitionSummaryProjection", TestContext.Current.CancellationToken);
@@ -208,19 +180,16 @@ public abstract class CatalogueDrawEventStoreTests<TFixture>(TFixture fixture) :
 
         var competitorIds = await RegisterFieldAsync(fixture, competitionId, "f3k-capture", 5);
 
-        // Task A and task D: both Fixed timing, both share the same three
-        // FlightMetrics (SeedF3K.cs) — "a different task per round" without
-        // dragging in Poker targets (E) or UntilAllFlightsComplete (C).
+        // Tasks A and D: both Fixed timing with the same three flight metrics, so they
+        // give "a different task per round" without further catalogue complications.
         var taskRefs = new[] { "A", "D" };
         var drawHandler = new DrawPhaseHandler(fixture.EventStore, TimeProvider.System, TestActor.CurrentUser);
         var drawn = await drawHandler.HandleAsync(
             new DrawPhase(competitionId, 2, taskRefs), TestContext.Current.CancellationToken);
         drawn.IsSuccess.Should().BeTrue($"{drawn.Code}: {drawn.Message}");
 
-        // D4 (kanban/completed/draw-acceptance-redraw.md): entries need an
-        // accepted draw. Tests 1-3 above deliberately never accept — they are
-        // the regression guard for a drawn-but-not-accepted competition still
-        // reading correctly; this one opens entries, so it accepts.
+        // Entries need an accepted draw; the tests that never accept guard that a drawn
+        // but unaccepted competition still reads correctly.
         var accepted = await new AcceptDrawHandler(fixture.EventStore, TimeProvider.System, TestActor.CurrentUser)
             .HandleAsync(new AcceptDraw(competitionId), TestContext.Current.CancellationToken);
         accepted.IsSuccess.Should().BeTrue($"{accepted.Code}: {accepted.Message}");
@@ -268,9 +237,7 @@ public abstract class CatalogueDrawEventStoreTests<TFixture>(TFixture fixture) :
             }
         }
 
-        // The payoff: ScoreCompetition drives TaskResolver / ScoringService
-        // across BOTH task-rounds — proving the per-task-round path is real,
-        // not merely believed to work from the domain-level property tests.
+        // Scoring across both task-rounds proves the per-task-round path against the store.
         var scoreHandler = new ScoreCompetitionHandler(fixture.EventStore, fixture.EntryQuery);
         var scored = await scoreHandler.HandleAsync(new ScoreCompetition(competitionId), TestContext.Current.CancellationToken);
         scored.IsSuccess.Should().BeTrue($"{scored.Code}: {scored.Message}");

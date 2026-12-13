@@ -1,37 +1,16 @@
-// The reading scale — kanban/completed/tape-points-landing-seeds.md WI-1.
-//
-// A reading scale is a declared instrument's scale: an ordered set of marks,
-// each mapping a reading to a distance band, plus a distinguished off-scale
-// reading for the terminal band beyond the last mark. A class definition's
-// LookupTerm stays the rulebook-keyed award table it is; TapeComposition
-// derives the reading-to-award pairing from the two, and refuses rather than
-// guesses wherever a tape band straddles two awards.
-//
-// Generic, definition-driven core: this file names no discipline, no class and
-// no catalogue scheme. Band semantics are stated once, here: mark i's band is
-// (UpTo[i-1], UpTo[i]], the first mark's is [0, UpTo[0]], and the terminal
-// band carrying the off-scale reading is (UpTo[last], inf) — the same
-// inclusive-upper-bound reading the award table itself uses.
+// A tape's marks. Mark i's band is (UpTo[i-1], UpTo[i]], the first [0, UpTo[0]], the terminal
+// (UpTo[last], inf). Composition refuses rather than guesses where a band straddles two awards.
 
 using System.Collections.Immutable;
 using System.Globalization;
 
 namespace Soarscore.Domain.PublishedClassDefinition;
 
-/// <summary>
-/// One mark on a reading scale: a distance reading up to <see cref="UpTo"/>
-/// (in the scale's <see cref="ReadingScale.Unit"/>) is recorded as
-/// <see cref="Reading"/>. A reading is a scale position, not a distance and
-/// not an award: it identifies a band, never a point.
-/// </summary>
+/// <summary>A distance up to <see cref="UpTo"/> reads as <see cref="Reading"/>, a scale
+/// position identifying a band, never a distance or award.</summary>
 public sealed record ScaleMark(decimal UpTo, decimal Reading);
 
-/// <summary>
-/// An instrument's declared reading scale: the marks in ascending distance
-/// order plus the distinguished reading recorded when the observation falls
-/// beyond the last mark. The marks' bands partition [0, UpTo[last]]; the
-/// off-scale reading owns (UpTo[last], inf).
-/// </summary>
+/// <summary>Marks in ascending distance order plus the reading beyond the last mark.</summary>
 public sealed record ReadingScale
 {
     /// <summary>The unit the marks' bands are stated in. Must equal the
@@ -41,23 +20,11 @@ public sealed record ReadingScale
     /// <summary>1..*, strictly ascending <see cref="ScaleMark.UpTo"/>.</summary>
     public required ImmutableArray<ScaleMark> Marks { get; init; }
 
-    /// <summary>
-    /// The reading recorded beyond the last mark, or null where the
-    /// instrument has no beyond-the-tape reading (WI-3: the catalogue stays
-    /// nullable where the evidence is silent — inventing a reading would be
-    /// the guess the story forbids). Must differ from every mark's reading
-    /// when populated. A null leaves the terminal band with no reading: a
-    /// landing there is recorded as a distance naming no instrument, and a
-    /// class boundary past the last mark is a loud straddle refusal, never an
-    /// invented mark.
-    /// </summary>
+    /// <summary>Reading beyond the last mark, or null where the instrument has none; never invented.
+    /// Must differ from every mark's reading.</summary>
     public decimal? OffScaleReading { get; init; }
 
-    /// <summary>
-    /// Every reading the instrument can produce: each mark's plus the
-    /// off-scale reading when it has one. Capture validates a reading as an
-    /// exact member of this set (WI-3) — never rounded into it.
-    /// </summary>
+    /// <summary>Every reading the instrument can produce; capture requires exact membership.</summary>
     public ImmutableArray<decimal> ReadingSet =>
         OffScaleReading is { } offScale
             ? [.. Marks.Select(m => m.Reading), offScale]
@@ -68,21 +35,12 @@ public sealed record ReadingScale
         OffScaleReading == reading || Marks.Any(m => m.Reading == reading);
 }
 
-/// <summary>
-/// One composed row: the reading, the distance band it denotes
-/// (<see cref="LowerBound"/> exclusive except 0, <see cref="UpperBound"/>
-/// inclusive, null for the unbounded terminal band) and the award the class
-/// table gives every distance in that band.
-/// </summary>
+/// <summary>A reading, its band (<see cref="LowerBound"/> exclusive except 0, null
+/// <see cref="UpperBound"/> if unbounded) and the award for it.</summary>
 public sealed record ReadingAward(decimal Reading, decimal LowerBound, decimal? UpperBound, decimal Points);
 
-/// <summary>
-/// A tape fully composed with an award table: one <see cref="ReadingAward"/>
-/// per reading in the tape's set, including the off-scale reading. Produced
-/// by <see cref="TapeComposition.Compose(ReadingScale, string?, ImmutableArray{LookupRow})"/>; that check is the
-/// declaration-time gate, and <see cref="Resolve"/> is the resolution-time
-/// read-off against the same derived rows — one source of truth.
-/// </summary>
+/// <summary>A tape composed with an award table, one <see cref="ReadingAward"/> per reading;
+/// <see cref="Resolve"/> reads off the same rows.</summary>
 public sealed record ComposedReadingScale
 {
     public required ReadingScale Tape { get; init; }
@@ -107,28 +65,12 @@ public sealed record ComposedReadingScale
     }
 }
 
-/// <summary>
-/// Reading-to-band inversion plus band-to-award composition as a pure
-/// function of a tape and an award table's rows. Total and non-throwing:
-/// every refusal is a named <see cref="Result{T}"/> failure, never an
-/// exception and never an approximation.
-/// </summary>
+/// <summary>Pure, total composition of a tape and award rows: every refusal is a named
+/// <see cref="Result{T}"/> failure, never an approximation.</summary>
 public static class TapeComposition
 {
-    /// <summary>
-    /// Compose every reading in the tape's set with the award table. Refuses
-    /// a malformed scale, a unit mismatch and any band straddling two awards.
-    /// This is the declaration-time gate: a refused pairing must never reach
-    /// scoring in any form.
-    /// </summary>
-    /// <param name="tape">The declared instrument's reading scale.</param>
-    /// <param name="metricUnit">The metric's declared unit (<see langword="null"/> for a
-    /// unitless metric).</param>
-    /// <param name="awardRows">The award table's rows, satisfying the
-    /// LookupTerm adoption shape (ascending, at most one unbounded row and it
-    /// last) and covering the tape's full range including the terminal band —
-    /// a table ending bounded leaves the terminal band undefined and the
-    /// pairing is refused.</param>
+    /// <summary>The declaration-time gate: refuses a malformed scale, unit mismatch or straddling band.
+    /// Rows must be ascending, unbounded last, and cover the tape including its terminal band.</summary>
     public static Result<ComposedReadingScale> Compose(
         ReadingScale tape,
         string? metricUnit,
@@ -203,11 +145,8 @@ public static class TapeComposition
         }
         else
         {
-            // No reading denotes the terminal band: a landing there is a
-            // distance naming no instrument (WI-3), so the composed rows
-            // simply end at the last mark. But an award boundary past the
-            // last mark still straddles — a band no mark can read — and is
-            // refused loudly rather than left to resolve nothing.
+            // With no terminal reading the rows end at the last mark, but an award boundary past it
+            // would straddle an unreadable band, so refuse.
             var beyond = TerminalStraddler(lastUpTo, awardRows);
             if (beyond is { } refusal)
                 return Result<ComposedReadingScale>.Failure(refusal.Code!, refusal.Message!);
@@ -220,9 +159,7 @@ public static class TapeComposition
         });
     }
 
-    /// <summary>Convenience over <see cref="LookupTerm"/> and
-    /// <see cref="MetricDefinition"/>: the unit is the metric's declared one,
-    /// the rows the term's own.</summary>
+    /// <summary>Takes the unit from the metric and the rows from the term.</summary>
     public static Result<ComposedReadingScale> Compose(
         ReadingScale tape,
         MetricDefinition metric,
@@ -233,11 +170,8 @@ public static class TapeComposition
         return Compose(tape, metric.Unit, awardTable.Rows);
     }
 
-    /// <summary>
-    /// Resolve one reading through the pairing. Composes first, so a
-    /// straddled pairing is refused here exactly as at declaration — one
-    /// source of truth, not a second implementation.
-    /// </summary>
+    /// <summary>Resolves one reading, composing first so a straddled pairing is refused as at
+    /// declaration.</summary>
     public static Result<decimal> Resolve(
         ReadingScale tape,
         string? metricUnit,
@@ -260,15 +194,8 @@ public static class TapeComposition
         return Resolve(tape, metric.Unit, awardTable.Rows, reading);
     }
 
-    // ------------------------------------------------------------ private
-
-    /// <summary>
-    /// The refusal for an award boundary past the last mark of an instrument
-    /// with no off-scale reading: no mark covers the terminal band, so the
-    /// boundary's two awards are straddled unreadably. Null when no boundary
-    /// lies past the last mark — then the terminal band holds no boundary and
-    /// the pairing composes, with composed rows ending at the last mark.
-    /// </summary>
+    /// <summary>Refuses an award boundary past the last mark of a tape with no off-scale reading;
+    /// null when there is none.</summary>
     private static Result<ReadingAward>? TerminalStraddler(decimal lastUpTo, ImmutableArray<LookupRow> awardRows)
     {
         decimal? hit = null;
@@ -300,12 +227,8 @@ public static class TapeComposition
             .Select(row => row.Index)
             .FirstOrDefault(-1);
 
-    /// <summary>
-    /// Compose one band: refuse when a bounded award boundary falls strictly
-    /// inside it (the band straddles two awards) or when the award table does
-    /// not cover it at all; otherwise the award the table gives the band.
-    /// <paramref name="upper"/> null is the unbounded terminal band.
-    /// </summary>
+    /// <summary>Refuses a band with an award boundary strictly inside it or no table coverage;
+    /// null <paramref name="upper"/> is the unbounded terminal band.</summary>
     private static Result<ReadingAward> ComposeBand(
         decimal reading,
         decimal lower,
@@ -352,11 +275,7 @@ public static class TapeComposition
         return Result<ReadingAward>.Success(new ReadingAward(reading, lower, upper, award.Value));
     }
 
-    /// <summary>
-    /// The award table read at one distance: the first row whose upper bound
-    /// covers it. Null when no row does — a bounded-final table past its last
-    /// boundary.
-    /// </summary>
+    /// <summary>The first row covering the distance, or null past a bounded table's end.</summary>
     private static decimal? AwardAt(ImmutableArray<LookupRow> awardRows, decimal? distance)
     {
         foreach (var row in awardRows)

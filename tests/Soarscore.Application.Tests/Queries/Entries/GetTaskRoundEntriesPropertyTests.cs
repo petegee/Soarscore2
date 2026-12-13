@@ -1,44 +1,5 @@
-// kanban/completed/ui_task-round-entries-read.md — the Test plan's seven
-// named invariants for GetTaskRoundEntries, as CsCheck properties driven
-// through the real handler over FakeEventStore + FakeEntryQuery (no store, no
-// HTTP):
-//
-//   Equivalence      — every element equals GetEntry(element.Id) field for
-//                      field: structural, strict ordering of Flights,
-//                      Measurements and Amendments, compared against
-//                      GetEntryHandler's output (never the shared builder).
-//   Completeness     — the ids, as a multiset, are exactly FindEntries' ids
-//                      for the same coordinate (and group).
-//   Scoping          — no element's competition/phase/round/task-round (or
-//                      group, when filtered) differs from the request.
-//   Annulled included — an annulled Entry is returned with its Annulment.
-//   Total order (D5) — group Ordinal, competitor number, ReflightRole,
-//                      EntryId; independent of append and index order.
-//   Group slice (D6) — GroupRef = g is the unfiltered result restricted to g,
-//                      in the same order.
-//   Empty (D4)       — a request matching no Entry succeeds with [].
-//
-// The world is built as events (the Competition and every Entry stream), so
-// the handler folds exactly what a real run appends. The generator is built
-// to reach, and the Coverage tally asserts it reached:
-//   - several groups per task-round, with ordinals deliberately NOT in array
-//     order, plus an appended reflight group;
-//   - a group holding a single pilot's Entry;
-//   - competitor numbers deliberately NOT in registration order, crossing a
-//     digit boundary (9 < 10 numerically, not as text);
-//   - every ReflightRole, and ties on (group, number) and on
-//     (group, number, role) so the role and EntryId tie-breaks both decide;
-//   - entries with no flights, flights with no measurements, amended
-//     measurements (ties and reversals in amendment At), changed instruments,
-//     flag and number measurements, a counts-for round with its reason;
-//   - annulled entries, a withdrawn competitor's entries, a cancelled
-//     (annulled) task-round;
-//   - noise Entries differing from the request in exactly one of competition,
-//     phase, round or task-round;
-//   - an empty target task-round, and the ~65-pilot scale ceiling;
-//   - FAI and NZ class definitions (the read is class-generic).
-// Streams are appended, and the index is seeded, in independently shuffled
-// orders, so no oracle can pass by echoing insertion order.
+// GetTaskRoundEntries against GetEntry and FindEntries as oracles: equivalence, completeness,
+// scoping, annulled included, total order, group slice and empty. Insertion orders are shuffled.
 
 using System.Collections.Immutable;
 using AwesomeAssertions;
@@ -168,8 +129,8 @@ public class GetTaskRoundEntriesPropertyTests
             appendKey,
             indexKey);
 
-    // Small fields most of the time; the ~65-pilot ceiling (AGENTS.md) half
-    // the time, with enough Entries to fill the target task-round.
+    // Small fields most of the time, the ~65-pilot ceiling half the time,
+    // with enough Entries to fill the target task-round.
     private static readonly Gen<Shape> Shapes =
         from big in Gen.Bool
         from competitorCount in big ? Gen.Int[60, 65] : Gen.Int[1, 12]

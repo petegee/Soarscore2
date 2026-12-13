@@ -1,11 +1,4 @@
-// kanban/completed/catalogue-choice-draws-plan.md WI-7 part 2 — step
-// definitions for Features/DrawingACatalogueChoicePhase.feature. Same real-HTTP
-// discipline as CapturingAScoreSteps.cs/ScoringACompetitionSteps.cs: a
-// self-contained [Binding] class with its own Given/When/Then phrasing (a
-// step regex shared verbatim across two Binding classes is ambiguous to
-// Reqnroll, per the existing precedent's own note), so this class does not
-// attempt to reuse CapturingAScoreSteps' "a published ... class definition"
-// step text even though the two do the same thing underneath.
+// Step text is distinct from other bindings: a regex shared across two Binding classes is ambiguous.
 
 using System.Net;
 using System.Net.Http.Json;
@@ -90,12 +83,8 @@ public sealed class DrawingACatalogueChoicePhaseSteps
         rounds.Select(r => r.TaskRounds.Single().TaskRef).Should().BeEquivalentTo(this.namedTaskRefs, o => o.WithStrictOrdering());
     }
 
-    // The domain's taskSelectionNotDistinct message states the catalogue
-    // size, not the specific repeated code (Competition.cs's DrawPhase —
-    // "one code, and a message that states the catalogue size, is enough" per
-    // the plan's own WI-2 note) — so this asserts the stable failure code and
-    // that the message names the actual rule broken, not a literal echo of
-    // which task repeated.
+    // The refusal states the catalogue size, not the repeated code, so only the stable
+    // failure code and the rule are asserted.
     [Then("^the draw is refused because the tasks are not distinct$")]
     public async Task ThenTheDrawIsRefusedBecauseTheTasksAreNotDistinct()
     {

@@ -1,9 +1,5 @@
-// kanban/completed/tape-points-landing-seeds.md WI-3. The capture/amendment
-// handler loop with a declared tape, against a FakeEventStore on the real F3J
-// seed: a reading and a distance mix in one metric across flights, an
-// amendment retains/switches/clears the instrument, and every refusal appends
-// nothing. Mirrors CaptureMeasurementHandlerTests.cs's seeding (drawn and
-// accepted competition, entry opened through the decide function).
+// Capture and amendment with a declared tape on the F3J seed: readings and distances mix in one
+// metric, amendment retains, switches or clears the instrument, refusals append nothing.
 
 using System.Collections.Immutable;
 using AwesomeAssertions;

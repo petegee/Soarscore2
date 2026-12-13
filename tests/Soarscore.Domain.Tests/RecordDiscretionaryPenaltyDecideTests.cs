@@ -10,14 +10,8 @@ using Xunit;
 
 namespace Soarscore.Domain.Tests;
 
-/// <summary>
-/// <para>Decide-function properties for discretionary penalties. A discretionary penalty is
-/// an infraction the adopted class does not declare, sized by the Contest Director
-/// under C.19.1; the engine accepts it whatever the class.</para>
-/// <para>Generators reach every <see cref="PenaltyEffect"/> value plus two codes
-/// outside the enum, blank and non-blank reasons, absent and present amounts,
-/// absent and present task-rounds, and FAI and NZ adopted classes.</para>
-/// </summary>
+/// <summary>Discretionary penalties: an undeclared infraction sized by the CD under C.19.1, accepted
+/// whatever the class (FAI or NZ), with any effect, reason, amount and task-round.</summary>
 public class RecordDiscretionaryPenaltyDecideTests
 {
     private static readonly DateTimeOffset Now = new(2026, 11, 4, 9, 0, 0, TimeSpan.Zero);
@@ -223,9 +217,8 @@ public class RecordDiscretionaryPenaltyDecideTests
     [Fact]
     public void Recorded_discretionary_penalty_derives_its_scope_and_carries_its_payload()
     {
-        // Scope is derived: no task-round means Competition scope, a task-round means TaskRound scope.
-        // The penalty has no infraction type; the effect, reason and recorder are carried as given.
-        // By stays optional.
+        // Scope is derived from the task-round (none means Competition); no infraction type;
+        // effect, reason and recorder are carried as given, By optional.
         var definitions = Gen.OneOf(AdoptableClasses);
         var effects = Gen.OneOf(PenaltyEffect.DeductPoints, PenaltyEffect.Disqualify, PenaltyEffect.ZeroRound, PenaltyEffect.ZeroTask);
         var bys = Gen.OneOf(null, "the contest director");

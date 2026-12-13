@@ -6,19 +6,8 @@ using Xunit;
 
 namespace Soarscore.Domain.Tests;
 
-/// <summary>
-/// Re-expresses, at the scoring seam, the two parameterised-working-time
-/// resolution proofs that moved out of OpenEntryDecideTests when the stored
-/// TimeWindow was removed (kanban/completed/remove-stored-working-time.md
-/// WI-4). Today scoring resolves the declared working time through the same
-/// ParameterResolver OpenEntry once used, surfacing it as
-/// ResolvedTiming.WorkingTime on the ResolvedTask that
-/// ScoringService.ScoreGroup obtains via the public ParameterResolver.ResolveTask
-/// (the private ResolveTiming is not directly testable). These guard that a
-/// parameterised working time still resolves from a binding (420 s) and from its
-/// declared default (600 s) — resolution stays load-bearing even though nothing
-/// stores a window any more.
-/// </summary>
+/// <summary>A parameterised working time resolves at scoring from a binding (420 s) or its declared
+/// default (600 s), surfacing as ResolvedTiming.WorkingTime; nothing stores a window.</summary>
 public class ResolvedWorkingTimeTests
 {
     private const string ParameterName = "workingTime.A";

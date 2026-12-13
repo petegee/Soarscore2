@@ -1,11 +1,5 @@
-// kanban/completed/teams-mvp.md WI-6. Derived in-handler from the folded
-// Competition aggregate — no new read-model document, no projection change
-// (teams-mvp.md §Store and validation discipline). The response's two section
-// types are deliberately unrelated: the scoring/protection separation is
-// structural (teams-mvp.md §Application queries — a scoring team's roster can
-// never be accidentally read as a protection group's, mirroring the two
-// membership records' separate types on the aggregate). Members are ordered by
-// competitor id so the view is deterministic for identical aggregate state.
+// Derived from the folded Competition. Scoring teams and protection groups are separate
+// types so one cannot be read as the other; members are ordered by competitor id.
 
 using System.Collections.Immutable;
 using Soarscore.Application.Common.Competitions;
@@ -23,9 +17,7 @@ public sealed record ScoringTeamRosterView(
 public sealed record ScoringTeamMemberView(CompetitorId CompetitorRef, bool Contributes);
 
 /// <summary>
-/// One protection group's roster. Members are bare competitor refs: protection
-/// is a draw-only concept with no per-member scoring data (its glossary
-/// definition), so there is nothing for a member row to carry.
+/// One protection group's roster; bare refs, as protection carries no per-member data.
 /// </summary>
 public sealed record ProtectionGroupRosterView(
     ProtectionGroupId GroupRef,
@@ -34,10 +26,8 @@ public sealed record ProtectionGroupRosterView(
     ImmutableArray<CompetitorId> Members);
 
 /// <summary>
-/// The GET /competition-teams response shape — two separate sections. Scoring
-/// teams and protection groups never share a collection: a competitor holds at
-/// most one scoring team but any number of protection groups, and the two
-/// vocabularies are unrelated even when a name coincides across kinds.
+/// Scoring teams and protection groups are separate: at most one team per competitor, any
+/// number of protection groups.
 /// </summary>
 public sealed record TeamRostersView(
     ImmutableArray<ScoringTeamRosterView> ScoringTeams,

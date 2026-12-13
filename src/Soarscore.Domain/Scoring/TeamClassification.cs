@@ -1,21 +1,5 @@
-// TeamClassificationEngine — teams-mvp.md WI-5 (Option 2 MVP).
-//
-// Pure, downstream of individual ranking (paper design principle 2): it reads
-// the competition-scope final aggregate — exactly what
-// ScoringService.ScoreCompetition produces — and never participates in flight
-// scoring, normalisation, or phase aggregation. All class variance it needs is
-// the competition-level TeamClassificationConfiguration; it never branches on
-// a competition class (NFR-1/NFR-2).
-//
-// The MVP method is bestThreeScoreSum: each team's Total is the sum of its
-// three highest individual aggregate scores among eligible members holding a
-// competition placing; ties between teams break on the placing sum of the
-// contributors, then best individual placing, then a shared place ordered by
-// team name. Disqualified members hold no placing and cannot contribute;
-// membership is not auto-cleared on withdrawal, so a withdrawn member whose
-// score and placing still stand in the individual classification keeps
-// contributing — the engine sees neither withdrawal nor anything else about
-// the Competition aggregate, only the individual result and membership data.
+// Team standings derived only from the final individual result and memberships. Total is the best
+// three aggregates; a withdrawn member whose score and placing stand keeps contributing.
 
 using System.Collections.Immutable;
 using Soarscore.Domain.Competitions;
@@ -23,9 +7,7 @@ using Soarscore.Domain.Competitions;
 namespace Soarscore.Domain.Scoring;
 
 /// <summary>
-/// Why a team member is or is not counting toward the team total — design
-/// principle 8's "counting members and tie-break evidence, not an unexplained
-/// team total".
+/// Why a member is or is not counting toward the team total.
 /// </summary>
 public enum TeamContributionState
 {
@@ -77,9 +59,7 @@ public sealed record TeamStanding
     public required decimal Total { get; init; }
 
     /// <summary>
-    /// Shared-place convention identical to <see cref="RankingEngine"/>: teams
-    /// equal on every rung below share the place, and the next place skips the
-    /// group size.
+    /// Shared places as in <see cref="RankingEngine"/>: the next place skips the group size.
     /// </summary>
     public required int Placing { get; init; }
 
@@ -109,12 +89,8 @@ public sealed record TeamClassificationResult
     public required string Method { get; init; }
 
     /// <summary>
-    /// Which individual classification the standings derive from. The MVP has
-    /// exactly one source — the competition-scope final aggregate (post-drops,
-    /// post-aggregate-penalties) — named by
-    /// <see cref="TeamClassificationEngine.SourceCompetitionFinalAggregate"/>;
-    /// the label is data so Option 3 can add phase sources without reshaping
-    /// this record.
+    /// Which individual classification the standings derive from. Held as data so that other sources
+    /// can be added without reshaping the record.
     /// </summary>
     public required string SourceClassification { get; init; }
 }
@@ -138,15 +114,9 @@ public static partial class TeamClassificationEngine
     private readonly record struct Candidate(CompetitorId Ref, decimal Score, int Placing);
 
     /// <summary>
-    /// Derive team standings from the individual classification.
+    /// Derive team standings from the ranked individual result; each competitor has at most one
+    /// membership, and <paramref name="config"/> is null until first configured.
     /// </summary>
-    /// <param name="individual">
-    /// The competition-scope final aggregate — post-drops, post-aggregate-penalties,
-    /// ranked: exactly what <c>ScoringService.ScoreCompetition</c> produces.
-    /// </param>
-    /// <param name="teams">Every scoring team defined for the competition.</param>
-    /// <param name="memberships">At most one per competitor (0..1 scoring team each).</param>
-    /// <param name="config">The competition-level classification policy; null until first configured.</param>
     public static Result<TeamClassificationResult> Classify(
         CompetitionResult individual,
         ImmutableArray<ScoringTeam> teams,
@@ -155,9 +125,7 @@ public static partial class TeamClassificationEngine
     {
         ArgumentNullException.ThrowIfNull(individual);
 
-        // Disabled or never configured: empty standings are a state, not an
-        // error — and the unknown-method guard belongs to the running
-        // classification, so it is not raised here.
+        // Disabled or unconfigured gives empty standings, not an error, so the method is not checked.
         if (config is null || !config.Enabled)
         {
             return Result<TeamClassificationResult>.Success(new TeamClassificationResult
@@ -190,10 +158,7 @@ public static partial class TeamClassificationEngine
             standings.Add(BuildTeamStanding(individual, team, members));
         }
 
-        // Team order: Total DESC → PlacingSum ASC → BestIndividualPlacing ASC
-        // (nulls last) → Name ASC, with the trailing team id keeping the sort
-        // total. The name is not a rung — teams equal on the rungs share a
-        // place, name-ordered within it.
+        // Total, placing sum, best placing (nulls last), then name and id only to order a shared place.
         standings.Sort(CompareStandings);
         var placed = AssignTeamPlaces(standings);
 

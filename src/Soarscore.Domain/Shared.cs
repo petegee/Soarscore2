@@ -1,16 +1,5 @@
-// Shared-kernel value types — docs/aggregate-roots.md,
-// docs/soaring-domain-class-diagram.md §1.
-//
-// Everything that identifies one aggregate root (PersonId, CompetitionId,
-// EntryId) or one of its own entities (CompetitorId, GroupId — both inside
-// Competition) now lives beside that aggregate's own type, not here — see
-// People/Person.cs, Competitions/Competition.cs, Entries/Entry.cs. What's
-// left is Penalty/PenaltyScope: a value shape embedded, unchanged, by TWO
-// aggregates (Competition, scoped to TaskRound/Competition, and Entry, scoped
-// to Flight/Entry — aggregate-roots.md §3/§4), so it belongs to neither one
-// exclusively. LADR-0003 "Domain primitives" still governs the id shape
-// wherever an id is minted: `readonly record struct XId(Guid)`,
-// `Guid.CreateVersion7()`.
+// Value shapes embedded unchanged by two aggregates (Competition and Entry), so owned by neither.
+// Ids are `readonly record struct XId(Guid)` minted with `Guid.CreateVersion7()`.
 
 using System.Collections.Immutable;
 using System.Diagnostics.CodeAnalysis;
@@ -20,23 +9,16 @@ using Soarscore.Domain.PublishedClassDefinition;
 namespace Soarscore.Domain;
 
 /// <summary>
-/// Marker implemented by the five event-union bases (PersonEvent,
-/// CompetitionEvent, EntryEvent, ClassDefinitionEvent, PilotGroupEvent) so that
-/// <c>IEventStore</c> (Soarscore.Application, WI-3) has a typed signature
-/// instead of <see cref="object"/>. No members: it exists only to close the
-/// port's generic surface over "one of our event types", and touches none of
-/// the `[JsonPolymorphic]`/`$kind` machinery those five bases already carry.
+/// Marker on the event-union bases, so that <c>IEventStore</c> has a typed signature instead of
+/// <see cref="object"/>.
 /// </summary>
 [SuppressMessage("Design", "CA1040:Avoid empty interfaces",
     Justification = "Deliberate compile-time marker (WI-3): constrains IEventStore<TEvent> to our five event-union bases. A generic type constraint requires an interface or class — the attribute alternative CA1040 suggests is structurally unavailable here.")]
 public interface IDomainEvent;
 
 /// <summary>
-/// A recorded infraction, not a derived deduction (high-level-architecture.md,
-/// "Penalties are recorded infractions only"). The same shape is held on
-/// Competition, scoped to TaskRound/Competition, and on Entry, scoped to
-/// Flight/Entry (aggregate-roots.md §3/§4) — PenaltyScope's four values say
-/// which pairing a given instance uses, not which aggregate it lives in.
+/// A recorded infraction, never a derived deduction. <see cref="PenaltyScope"/> says whether it
+/// is a Competition's (TaskRound/Competition) or an Entry's (Flight/Entry).
 /// </summary>
 public sealed record Penalty
 {
@@ -49,9 +31,8 @@ public sealed record Penalty
     public required PenaltyScope Scope { get; init; }
 
     /// <summary>
-    /// The effect and amount of a discretionary penalty: an infraction the
-    /// class does not declare, sized by the Contest Director (C.19.1). Null on
-    /// every declared penalty. Set together with <see cref="Reason"/>.
+    /// Effect and amount of a discretionary penalty the Contest Director sizes (C.19.1); null on a
+    /// declared penalty, and set together with <see cref="Reason"/>.
     /// </summary>
     public PenaltyEffectSpec? Discretionary { get; init; }
 
@@ -62,34 +43,25 @@ public sealed record Penalty
     public string? Reason { get; init; }
 
     /// <summary>
-    /// The flight attempt (launch sequence number) this penalty was observed on.
-    /// Required at <see cref="PenaltyScope.Flight"/> and forbidden at
-    /// <see cref="PenaltyScope.Entry"/>. A declared TaskRound or Competition penalty
-    /// may carry one, with its <see cref="TaskRound"/>, to label the attempt.
+    /// The launch it was observed on: required at Flight scope, forbidden at Entry scope, optional on a
+    /// declared TaskRound or Competition penalty (with <see cref="TaskRound"/>).
     /// </summary>
     public int? FlightSequence { get; init; }
 
     /// <summary>
-    /// Who recorded the infraction, when the client supplies it — optional,
-    /// never required (clients are not forced to collect it; recorded, never
-    /// enforced on anyone's role). Mirrors <see cref="Entries.Annulment.By"/> /
-    /// <see cref="Entries.Amendment.By"/> precedent.
+    /// Who recorded it, when the client supplies it; never required and never enforced against a role.
     /// </summary>
     public string? By { get; init; }
 
     /// <summary>
-    /// The competitor the penalty is against — meaningful only at
-    /// TaskRound/Competition scope (the Entry aggregate's own penalties are
-    /// already scoped to the Entry that holds them). Enforced by the decide
-    /// functions: <c>RecordPenalty</c> on Competition requires it, on Entry
-    /// forbids it.
+    /// The competitor penalised: required on a Competition's penalty and forbidden on an Entry's,
+    /// which is already scoped to one.
     /// </summary>
     public CompetitorId? CompetitorRef { get; init; }
 
     /// <summary>
-    /// The task-round the infraction happened in. Required on a declared TaskRound or
-    /// Competition penalty that deducts points or zeroes: with <see cref="FlightSequence"/>
-    /// it is the attempt the penalty is charged to, and the task-round a zero acts on.
+    /// The task-round of the infraction; required on a declared TaskRound or Competition penalty that
+    /// deducts or zeroes, since a zero acts on it.
     /// </summary>
     public TaskRoundCoordinate? TaskRound { get; init; }
 }
@@ -97,15 +69,8 @@ public sealed record Penalty
 public enum PenaltyScope { Flight, Entry, TaskRound, Competition }
 
 /// <summary>
-/// A CD's recorded answer to the question the class rulebook leaves silent
-/// (<see cref="ReflightSelection.UndefinedRequiresRuling"/>): which of this
-/// competitor's two attempts for one task-round counts. Selection is
-/// Resolution-shaped only — Replacement or BetterOf; NotPermitted asserts the
-/// rulebook forbids and UndefinedRequiresRuling asserts it is silent, and
-/// neither is a decision. Recorded, never derived (NFR-4): valid with no
-/// entries yet captured. Kin to <see cref="ParameterBinding"/>, not to an
-/// Entry Annulment — it fills what the class left open, chosen at competition
-/// time (reflight-scoring-rulings.md).
+/// A CD's ruling, where the rulebook is silent, on which attempt counts: Replacement or BetterOf only.
+/// Recorded, never derived, and valid before any entry is captured.
 /// </summary>
 public sealed record ReflightRuling
 {
@@ -125,11 +90,7 @@ public sealed record ReflightRuling
 }
 
 /// <summary>
-/// The CD's recorded resolution of one tie group whose ladder halted on an
-/// operational or UndefinedRequiresRuling rung (operational-tie-break-resolution
-/// story D1/D3). Kin to ReflightRuling: recorded, never derived; consumed by
-/// the ranking engine where it matches a halted group, inert where it does
-/// not (D4).
+/// The CD's recorded resolution of a halted tie group; inert where it matches none.
 /// </summary>
 public sealed record TieBreakOutcome
 {
@@ -153,10 +114,7 @@ public sealed record TieBreakOutcome
 public sealed record TieBreakOutcomePlacing(CompetitorId CompetitorRef, int PlaceInGroup);
 
 /// <summary>
-/// The same ordinal triple <see cref="Entries.EntryOpened"/> already carries,
-/// addressing a task-round without a reference into the Competition aggregate.
-/// A value object, not a domain concept (soaring-domain-glossary.md names
-/// nothing for it); PhaseOrdinal is 0-based at draw time, RoundOrdinal and
-/// TaskRoundOrdinal 1-based, matching <see cref="Entries.Entry"/>'s own fields.
+/// Addresses a task-round without referencing the Competition aggregate. PhaseOrdinal is 0-based;
+/// RoundOrdinal and TaskRoundOrdinal are 1-based.
 /// </summary>
 public sealed record TaskRoundCoordinate(int PhaseOrdinal, int RoundOrdinal, int TaskRoundOrdinal);

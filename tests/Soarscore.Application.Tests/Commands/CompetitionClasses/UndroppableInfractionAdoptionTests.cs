@@ -9,11 +9,8 @@ using static Soarscore.Application.Tests.Common.CompetitionClasses.ClassDefiniti
 
 namespace Soarscore.Application.Tests.Commands.CompetitionClasses;
 
-/// <summary>
-/// Adoption check 28 (every infraction a drop policy lists is declared and zeroes
-/// a flight) and the additive JSON shape of <see cref="DropPolicy.UndroppableInfractions"/>.
-/// A test-only class stands in for a real one.
-/// </summary>
+/// <summary>Adoption check 28 (every undroppable infraction is declared and zeroes a flight) and
+/// the JSON shape of <see cref="DropPolicy.UndroppableInfractions"/>, on a test-only class.</summary>
 public class UndroppableInfractionAdoptionTests
 {
     private const string Restart = "propellerTurningAfterRun";

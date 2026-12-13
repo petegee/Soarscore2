@@ -7,13 +7,8 @@ using Xunit;
 
 namespace Soarscore.Domain.Tests;
 
-/// <summary>
-/// Data-shape sanity suite for the Entry aggregate (aggregate-roots.md §4).
-/// No business logic lives on Entry yet, so these are construction/equality
-/// checks: a realistic Entry with several flights and measurements builds,
-/// an amendment is carried alongside (not applied), an annulled Entry is
-/// representable, and the two reflight roles are distinguishable.
-/// </summary>
+/// <summary>Construction and equality checks for Entry's data shape: amendments are carried
+/// alongside, annulled entries are representable and reflight roles are distinct.</summary>
 public class EntryTests
 {
     private static readonly DateTimeOffset Now = new(2026, 1, 10, 9, 0, 0, TimeSpan.Zero);

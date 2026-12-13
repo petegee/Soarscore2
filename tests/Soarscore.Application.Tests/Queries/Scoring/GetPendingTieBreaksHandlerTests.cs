@@ -1,5 +1,4 @@
-// kanban/completed/rem_tie-break-outcome-test-coverage-gaps.md WI-3 (I18).
-// Application handler test for GetPendingTieBreaks — verifies SharedPlace ≠ 1.
+// GetPendingTieBreaks reports the right SharedPlace for places other than 1.
 
 using System.Collections.Immutable;
 using AwesomeAssertions;
@@ -17,11 +16,8 @@ public class GetPendingTieBreaksHandlerTests
 {
     private static readonly DateTimeOffset Now = new(2026, 9, 7, 9, 0, 0, TimeSpan.Zero);
 
-    /// <summary>
-    /// I18: GetPendingTieBreaks returns the correct SharedPlace for ties at
-    /// any place (not only place 1). This test constructs a competition where
-    /// an outsider is ahead and two competitors are tied at place 2.
-    /// </summary>
+    /// <summary>An outsider is ahead and two competitors are tied at place 2,
+    /// so SharedPlace must not be 1.</summary>
     [Fact]
     public async Task SharedPlace_not_one_tie_at_place_2()
     {

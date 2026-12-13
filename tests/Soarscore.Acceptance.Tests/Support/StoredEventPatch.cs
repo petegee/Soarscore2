@@ -1,11 +1,5 @@
-// The one acceptance write the typed event append cannot make: the store's
-// converters write enum member names, so a configuration whose mode name the
-// model no longer binds reaches a store only as raw bytes — the shape a store
-// predating the removal holds. The capture-policy event row and the
-// read-model summary that folded it are patched in one transaction, so both
-// of the store's deserialisation paths read the same bytes. Each patch must
-// touch exactly its one row: a wrong table, column or value fails loudly
-// here, never as a quietly passing scenario.
+// The one acceptance write the typed append cannot make: a mode name the model no longer binds reaches a store only as raw
+// bytes. The event row and its read-model summary are patched in one transaction; each patch must hit exactly one row.
 
 using System.Diagnostics.CodeAnalysis;
 using Microsoft.Data.Sqlite;
@@ -17,16 +11,9 @@ namespace Soarscore.Acceptance.Tests.Support;
 public static class StoredEventPatch
 {
     /// <summary>
-    /// Overwrites the mode string in the stored capture-policy configuration's
-    /// raw bytes — its event row and its read-model summary — in one
-    /// transaction.
+    /// Overwrites the stored mode string (the member name the typed append wrote, with the name the store holds instead) in the
+    /// capture-policy event row and read-model summary of one stream, in one transaction, for the given backend.
     /// </summary>
-    /// <param name="connectionString">The store's own connection string.</param>
-    /// <param name="store">Which backend's row shape and table names to patch.</param>
-    /// <param name="streamId">The stream whose capture-policy configuration is patched.</param>
-    /// <param name="storedMode">The member name the typed append wrote, and the only replace target.</param>
-    /// <param name="storedAs">The name the store holds instead — one that no longer binds.</param>
-    /// <param name="cancellationToken">The test run's cancellation token.</param>
     public static async Task OverwriteCapturePolicyModeAsync(
         string connectionString, SoarscoreStore store, Guid streamId, string storedMode, string storedAs,
         CancellationToken cancellationToken)
@@ -35,9 +22,8 @@ public static class StoredEventPatch
         {
             case SoarscoreStore.Sqlite:
                 {
-                    // Fisher/SQLite: event rows in fi_events keyed by the text
-                    // stream id and the event-type alias; document rows in
-                    // fi_doc_<alias> keyed by the document data.
+                    // Fisher/SQLite: event rows in fi_events keyed by text stream id and event-type alias;
+                    // document rows in fi_doc_<alias> keyed by the document data.
                     const string eventRows = """
                         UPDATE fi_events SET data = replace(data, @storedMode, @storedAs)
                         WHERE stream_id = @streamId AND type = 'capturePolicyConfigured'

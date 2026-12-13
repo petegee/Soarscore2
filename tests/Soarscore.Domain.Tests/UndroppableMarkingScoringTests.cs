@@ -10,13 +10,8 @@ using Xunit;
 
 namespace Soarscore.Domain.Tests;
 
-/// <summary>
-/// Through ScoringService: a flight zeroed by an infraction the drop policy
-/// lists keeps its zero in the total; any other zero is still the worst cell.
-/// The class is synthetic and un-normalised (raw score passes through), so every
-/// expected number is plain arithmetic over the raw scores. An oracle re-derives
-/// the expected total from each cell's (score, undroppable) pair.
-/// </summary>
+/// <summary>A flight zeroed by an infraction the drop policy lists stays in the total; other zeros
+/// are still droppable. Synthetic, un-normalised class with an independent oracle.</summary>
 public class UndroppableMarkingScoringTests
 {
     private const string Listed = "propellerTurningAfterRun";

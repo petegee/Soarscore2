@@ -7,44 +7,16 @@ using Xunit;
 
 namespace Soarscore.Domain.Tests;
 
-/// <summary>
-/// <para>Invariant O (kanban/completed/operational-tie-break-resolution.md,
-/// verbatim): "For any field of active competitors, any stated ladder
-/// producing a pending group G sharing place P, and any outcome O recorded
-/// over exactly G's members: (1) the multiset of places over all active
-/// competitors is unchanged by applying O; (2) every member of G occupies a
-/// place within [P, P+|G|−1] after applying O; (3) for any a ∉ G and b ∈ G:
-/// place(a) &lt; P before ⇒ place(a) &lt; place(b) after, and place(a) &gt;
-/// P+|G|−1 before ⇒ place(a) &gt; place(b) after — an outcome never moves
-/// anyone across the group's span boundary; (4) G surfaces no
-/// `PendingTieBreak` after applying O; (5) with no recorded outcomes the
-/// ranking result — placings and `PendingTieBreaks` — is identical to the
-/// outcome-less result (regression clause); (6) an outcome whose ref set or
-/// directive does not match any halted group changes nothing."</para>
-/// <para>On clause (1): its literal multiset reading is unsatisfiable the moment a
-/// shared place splits — the split IS the resolution — so it is asserted as
-/// its entailed content: every competitor outside G keeps their exact place
-/// (the only redistribution is within G's span, clauses 2–3) and the
-/// numbering past the group is preserved.</para>
-/// <para>Generator guidance per the story: fields with one or more pending groups
-/// (operational and `UndefinedRequiresRuling` halts — scores are quantised so
-/// ties are dense), outcomes that are strict orderings and outcomes with
-/// recorded ties, and outcome sets covering the matching, the superseding
-/// (two outcomes, last wins) and the non-matching cases. Dormant comparator
-/// rungs are generated behind the halt so residual recorded ties exercise
-/// them. RankingEngineTieBreakOutcomeTests covers the example cases (F3F/F3K
-/// shapes, span, inertness); this is the general property CsCheck checks
-/// across generated inputs, alongside it rather than in it.</para>
-/// </summary>
+/// <summary>Invariant O: applying an outcome to a pending group G at place P keeps outsiders' places, keeps G within
+/// [P, P+|G|-1] with no pending entry; no outcome or a non-matching one changes nothing.</summary>
 public class RankingEngineOutcomePropertyTests
 {
     private sealed record Entry(
         string Ref, decimal Score, decimal PreDrop, decimal BestDropped,
         int Position, bool Disqualified, int OrderKey, bool Cut);
 
-    // Small score/cell ranges so Score ties (and hence pending groups) are
-    // dense. PreDrop − Score = Σ dropped cells ≥ 0 and BestDropped = max
-    // dropped cell, the engine's real input class.
+    // Small ranges make Score ties dense; PreDrop - Score and BestDropped are the sum and max
+    // of the dropped cells, as the engine really receives them.
     private static readonly Gen<(decimal Score, decimal[] Cells, int Position, bool Disq, int OrderKey, bool Cut)> RawEntry =
         from score in Gen.Int[0, 3].Select(i => (decimal)i)
         from cells in Gen.Int[0, 2].Array[1, 2].Select(a => a.Select(i => (decimal)i).ToArray())
@@ -179,9 +151,7 @@ public class RankingEngineOutcomePropertyTests
                 ToScores(entries), null, null,
                 new TieBreakContext(policy, ToPositions(entries), outcomes));
 
-            // Members of OTHER pending groups move within their own spans,
-            // so clauses (1) and (3) quantify only over competitors in no
-            // pending group — the genuinely untouched outsiders.
+            // Other pending groups move within their spans, so only competitors in no group are outsiders.
             var grouped = baseline.PendingTieBreaks
                 .SelectMany(g => g.CompetitorRefs).ToHashSet();
             var fixedOutsiders = active.Where(e => !grouped.Contains(e.Ref)).ToList();
@@ -208,9 +178,7 @@ public class RankingEngineOutcomePropertyTests
                         resolved.Placings[r].Should().Be(p + outcome.PlacesByCompetitor[r] - 1);
                 }
 
-                // (1) every competitor outside G keeps their exact place —
-                // the only redistribution is within the span — and (3) no
-                // outsider crosses the span boundary.
+                // (1) outsiders keep their exact place and (3) none crosses the span boundary.
                 foreach (var a in fixedOutsiders)
                 {
                     resolved.Placings[a.Ref].Should().Be(baseline.Placings[a.Ref]); // (1)
@@ -338,9 +306,7 @@ public class RankingEngineOutcomePropertyTests
     [Fact]
     public void Set_mismatch_is_inert()
     {
-        // I10: An outcome with the halt directive kind but a different ref set
-        // (one member swapped, one dropped, or union) changes nothing — the
-        // tie surfaces as pending.
+        // I10: an outcome with the right directive kind but a different ref set changes nothing.
         CaseGen.Sample(testCase =>
         {
             var (raw, policy, halt, _) = testCase;
@@ -377,9 +343,7 @@ public class RankingEngineOutcomePropertyTests
     [Fact]
     public void QualifyingPosition_direction_pinned()
     {
-        // I12: A lower QualifyingPosition value (better prior placing) always
-        // ranks ahead of a higher value when Score and earlier comparator rungs
-        // are equal. This pins the comparator direction the engine implements.
+        // I12: all else equal, a lower QualifyingPosition ranks ahead.
         CaseGen.Sample(testCase =>
         {
             var (raw, policy, _, _) = testCase;
@@ -408,11 +372,8 @@ public class RankingEngineOutcomePropertyTests
             if (positions[first.Ref] == positions[second.Ref])
                 return;
 
-            // Force a tie on Score AND every earlier comparator rung: the only rung
-            // that can precede QualifyingPosition is BestDroppedScore, so both
-            // must be equalised — otherwise the engine correctly decides on
-            // the earlier rung and this property would not be testing the
-            // QualifyingPosition direction at all.
+            // Also tie BestDroppedScore, the only rung ahead of QualifyingPosition,
+            // or the engine decides there and the direction goes untested.
             var sharedBestDropped = scores.First(s => s.CompetitorRef == first.Ref).BestDroppedScore;
             var tiedScores = scores.Select(s =>
                 s.CompetitorRef == first.Ref || s.CompetitorRef == second.Ref

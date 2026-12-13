@@ -1,15 +1,5 @@
-// kanban/completed/gs-ledger-modes.md WI-1 — the ledger-mode knob both GS
-// harnesses read, after AcceptanceFixture's SOARSCORE_TEST_STORE pattern.
-//
-//   strict (default) — a fixture/pair carrying any PENDING ledger entry fails
-//     after the full comparison, with a rendered explanation naming every
-//     divergence (where and how SoarScore splits from GS). Permanent entries
-//     are reported, never failed: they are decided laws
-//     (kanban/deferred-decisions.md R1/T1) or structural facts, not debt.
-//   ledgered — the historical behaviour: parity subtracts the ledger and
-//     asserts the remainder; the parallel-run verdict judges set-equality.
-//     For local exploration; CI runs strict so a forgotten setting fails
-//     loudly rather than silently tolerating divergence.
+// strict (default): any pending ledger entry fails; permanent ones are only reported.
+// ledgered: parity subtracts the ledger. CI runs strict so a forgotten setting fails loudly.
 
 using System.Diagnostics.CodeAnalysis;
 

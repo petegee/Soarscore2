@@ -29,10 +29,8 @@ public class PersonIdentityProjectionTests
     [Fact]
     public void A_duplicated_IdentityLinked_folds_to_an_identical_row()
     {
-        // Upsert tolerance, the PeopleProjection creation-event precedent:
-        // the minting arm creates unconditionally, ignoring current, so a
-        // replayed or duplicated link folds to the same row and the unique
-        // compound index (WI-8) stays the arbiter of conflicting ones.
+        // The minting arm ignores current, so a replayed link folds to the same row
+        // and the unique compound index stays the arbiter of conflicting ones.
         var first = PersonIdentityProjection.Apply(null, Link, Person);
 
         var second = PersonIdentityProjection.Apply(first, Link, Person);
@@ -43,10 +41,8 @@ public class PersonIdentityProjectionTests
     [Fact]
     public void PersonRegistered_does_not_mint_a_row()
     {
-        // The stream's creation event carries no identity link, so there is
-        // nothing to mint — and being a creation event it never trips the
-        // change-event Require (PeopleProjection's precedent: creation events
-        // mint only what their payload carries).
+        // The creation event carries no identity link, so there is nothing to mint,
+        // and as a creation event it does not require a current row.
         var row = PersonIdentityProjection.Apply(null, Registration, Person);
 
         row.Should().BeNull();

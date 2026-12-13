@@ -7,18 +7,8 @@ using Xunit;
 
 namespace Soarscore.Domain.Tests;
 
-/// <summary>
-/// WI-1 of kanban/completed/f5j-christchurch-parallel-run-witness.md
-/// (decision 3): canonical F5J encodes 5.5.11.7 d ("nose not at rest within
-/// 75 m of the designated landing spot" → flight = 0, docs/rules/f5j.md:37)
-/// via a landedWithin75m Flag plus a flightValidWhen gate on both tasks,
-/// copied from the in-tree precedent SeedF5jNdc.cs:57/:107.
-/// The absence resolves compliant (whenNotRecorded: true — the
-/// exception-recording policy P1, mirroring GS's own LandingOver75m column),
-/// so the fix is numerically inert on flights that record no exception.
-/// Black-box style follows NzNdcSeedArithmeticTests: seed TaskDefinitions
-/// resolved through ParameterResolver, evaluated by FlightInterpreter.
-/// </summary>
+/// <summary>F5J 5.5.11.7 d: nose not at rest within 75 m of the landing spot zeroes the flight,
+/// via a landedWithin75m gate that resolves compliant when not recorded.</summary>
 public class F5JSeed75MGateTests
 {
     [Fact]
@@ -42,9 +32,8 @@ public class F5JSeed75MGateTests
     [InlineData(1, "fly-off")]
     public void Landing_beyond_75m_zeroes_the_flight(int phaseIndex, string _)
     {
-        // 5.5.11.7 d via FlightValidWhen — otherwise a 499 round on the
-        // preliminary task (599 flight, no landing at the horn, − 100
-        // start-height deduction at 200 m).
+        // 5.5.11.7 d via FlightValidWhen; otherwise the preliminary task would score 499
+        // (599 flight, no landing at the horn, minus 100 start-height deduction at 200 m).
         var task = ResolveF5JTask(phaseIndex);
 
         var result = FlightInterpreter.Interpret(task, 1, F5JMetrics(within75M: false));

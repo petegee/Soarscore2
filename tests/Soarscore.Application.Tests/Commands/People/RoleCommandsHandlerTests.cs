@@ -1,9 +1,5 @@
-// authentication-and-authorisation.md WI-7. Covers GrantRoleHandler and
-// RevokeRoleHandler directly against the People fakes: the WI-3 decides'
-// refusals (person.roleAlreadyHeld / person.roleNotHeld) surface as handler
-// failures, and the last-organiser guard fires exactly when an Organiser
-// revoke the decide accepted would strand the system's only Organiser —
-// a cross-stream read (CountByRoleAsync), race-tolerant by design.
+// Grant and revoke handlers: decide refusals surface, and the last-Organiser guard (a
+// cross-stream count, race-tolerant by design) blocks stranding the only one.
 
 using AwesomeAssertions;
 using Soarscore.Application.Commands.People;

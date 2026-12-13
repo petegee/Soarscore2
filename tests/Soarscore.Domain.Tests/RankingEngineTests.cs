@@ -6,13 +6,8 @@ using Xunit;
 
 namespace Soarscore.Domain.Tests;
 
-/// <summary>
-/// Black-box sociable tests for RankingEngine (WI-8; tie-break ladder per
-/// kanban/completed/tie-break-policy-in-class-definition.md WI-1).
-/// Tests simple ranking, ties, disqualified exclusion, and empty input on the
-/// absent-policy display ladder, plus the stated-policy ladder: comparator
-/// rungs, operational surfacing, silence, dormancy and exhaustion.
-/// </summary>
+/// <summary>Black-box tests for RankingEngine: simple ranking, ties, disqualification, empty input and the
+/// stated-policy ladder (comparators, operational surfacing, silence, dormancy, exhaustion).</summary>
 public class RankingEngineTests
 {
     private static FinalCompetitorScore Score(
@@ -160,11 +155,8 @@ public class RankingEngineTests
     [Fact]
     public void BestDroppedScore_is_the_max_dropped_cell_not_the_sum()
     {
-        // Two-drop witness (D4): A dropped {100, 50} (sum 150, max 100),
-        // B dropped {80, 80} (sum 160, max 80). The PreDropScore countback
-        // would order B first (160 > 150); the stated rung orders A first
-        // (100 > 80). Same Score, same policy — the keys diverge exactly
-        // where drops are plural.
+        // Two drops: A {100, 50} (max 100), B {80, 80} (max 80). PreDropScore countback would
+        // put B first; the stated rung puts A first.
         var scores = new[]
         {
             Score("A", 900m, 1050m, bestDropped: 100m),
@@ -211,9 +203,8 @@ public class RankingEngineTests
     [Fact]
     public void Equal_qualifying_position_shares_with_no_pending_entry()
     {
-        // F3J's fly-off: equal aggregate AND equal qualifying place share the
-        // final place — the rulebook states nothing further, so the exhausted
-        // comparator ladder is a settled shared place, NOT a surfaced rung.
+        // F3J fly-off: equal aggregate and qualifying place share the place; the exhausted
+        // ladder is settled, not surfaced.
         var scores = new[]
         {
             Score("A", 1000m, 1000m),
@@ -238,9 +229,8 @@ public class RankingEngineTests
     [Fact]
     public void UndefinedRequiresRuling_shares_and_suppresses_the_countback()
     {
-        // B's higher PreDropScore would win the display countback; the stated
-        // silence means nothing has ruled, so the software must not decide:
-        // shared places, and the ruling requirement surfaces.
+        // B's PreDropScore would win the display countback, but nothing has ruled, so places
+        // are shared and the ruling requirement surfaces.
         var scores = new[]
         {
             Score("A", 1000m, 1100m),
@@ -268,11 +258,8 @@ public class RankingEngineTests
     [Fact]
     public void EqualPlaces_shares_and_settles_nothing_pending()
     {
-        // Pete's 2026-09-04 NZ ruling: ties are never broken — "1st equal"
-        // is the outcome at every placing. A's higher PreDropScore would win
-        // the display countback; the stated settlement refuses it, and unlike
-        // UndefinedRequiresRuling nothing is surfaced: there is no ruling to
-        // make and nobody to fly.
+        // NZ ruling: ties are never broken, so places are shared despite A's higher PreDropScore,
+        // and nothing surfaces.
         var scores = new[]
         {
             Score("A", 1000m, 1100m),
@@ -296,9 +283,8 @@ public class RankingEngineTests
     [Fact]
     public void EqualPlaces_halts_evaluation_rungs_after_it_stay_dormant()
     {
-        // Adoption-invalid (check 20 refuses the mix) but engine-visible: the
-        // first rung settles the group, so a later operational rung must not
-        // surface through it — the same dormancy the operational rungs get.
+        // Adoption-invalid but engine-visible: the first rung settles the group,
+        // so a later operational rung must not surface.
         var scores = new[]
         {
             Score("A", 1000m, 1100m),
@@ -324,9 +310,7 @@ public class RankingEngineTests
     [Fact]
     public void AdditionalFullRound_surfaces_and_never_separates()
     {
-        // F3B's shape: a Score tie's answer is fly, not count back — the
-        // stated list supersedes rung 2, so A's higher PreDropScore decides
-        // nothing here.
+        // F3B: a Score tie is flown off, not counted back, so A's higher PreDropScore decides nothing.
         var scores = new[]
         {
             Score("A", 1000m, 1100m),
@@ -352,10 +336,8 @@ public class RankingEngineTests
     [Fact]
     public void ClassificationRounds_first_hides_the_comparator_fallback_behind_it()
     {
-        // F3F.1.13's shape: operational first, comparator as the "if this is
-        // not possible" fallback. The rungs after the halt stay dormant —
-        // even a differing BestDroppedScore cannot separate the tie, because
-        // the engine never evaluates past the halt.
+        // F3F.1.13: operational first, comparator only as fallback. Rungs after the halt stay
+        // dormant, so a differing BestDroppedScore cannot separate the tie.
         var scores = new[]
         {
             Score("A", 1000m, 1050m, bestDropped: 100m),

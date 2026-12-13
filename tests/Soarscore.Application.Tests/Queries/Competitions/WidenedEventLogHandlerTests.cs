@@ -1,5 +1,4 @@
-// kanban/completed/widen-audit-endpoint-to-person-and-class-streams.md:
-// the person and class-definition audit reads, fake-store driven.
+// The person and class-definition audit reads, driven through a fake store.
 
 using AwesomeAssertions;
 using Soarscore.Application.Commands.CompetitionClasses;

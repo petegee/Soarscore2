@@ -6,9 +6,7 @@ namespace Soarscore.Domain.Scoring;
 
 public static partial class NormalisationEngine
 {
-    // Raw scores pass through unchanged: no terms are evaluated, so every row
-    // carries an empty per-flight carrier, and the pre-normalisation values are
-    // the same numbers as the final results.
+    // No terms are evaluated here: per-flight contributions are empty and pre-normalisation equals final.
     private static GroupResult PassThrough(
         ImmutableDictionary<string, TaskResult> taskResults, int validCount, bool isAnnulled)
     {
@@ -34,9 +32,7 @@ public static partial class NormalisationEngine
         );
     }
 
-    // The winner is the valid entry with the best raw score in the direction the
-    // task normalises; with no valid entry there is no winner and no score is
-    // scaled.
+    // The best valid raw score in the task's direction; with no valid entry nothing is scaled.
     private static (string? WinnerRef, decimal WinnerRaw) FindWinner(
         List<KeyValuePair<string, TaskResult>> validEntries, NormalisationDirection direction)
     {
@@ -73,13 +69,8 @@ public static partial class NormalisationEngine
 
         var raw = taskResult.RawScore;
 
-        // A LowerIsBetter raw score of exactly zero has no finite normalised
-        // value — the division below is undefined. Not reachable today for a
-        // non-negative metric (a zero would already be the smallest value and so
-        // win, tripping the winnerRaw == 0m branch first); kept as a backstop for
-        // any future LowerIsBetter metric whose raw score can go negative, where
-        // a real (negative) winner could coexist with a competitor at exactly
-        // zero.
+        // A LowerIsBetter raw score of zero has no finite normalised value. A backstop: it needs a metric
+        // that can go negative, so that the winner is below zero.
         if (norm.Direction == NormalisationDirection.LowerIsBetter && raw == 0m)
         {
             resultBuilder[competitorRef] = taskResult with { RawScore = 0m };
@@ -119,9 +110,7 @@ public static partial class NormalisationEngine
         resultBuilder[competitorRef] = taskResult with { RawScore = normalised };
     }
 
-    // Evaluate the task's ScoreNormalised terms per selected flight, adding their
-    // points to the running normalised score and returning the per-flight
-    // contributions alongside it.
+    // Adds the ScoreNormalised points per selected flight and returns each flight's contributions.
     private static (ImmutableArray<ImmutableArray<TermContribution>> Terms, decimal Score) EvaluateNormalisedTerms(
         TaskResult taskResult,
         ResolvedTask task,

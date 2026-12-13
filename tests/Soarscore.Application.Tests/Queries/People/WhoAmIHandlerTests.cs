@@ -1,8 +1,5 @@
-// authentication-and-authorisation.md WI-7 (D9). Covers WhoAmIHandler against
-// the Auth + People fakes — the three shapes the front-end flow walks:
-// unauthenticated, authenticated-but-unlinked (nobody yet, but the token's
-// name claim still says who is asking), and linked (the person's id, roles
-// and name — roles never live in tokens, D2).
+// The three shapes of WhoAmI: unauthenticated, authenticated but unlinked (the name claim
+// still says who is asking), and linked (id, roles and name; roles never live in tokens).
 
 using AwesomeAssertions;
 using Soarscore.Application.Auth;

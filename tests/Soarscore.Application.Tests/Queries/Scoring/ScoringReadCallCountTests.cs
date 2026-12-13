@@ -1,6 +1,5 @@
-// Every EntryCollector caller issues a constant number of event-store calls
-// whatever the entry count: one competition read, one batched read of the entry
-// streams, and for FinaliseCompetition one append.
+// Every EntryCollector caller issues a constant number of event-store calls whatever the entry
+// count: one competition read, one batched stream read, and one append for finalisation.
 
 using AwesomeAssertions;
 using Soarscore.Application.Auth;

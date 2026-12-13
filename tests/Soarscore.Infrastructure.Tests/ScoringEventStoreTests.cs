@@ -1,40 +1,5 @@
-// kanban/completed/scoring-steel-thread-plan.md WI-9 — the store-backed tests for
-// the two scoring queries (ScoreTaskRoundHandler, ScoreCompetitionHandler),
-// against a real PostgreSQL via Testcontainers. Same style as
-// EntryCaptureEventStoreTests.cs / DrawPhaseEventStoreTests.cs: calls the
-// real handlers directly against fixture.EventStore/fixture.EntryQuery, no
-// dispatcher needed for a store-level test.
-//
-// kanban/completed/multi-backend-deployment.md WI-6 made these generic over
-// the fixture, so they now run unchanged against every backend Soarscore
-// supports — Marten/PostgreSQL and Fisher/SQLite — one concrete subclass per
-// backend at the foot of the file. Only the Postgres subclass keeps
-// Trait("Category", "Storage"); EventStoreTests.cs's header says why.
-//
-// End to end through the real handlers — no shortcuts: create competition ->
-// register competitors -> draw phase -> open entries -> open flights ->
-// capture measurements -> score. This is also the one place EntryCollector's
-// fan-out through the real entry_index (IEntryQuery) gets exercised together
-// with scoring (WI-6/WI-7's own header notes this) — Payoff_leaderboard...
-// below opens entries across 2 rounds x 2 groups so the fan-out is actually
-// doing something, not just a single-stream pass-through.
-//
-// F5J (30-f5j) is used throughout: literal (non-parameterised) MinPerGroup==6
-// gives deterministic group membership for a 6- or 12-pilot field, and its
-// task has a real Normalise block (WinnerScore 1000, HigherIsBetter, no
-// rounding — 5.5.11.12 m states no precision, so none is applied), which is
-// what makes normalised scores exactly reproducible by hand in these tests.
-//
-// Every captured flight fixes startHeight/landingDistance/overflySeconds/
-// touchedByCompetitor to values that contribute zero (startHeight 0m inside
-// the first band's zero-width interval, overflySeconds 0, touchedByCompetitor
-// false, landingDistance beyond the table's last row -> the Rest(0) bucket),
-// and the captured startHeight satisfies the recordedness gate (5.5.11.7 e via
-// Predicate.IsRecorded, add-recorded-predicate.md — a typed height is a valid
-// flight). That leaves raw score == flightTime exactly (Rate term, rate 1, no
-// cap reached), so the normalised-score formula used by NormalisationEngine
-// (WinnerScore * raw / winnerRaw) can be replicated in test code and compared
-// for exact decimal equality, not just "some number came back".
+// The two scoring queries end to end against a real store, using F5J. Captures
+// zero every non-time term (5.5.11.7 e, 5.5.11.12 m), so raw score == flightTime.
 
 using AwesomeAssertions;
 using Soarscore.Application.Auth;
@@ -92,11 +57,7 @@ public abstract class ScoringEventStoreTests<TFixture>(TFixture fixture) : IClas
         return competitor.Value;
     }
 
-    /// <summary>
-    /// D4 (kanban/completed/draw-acceptance-redraw.md): an entry cannot open
-    /// against a drawn-but-not-accepted competition — every scenario below
-    /// captures flights, so the CD accepts right after the draw.
-    /// </summary>
+    /// <summary>An entry cannot open against an unaccepted draw, so accept right after drawing.</summary>
     private static async Task AcceptDrawAsync(IStoreFixture fixture, CompetitionId competitionId)
     {
         var accepted = await new AcceptDrawHandler(fixture.EventStore, TimeProvider.System, TestActor.CurrentUser)
@@ -105,10 +66,8 @@ public abstract class ScoringEventStoreTests<TFixture>(TFixture fixture) : IClas
     }
 
     /// <summary>
-    /// Opens an Entry, opens its one flight, and captures every metric
-    /// F5J's task D references — flightTime carries the test's chosen value;
-    /// every other metric is fixed to a value that contributes zero to the
-    /// raw score (see this file's header), so raw score == flightTime.
+    /// Opens an Entry and its flight and captures every metric; all but flightTime
+    /// contribute zero, so raw score == flightTime.
     /// </summary>
     private static async Task OpenAndCaptureFlightAsync(
         IStoreFixture fixture,
@@ -174,11 +133,8 @@ public abstract class ScoringEventStoreTests<TFixture>(TFixture fixture) : IClas
         group1.CompetitorRefs.Should().HaveCount(6);
         group1.CompetitorRefs.Should().BeEquivalentTo(competitorIds);
 
-        // Distinct flightTime per competitor -> a single, unambiguous winner.
-        // Raw score == flightTime (this file's header), so with winner 550 the
-        // normalised formula (1000 * raw / winnerRaw) is exact decimal math.
-        // All values stay below the 599 prelim cap (SeedF5J.cs: a 600 reading
-        // is a flyaway, capped to 599 with no landing) so the cap never engages.
+        // Distinct flight times give one winner. All stay below the 599 cap, so the
+        // normalised formula 1000 * raw / winnerRaw is exact.
         var flightTimeByCompetitor = competitorIds
             .Select((c, i) => (c, flightTime: 300m + i * 50m)) // 300, 350, 400, 450, 500, 550
             .ToDictionary(x => x.c, x => x.flightTime);
@@ -219,10 +175,8 @@ public abstract class ScoringEventStoreTests<TFixture>(TFixture fixture) : IClas
     [Fact]
     public async Task ScoreTaskRoundHandler_returns_an_entitled_reflight_as_a_second_row_for_the_same_group()
     {
-        // kanban/completed/reflight-groups.md WI-7: a group holding an
-        // Original and an Entitled entry from one competitor returns two rows,
-        // each with its own Role and the correct winner — the collapse to one
-        // score is the aggregate's job, not this per-group view's.
+        // A group holding an Original and an Entitled entry from one competitor returns
+        // two rows with their own Role; collapsing them is the aggregate's job.
         var competitionId = await CreateCompetitionAsync(fixture, "Reflight Group View");
 
         var competitorIds = new List<CompetitorId>();
@@ -241,10 +195,8 @@ public abstract class ScoringEventStoreTests<TFixture>(TFixture fixture) : IClas
         fetched.IsSuccess.Should().BeTrue();
         var group = fetched.Value.Competition.Phases.Single().Rounds.Single().TaskRounds.Single().Groups.Single();
 
-        // competitorIds[0] is the entitled re-flyer: they hold an Original
-        // entry (500) and, against the SAME group, an Entitled re-flight (450 —
-        // worse, as the rules allow). Everyone else flies one Original at a
-        // rising flightTime (350, 400, 450, 500, 550).
+        // competitorIds[0] re-flies: an Original (500) and a worse Entitled (450) in the
+        // same group. Everyone else flies once (350 to 550).
         var entitled = competitorIds[0];
         await OpenAndCaptureFlightAsync(fixture, competitionId, 0, 1, 1, group.Id, entitled, 500m);
         await OpenAndCaptureFlightAsync(fixture, competitionId, 0, 1, 1, group.Id, entitled, 450m, ReflightRole.Entitled);
@@ -269,9 +221,7 @@ public abstract class ScoringEventStoreTests<TFixture>(TFixture fixture) : IClas
         view.Results.Where(r => r.CompetitorRef == entitled && r.Role == ReflightRole.Original).Should().ContainSingle();
         view.Results.Where(r => r.CompetitorRef == entitled && r.Role == ReflightRole.Entitled).Should().ContainSingle();
 
-        // The entitled competitor's original (500) is that group's top raw score,
-        // so the winner is that row; the Entitled row (450) is the worse of the
-        // two, exactly as an entitled re-flight may be.
+        // The group's top raw score is the re-flyer's Original, so that row wins.
         view.WinnerRef.Should().Be(entitled);
         var originalRow = view.Results.Single(r => r.CompetitorRef == entitled && r.Role == ReflightRole.Original);
         var entitledRow = view.Results.Single(r => r.CompetitorRef == entitled && r.Role == ReflightRole.Entitled);
@@ -293,10 +243,8 @@ public abstract class ScoringEventStoreTests<TFixture>(TFixture fixture) : IClas
             competitorIds.Add(await RegisterCompetitorAsync(fixture, competitionId, $"pilot-leaderboard-{i}@example.com"));
         }
 
-        // Skill (== flightTime, this file's header) strictly increasing and
-        // globally distinct, so within ANY group the winner is whichever
-        // member has the highest index — deterministic regardless of how the
-        // draw happens to shuffle the two rounds' groups.
+        // Skill (== flightTime) is distinct and increasing, so each group's winner is
+        // deterministic however the draw shuffles.
         var skillByCompetitor = competitorIds
             .Select((c, i) => (c, skill: 300m + i * 20m)) // 300, 320, ..., 520
             .ToDictionary(x => x.c, x => x.skill);
@@ -313,11 +261,8 @@ public abstract class ScoringEventStoreTests<TFixture>(TFixture fixture) : IClas
         var rounds = fetched.Value.Competition.Phases.Single().Rounds;
         rounds.Should().HaveCount(2);
 
-        // expectedTotal[competitor] accumulates each round's normalised score
-        // (raw == flightTime == skill, per this file's header), computed from
-        // the SAME group membership the real draw produced — not an assumed
-        // layout — via NormalisationEngine's own formula
-        // (WinnerScore * raw / winnerRaw, F5J has no rounding).
+        // Expected totals use the real draw's group membership and the normalisation
+        // formula WinnerScore * raw / winnerRaw (F5J has no rounding).
         var expectedTotal = competitorIds.ToDictionary(c => c, _ => 0m);
 
         foreach (var round in rounds)
@@ -341,10 +286,7 @@ public abstract class ScoringEventStoreTests<TFixture>(TFixture fixture) : IClas
             }
         }
 
-        // Only 2 rounds completed; F5J's drop gate is
-        // ApplyWhenRoundsCompletedAtLeast 5 (SeedF5J.cs), so no drop fires —
-        // expectedTotal above is a plain sum, matching PhaseAggregator's own
-        // "no policy matched" fallback.
+        // F5J drops nothing until 5 rounds are completed, so 2 rounds are a plain sum.
         var scoreHandler = new ScoreCompetitionHandler(fixture.EventStore, fixture.EntryQuery);
         var scored = await scoreHandler.HandleAsync(new ScoreCompetition(competitionId), TestContext.Current.CancellationToken);
         scored.IsSuccess.Should().BeTrue($"{scored.Code}: {scored.Message}");

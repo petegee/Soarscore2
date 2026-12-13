@@ -1,9 +1,5 @@
-// kanban/completed/teams-mvp.md WI-6. The WithdrawCompetitor template —
-// clears whatever scoring-team membership the competitor holds, whatever team
-// it named (the decide refuses a clear with nothing to clear). This is the
-// explicit correction that takes a withdrawn member out of their team's
-// classification, and the path that frees a competitor to join a different
-// team.
+// Clears whatever team the competitor holds. It takes a withdrawn member out of the team's
+// classification and frees a competitor to join another team.
 
 using Soarscore.Application.Auth;
 using Soarscore.Application.Common.Competitions;

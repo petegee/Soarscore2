@@ -1,10 +1,5 @@
-// kanban/completed/ui_task-round-entries-read.md — the access half of
-// Features/CapturingAScore.feature's task-round read: anyone signed in may
-// read a task-round's entries (the authenticated-by-default query policy, like
-// GET /entry); an anonymous caller may not. Driven over real HTTP against the
-// mock-mode factory, on the competition and entry CapturePolicySteps' shared
-// Givens build (context-injected through CapturePolicyState) — Tama holds a
-// competitor there, FieldRig holds no role at all.
+// Any signed-in caller may read a task-round's entries, an anonymous one may not. Tama
+// holds a competitor here and FieldRig no role.
 
 using AwesomeAssertions;
 using Reqnroll;

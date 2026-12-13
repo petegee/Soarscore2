@@ -1,9 +1,5 @@
-// kanban/completed/amend-a-measurement.md WI-6. Covers AmendMeasurementHandler
-// directly against a FakeEventStore — the same style as
-// CaptureMeasurementHandlerTests.cs, with a flight and a captured flightTime
-// already on the fixture Entry so an amendment has something to correct. Covers
-// the TimeProvider instant reaching the Amendment.At, the rounded value, the recorded
-// Reason/By, and the optimistic-concurrency append.
+// AmendMeasurementHandler against a FakeEventStore: instant, rounded value, reason and author,
+// and the concurrent append.
 
 using AwesomeAssertions;
 using Soarscore.Application.Auth;
@@ -173,13 +169,8 @@ public class AmendMeasurementHandlerTests
         result.Code.Should().Be("eventStore.concurrencyConflict");
     }
 
-    /// <summary>
-    /// Wraps a real FakeEventStore but truncates one stream's ReadStreamAsync
-    /// result — standing in for a read that happened before a concurrent
-    /// append landed, so the handler under test computes an
-    /// ExpectedVersion.Exact that is already stale by the time it appends.
-    /// Mirrors CaptureMeasurementHandlerTests's double of the same name.
-    /// </summary>
+    /// <summary>Truncates one stream's reads, standing in for a read made before a concurrent append,
+    /// so the handler's ExpectedVersion is already stale.</summary>
     private sealed class StaleReadEventStore(IEventStore inner, Guid staleStreamId, int visibleCount) : IEventStore
     {
         public Task<Result<long>> AppendAsync(

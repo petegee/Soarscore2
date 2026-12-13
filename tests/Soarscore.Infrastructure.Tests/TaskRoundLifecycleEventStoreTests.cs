@@ -1,33 +1,5 @@
-// kanban/completed/task-round-lifecycle.md WI-10 ("Store-backed") — the
-// store-backed tests for the four events this thread makes reachable:
-// TaskRoundCompleted, TaskRoundAnnulled, TaskRoundReopened and Finalised.
-//
-// This is the test the plan names as "the test that would have caught an
-// unregistered event type" (WI-7): appending any of the four without its line
-// in SoarscoreEventTypes.All fails at runtime on BOTH backends per LADR-0001
-// §4.8, and nothing below can pass without a real append-and-re-fold through a
-// real store. Every assertion therefore reads back through
-// GetCompetitionHandler, which folds the stream fresh, rather than through the
-// in-memory Competition the command handler happened to build.
-//
-// kanban/completed/multi-backend-deployment.md WI-6's shape, same as
-// BindParameterEventStoreTests.cs / ScoringEventStoreTests.cs: written once
-// against IStoreFixture, with one concrete subclass per backend at the foot of
-// the file. Only the Postgres subclass keeps Trait("Category", "Storage");
-// EventStoreTests.cs's header says why.
-//
-// F5J (30-f5j) throughout, for the two reasons this thread needs:
-//   - literal MinPerGroup 6, so a 6-pilot field draws to exactly one group per
-//     round and every ordinal below is deterministic; and
-//   - Validity.MinRounds == 4 (5.5.11.5 a, SeedF5J.cs), a literal rather than a
-//     parameter, so Competition.Finalise's class-driven gate has a concrete
-//     number to be tested against without a BindParameter detour.
-// Its drop gate is ApplyWhenRoundsCompletedAtLeast 5, so four flown rounds
-// never trigger a drop and a declared aggregate is a plain sum.
-//
-// Every captured flight fixes startHeight/landingDistance/overflySeconds/
-// touchedByCompetitor to values contributing zero to the raw score, exactly as
-// ScoringEventStoreTests.cs's header describes, so raw score == flightTime.
+// The four task-round lifecycle events against a real store, using F5J (6 pilots,
+// one group; MinRounds 4, 5.5.11.5 a). Raw score == flightTime.
 
 using AwesomeAssertions;
 using Soarscore.Application.Auth;
@@ -146,11 +118,7 @@ public abstract class TaskRoundLifecycleEventStoreTests<TFixture>(TFixture fixtu
         new OpenEntryHandler(fixture.EventStore, fixture.EntryQuery, TimeProvider.System, TestActor.CurrentUser)
             .HandleAsync(new OpenEntry(competitionId, 0, roundOrdinal, 1, groupRef, competitorRef), Ct);
 
-    /// <summary>
-    /// D4 (kanban/completed/draw-acceptance-redraw.md): an entry cannot open
-    /// against a drawn-but-not-accepted competition — every scenario below
-    /// flies flights, so the CD accepts right after the draw.
-    /// </summary>
+    /// <summary>An entry cannot open against an unaccepted draw, so accept right after drawing.</summary>
     private static async Task AcceptDrawAsync(IStoreFixture fixture, CompetitionId competitionId)
     {
         var accepted = await new AcceptDrawHandler(fixture.EventStore, TimeProvider.System, TestActor.CurrentUser)
@@ -159,9 +127,8 @@ public abstract class TaskRoundLifecycleEventStoreTests<TFixture>(TFixture fixtu
     }
 
     /// <summary>
-    /// Creates the competition, registers <paramref name="fieldSize"/> pilots and
-    /// draws the qualification phase for <paramref name="rounds"/> rounds. F5J's
-    /// literal MinPerGroup 6 means a 6-pilot field is exactly one group per round.
+    /// Creates the competition, registers <paramref name="fieldSize"/> pilots and draws
+    /// <paramref name="rounds"/> rounds; 6 pilots make exactly one group per round.
     /// </summary>
     private static async Task<(CompetitionId CompetitionId, List<CompetitorId> Competitors)> DrawnCompetitionAsync(
         IStoreFixture fixture, string name, string emailSlug, int rounds, int fieldSize = 6)
@@ -189,16 +156,13 @@ public abstract class TaskRoundLifecycleEventStoreTests<TFixture>(TFixture fixtu
         var (competitionId, competitors) = await DrawnCompetitionAsync(
             fixture, "Lifecycle Round Trip", "lifecycle", F5JMinRounds);
 
-        // The read model's first two states, before any lifecycle event exists
-        // — the third ("finalised") is what this test is really after. The
-        // accept below deliberately follows this assertion: it pins the state
-        // the draw alone produces.
+        // The read model's state from the draw alone, so the accept deliberately follows
+        // this assertion.
         (await ReadModelStateAsync(fixture, competitionId)).Should().Be("drawn");
         await AcceptDrawAsync(fixture, competitionId);
 
-        // Fly every round first: closing a task-round closes score capture for
-        // it (Competition.cs's openEntry.taskRoundClosed), so capture comes
-        // before completion, never after.
+        // Closing a task-round closes score capture, so fly every round before
+        // completing any.
         var competition = await LoadAsync(fixture, competitionId);
         foreach (var round in competition.Phases.Single().Rounds)
         {
@@ -260,9 +224,8 @@ public abstract class TaskRoundLifecycleEventStoreTests<TFixture>(TFixture fixtu
         finalisation.DeclaredResults.Select(r => r.CompetitorRef).Should().BeEquivalentTo(competitors);
         finalisation.DeclaredResults.Should().OnlyContain(r => !r.Promoted);
 
-        // The DeclaredResults survived a JSON round-trip through the store with
-        // their decimals intact, and still agree with what the leaderboard
-        // derives from the same log (the plan's invariant B, end to end).
+        // DeclaredResults survive the store's JSON round trip with decimals intact and
+        // agree with the leaderboard derived from the same log.
         var scoreHandler = new ScoreCompetitionHandler(fixture.EventStore, fixture.EntryQuery);
         var scored = await scoreHandler.HandleAsync(new ScoreCompetition(competitionId), Ct);
         scored.IsSuccess.Should().BeTrue($"{scored.Code}: {scored.Message}");
@@ -274,8 +237,7 @@ public abstract class TaskRoundLifecycleEventStoreTests<TFixture>(TFixture fixtu
             declared.Placing.Should().Be(derived.Placing);
         }
 
-        // WI-8: the read model's third state, folded from Finalised by
-        // CompetitionProjection through the real Inline projection.
+        // The read model's third state, folded from Finalised by the Inline projection.
         (await ReadModelStateAsync(fixture, competitionId)).Should().Be("finalised");
     }
 
@@ -302,9 +264,8 @@ public abstract class TaskRoundLifecycleEventStoreTests<TFixture>(TFixture fixtu
         var completed = await completeHandler.HandleAsync(new CompleteTaskRound(competitionId, 0, 1, 1), Ct);
         completed.IsSuccess.Should().BeTrue($"{completed.Code}: {completed.Message}");
 
-        // The dead check at Competition.cs's openEntry.taskRoundClosed, now
-        // reachable — and reached through a real store round-trip, so it is the
-        // re-folded state doing the refusing.
+        // openEntry.taskRoundClosed, reached through a real round trip: the re-folded
+        // state does the refusing.
         var refused = await OpenEntryAsync(fixture, competitionId, 1, group.Id, latecomer);
         refused.IsFailure.Should().BeTrue();
         refused.Code.Should().Be("openEntry.taskRoundClosed");
@@ -361,9 +322,8 @@ public abstract class TaskRoundLifecycleEventStoreTests<TFixture>(TFixture fixtu
         var afterDrop = await fixture.CompetitionsQuery.SearchAsync(null, null, Ct);
         afterDrop.Should().NotContain(c => c.Id == competitionId);
 
-        // Replay the whole log — now including all four lifecycle events —
-        // through the same Inline projection, on demand, never the async
-        // daemon (LADR-0001 §2).
+        // Replay all four lifecycle events through the same Inline projection, on demand,
+        // never the async daemon.
         await fixture.RebuildProjectionAsync("CompetitionSummaryProjection", Ct);
 
         var rowsAfter = await fixture.CompetitionsQuery.SearchAsync(null, null, Ct);

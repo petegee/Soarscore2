@@ -1,17 +1,5 @@
-// The in-memory tape catalogue — ss_tape-catalogue-on-the-wire.md WI-2/WI-3.
-//
-// No streams, no read model, no command: the catalogue is frozen reference
-// data loaded once at startup (TapeCatalogueHost) and served read-only by
-// FindTapes/GetTape. The catalogue has no store interaction anywhere in its
-// path, so no backend adds signal — sqlite-only acceptance by construction.
-//
-// Failure semantics mirror ClassCorpusSeeder: the corpus is frozen, so a file
-// that fails to deserialise or trips the integrity gate is a programming
-// error — LoadAsync throws naming the file and the host fails fast before
-// Kestrel accepts a request. A missing directory is NOT an error here: the
-// host checks first and skips with an empty catalogue (bare-`dotnet-run`
-// precedent). Re-boot reloads from disk — a safe no-op, there being no store
-// to append to.
+// The in-memory tape catalogue: frozen reference data, loaded once at startup, no store.
+// A bad file throws so the host fails fast; the host skips a missing directory.
 
 using System.Text.Json;
 
@@ -39,23 +27,12 @@ public sealed class TapeCatalogue : ITapeCatalogue
     public void ReplaceAll(IReadOnlyList<TapeView> replacement) => this.tapes = replacement;
 }
 
-/// <summary>
-/// Directory mechanics for the catalogue: every <c>*.json</c> file in
-/// the given directory, in file-name order, parsed through
-/// <see cref="TapeIngestion.Options"/> and gated through
-/// <see cref="TapeIntegrity.Check"/>. The view key is the file stem.
-/// </summary>
+/// <summary>Parses and integrity-checks every <c>*.json</c> in a directory, in file-name
+/// order; each view is keyed by file stem.</summary>
 public static class TapeCatalogueLoader
 {
-    /// <summary>Loads every tape file in <paramref name="directory"/> into a view.</summary>
-    /// <exception cref="DirectoryNotFoundException">
-    /// <paramref name="directory"/> does not exist — the host decides skip-vs-load
-    /// by checking first, so reaching here without a directory is a misconfiguration.
-    /// </exception>
-    /// <exception cref="InvalidOperationException">
-    /// A file is malformed JSON, deserialises to null, or trips the integrity
-    /// gate. Each names the offending file.
-    /// </exception>
+    /// <summary>Loads every tape file in <paramref name="directory"/>; throws, naming the file,
+    /// if one is malformed or fails the integrity check.</summary>
     public static async Task<IReadOnlyList<TapeView>> LoadAsync(
         string directory, CancellationToken cancellationToken = default)
     {

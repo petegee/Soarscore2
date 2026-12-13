@@ -6,10 +6,8 @@ using Xunit;
 namespace Soarscore.Acceptance.Tests;
 
 /// <summary>
-/// The harness's own guards, driven without a store: a ledger that grew
-/// without its pin, a parallel-run pair whose expected split the run did not
-/// witness, and a registry that disagrees with the fixture folders each fail
-/// naming the slug.
+/// The harness's own guards: an unpinned ledger growth, an unwitnessed expected split and a registry
+/// that disagrees with the fixture folders each fail naming the slug.
 /// </summary>
 public sealed class ReplayVerdictTests
 {

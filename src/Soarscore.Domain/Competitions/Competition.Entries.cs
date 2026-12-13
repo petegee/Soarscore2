@@ -10,9 +10,7 @@ namespace Soarscore.Domain.Competitions;
 
 public sealed partial record Competition
 {
-    // A Fixed-timing task's declared working time must resolve against the
-    // round-scoped bindings (falling back to unscoped), so a CD-parameter working
-    // time is bound before entries can open. Non-fixed timing needs no check.
+    // A Fixed-timing task's working time must be bound before entries can open.
     private Result<bool> ValidateWorkingTime(int phaseOrdinal, int roundOrdinal, TaskRound taskRound)
     {
         var task = AdoptedRules.Definition.GetTask(taskRound.TaskRef);
@@ -34,9 +32,7 @@ public sealed partial record Competition
 
         try
         {
-            // Validation only, deliberately: the resolved seconds are discarded.
-            // The call exists for its two failure modes — openEntry.workingTimeUndeclared
-            // above, and openEntry.parameterUnbound here.
+            // Resolved only to surface an unbound parameter as a failure; the seconds are discarded.
             _ = ParameterResolver.Resolve(
                 declaredWorkingTime, bindings, AdoptedRules.Definition.Parameters);
         }
@@ -48,10 +44,8 @@ public sealed partial record Competition
         return Result<bool>.Success(true);
     }
 
-    // The make-up (counts-for) validations: an Original never counts for another
-    // round; a reflight-role entry's counts-for round must exist, be earlier than
-    // the entry's own round, and carry a reason. Absent counts-for = the entry's
-    // own round, so none of this fires.
+    // An Original never counts for another round; a reflight's counts-for round must exist, be
+    // earlier than its own and carry a reason.
     private static Result<bool> ValidateMakeUpDestination(
         ImmutableArray<Round> phaseRounds,
         int roundOrdinal,

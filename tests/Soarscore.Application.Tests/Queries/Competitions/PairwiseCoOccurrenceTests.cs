@@ -1,14 +1,5 @@
-// kanban/completed/phase-drawn-steel-thread-plan.md WI-6a.
-//
-// A hand-built Rounds fixture with known, hand-computed counts — 3 rounds x
-// 2 groups of 3 over 6 competitors, varying membership each round (not the
-// same partition repeated, so this exercises the summation across rounds,
-// not just within one). WI-2's brute-force fairness oracle lives in
-// Soarscore.Domain.Tests (PhaseDrawPropertyTests) as private search
-// machinery scoped to that test project — not reusable across the assembly
-// boundary — so this gets its "verified against known-correct small-N
-// counts" the same way the plan's own worked example does: by hand, which is
-// entirely tractable at this scale (15 pairs, 18 pair-formations total).
+// Hand-computed counts over 3 rounds x 2 groups of 3. Membership varies each round,
+// so this exercises summation across rounds and not just within one.
 
 using System.Collections.Immutable;
 using AwesomeAssertions;
@@ -31,8 +22,7 @@ public class PairwiseCoOccurrenceTests
         var f = CompetitorId.New();
 
         // Round1: {A,B,C} {D,E,F}
-        // Round2: {A,D,E} {B,C,F}
-        // Round3: {A,F,B} {C,D,E}
+        // Round2: {A,D,E} {B,C,F}  Round3: {A,F,B} {C,D,E}
         var rounds = ImmutableArray.Create(
             Round(1, Group(1, a, b, c), Group(2, d, e, f)),
             Round(2, Group(1, a, d, e), Group(2, b, c, f)),
@@ -42,9 +32,8 @@ public class PairwiseCoOccurrenceTests
 
         var byPair = entries.ToDictionary(x => (x.CompetitorA, x.CompetitorB), x => x.Count);
 
-        // Hand-computed: AB=2 (R1,R3), AC=1 (R1), AD=1 (R2), AE=1 (R2), AF=1 (R3),
-        // BC=2 (R1,R2), BF=2 (R2,R3), CD=1 (R3), CE=1 (R3), CF=1 (R2),
-        // DE=3 (R1,R2,R3), DF=1 (R1), EF=1 (R1). BD=BE=0 (never co-grouped, absent).
+        // AB=2, AC=1, AD=1, AE=1, AF=1, BC=2, BF=2, CD=1, CE=1, CF=1,
+        // DE=3, DF=1, EF=1. BD and BE are never co-grouped, so absent.
         Lookup(byPair, a, b).Should().Be(2);
         Lookup(byPair, a, c).Should().Be(1);
         Lookup(byPair, a, d).Should().Be(1);

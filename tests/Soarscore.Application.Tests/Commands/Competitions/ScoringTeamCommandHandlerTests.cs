@@ -1,14 +1,5 @@
-// kanban/completed/teams-mvp.md WI-6. Covers the scoring-side team command
-// handlers (DefineScoringTeam, AssignScoringTeamMembership,
-// ClearScoringTeamMembership, ConfigureTeamClassification) directly against a
-// FakeEventStore — same style as WithdrawCompetitorHandlerTests.cs. The decide
-// functions' own semantics have their WI-3 unit tests in
-// tests/Soarscore.Domain.Tests; here the assertion is propagation: each
-// handler loads, calls its decide, appends exactly the decide's event at
-// ExpectedVersion.Exact, and surfaces every defect code intact. The
-// eligibility-correction and clear-then-reassign sequences run through the
-// handlers end to end, the same replay the rosters view (WI-6) is asserted
-// against.
+// Each scoring-team handler appends exactly its decide's event at the exact version and surfaces
+// every defect code; the decide semantics are covered by the domain tests.
 
 using AwesomeAssertions;
 using Soarscore.Application.Commands.Competitions;

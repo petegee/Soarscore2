@@ -8,16 +8,8 @@ using Xunit;
 
 namespace Soarscore.Domain.Tests;
 
-/// <summary>
-/// Decide- and fold-function tests for <see cref="Competition.RecordTieBreakOutcome"/> —
-/// kanban/completed/operational-tie-break-resolution.md WI-1. One fact per
-/// defect code plus the happy paths, mirroring RecordReflightRulingDecideTests's
-/// corpus-driven construction (the draw is bypassed; the Phase/Round/TaskRound/
-/// Group shape is hand-built directly). The accepting classes are the corpus's
-/// operational ones — F3K (<c>tiebreakFlyoff</c> after <c>bestDroppedScore</c>),
-/// F3B (<c>additionalFullRound</c>), F3F (<c>classificationRounds</c>) — and F5L
-/// (<c>undefinedRequiresRuling</c>, the D7 ruling inclusion).
-/// </summary>
+/// <summary>Decide and fold tests for <see cref="Competition.RecordTieBreakOutcome"/>, accepting the
+/// operational directives of F3K, F3B and F3F and F5L's undefinedRequiresRuling.</summary>
 public class RecordTieBreakOutcomeDecideTests
 {
     private static readonly DateTimeOffset At = new(2026, 9, 7, 9, 0, 0, TimeSpan.Zero);
@@ -101,9 +93,8 @@ public class RecordTieBreakOutcomeDecideTests
     public void RecordTieBreakOutcome_against_a_non_resolution_directive_fails_with_a_stable_code(
         Type directiveType)
     {
-        // F3K states BestDroppedScore on its own ladder, so the refusal below
-        // can only be about the directive's own kind — a comparator never
-        // halts, and EqualPlaces settles itself.
+        // F3K states BestDroppedScore on its ladder, so the refusal can only be about the
+        // directive's kind: a comparator never halts, and EqualPlaces settles itself.
         var (competition, competitors) = BuildDrawnCompetition(SeedF3K.Definition);
         var directive = (TieBreakDirective)Activator.CreateInstance(directiveType)!;
 
@@ -117,9 +108,7 @@ public class RecordTieBreakOutcomeDecideTests
     [Fact]
     public void RecordTieBreakOutcome_against_a_directive_the_class_does_not_state_fails_with_a_stable_code()
     {
-        // F3K states [bestDroppedScore, tiebreakFlyoff] — AdditionalFullRound
-        // is operational but unstated here, so accepting it would let the CD
-        // believe they settled something that had no effect.
+        // F3K does not state AdditionalFullRound, so accepting it would settle nothing.
         var (competition, competitors) = BuildDrawnCompetition(SeedF3K.Definition);
 
         var result = competition.RecordTieBreakOutcome(
@@ -227,9 +216,7 @@ public class RecordTieBreakOutcomeDecideTests
     [Fact]
     public void RecordTieBreakOutcome_is_accepted_under_F5L_as_a_ruling()
     {
-        // D7: UndefinedRequiresRuling records through the same event, command
-        // and engine path — the directive on the record says which authority
-        // acted, so no second kind exists.
+        // UndefinedRequiresRuling records through the same event, command and engine path.
         var (competition, competitors) = BuildDrawnCompetition(SeedF5L.Definition);
         var outcome = Outcome(
             new UndefinedRequiresRuling(), competitors, [2, 1],
@@ -244,8 +231,7 @@ public class RecordTieBreakOutcomeDecideTests
     [Fact]
     public void RecordTieBreakOutcome_leaving_the_group_tied_is_accepted()
     {
-        // D1: equal placings record a tie the fly-off did not separate —
-        // the dormant comparator rungs (WI-2) decide what happens next.
+        // Equal placings record a tie the fly-off did not separate; dormant comparator rungs decide.
         var (competition, competitors) = BuildDrawnCompetition(SeedF3K.Definition);
 
         var result = competition.RecordTieBreakOutcome(
@@ -257,9 +243,7 @@ public class RecordTieBreakOutcomeDecideTests
     [Fact]
     public void RecordTieBreakOutcome_for_a_withdrawn_competitor_is_accepted()
     {
-        // Withdrawal is not checked (the ruling precedent's planner's call 2):
-        // a moot outcome is inert, not harmful — only registration is typo
-        // protection.
+        // Withdrawal is not checked: a moot outcome is inert. Only registration guards typos.
         var (competition, competitors) = BuildDrawnCompetition(SeedF3K.Definition);
         competition = competition.Apply(competition.WithdrawCompetitor(competitors[0], At).Value);
 
@@ -274,10 +258,7 @@ public class RecordTieBreakOutcomeDecideTests
     [Fact]
     public void RecordTieBreakOutcome_accepts_dense_numbering_with_recorded_ties()
     {
-        // I5: RecordTieBreakOutcome accepts placings with recorded ties using
-        // dense skip-ahead numbering (e.g. [1,1,3], [1,2,2,4]), not requiring
-        // strict 1..n. This test uses three competitors with placings [1,1,3]
-        // (two tied for 1st, next is 3rd due to skip-ahead).
+        // I5: placings with ties use skip-ahead numbering, here [1,1,3], not strict 1..n.
         var (competition, competitors) = BuildDrawnCompetition(SeedF3K.Definition);
         // Add a third competitor to test 3-competitor dense numbering.
         var thirdRegistered = competition.RegisterCompetitor(CompetitorId.New(), PersonId.New(), At);

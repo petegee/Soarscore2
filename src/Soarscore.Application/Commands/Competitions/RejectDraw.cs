@@ -1,9 +1,5 @@
-// kanban/completed/draw-acceptance-redraw.md WI-3. DrawPhase's template
-// plus BindParameter's one addition: whether entries exist against the live
-// phase is a fact Competition cannot answer for itself (D5 — entries reference
-// the doomed draw's GroupIds), so it is resolved here via IEntryQuery and
-// passed into the decide function as an already-resolved fact. Aggregate
-// boundary holds; only the handler ever calls RejectDraw.
+// Whether entries exist against the live phase is not something Competition knows, so it is
+// resolved here and passed to the decide.
 
 using Soarscore.Application.Auth;
 using Soarscore.Application.Common.Competitions;
@@ -29,9 +25,7 @@ public sealed class RejectDrawHandler(IEventStore eventStore, IEntryQuery entryQ
 
         var (competition, version) = loaded.Value;
 
-        // D5: only when a live phase exists can anything be entered against
-        // it. With none, skip the query entirely — the decide's
-        // noDrawnPhase fires first regardless.
+        // Entries need a live phase; with none, skip the query, as noDrawnPhase fires first anyway.
         var phaseHasEntries = false;
         if (!competition.Phases.IsEmpty)
         {

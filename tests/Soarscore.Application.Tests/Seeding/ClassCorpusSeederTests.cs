@@ -1,8 +1,5 @@
-// kanban/completed/seed-class-corpus-at-startup.md WI-4. ClassCorpusSeeder's
-// own tests: it is the deployment-time replay of SeedCorpusIngestionTests's
-// proof — the corpus enters through the same door (IDispatcher → real
-// PublishClassDefinitionHandler → fake store), and the seeder adds nothing
-// above the command except directory mechanics and fail-fast on defect.
+// The seeder publishes the corpus through the real command handler, adding
+// nothing but directory mechanics and fail-fast on a defect.
 
 using System.Text.Json;
 using AwesomeAssertions;

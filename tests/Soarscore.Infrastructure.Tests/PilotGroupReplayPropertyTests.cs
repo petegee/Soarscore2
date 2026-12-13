@@ -1,19 +1,5 @@
-// kanban/completed/rem_pilot-groups-test-coverage-gaps.md WI-6. The store-
-// backed replay property for named invariant 7 (ReplayFidelity): generated
-// histories (create → rename × n → add/remove × m → delete → name reuse)
-// through the real handlers, then ONE drop-and-replay of the `people` read
-// model, and the replayed rows must equal every history's final folded state.
-// Bounded iterations: CsCheck's Gen draws the history shapes from a fixed seed
-// (one Generate call per history — Sample would run the whole history set 100
-// times, i.e. hundreds of store round trips), so the suite is deterministic
-// and each history's appends are real store round trips.
-//
-// One drop-and-rebuild per test, not per history: the daemon rebuild is a
-// whole-log operation whose Inline-projection progression moves forward
-// irreversibly, so every
-// generated history first runs to its final folded state under the live Inline
-// projections, the final states are accumulated, and the single rebuild then
-// has to land every one of them.
+// Replayed pilot-group rows equal each history's final state. Histories use fixed
+// seeds and share one rebuild, since a rebuild is a whole-log operation.
 
 using AwesomeAssertions;
 using CsCheck;
@@ -30,9 +16,7 @@ namespace Soarscore.Infrastructure.Tests;
 public abstract class PilotGroupReplayPropertyTests<TFixture>(TFixture fixture) : IClassFixture<TFixture>
     where TFixture : class, IStoreFixture
 {
-    // The handlers take ICurrentUser for owner attribution / isolation only;
-    // the suite drives the handler half with fixed PersonIds, the same stub
-    // shape PilotGroupEventStoreTests keeps local.
+    // A local ICurrentUser carrying only the PersonId used for owner attribution.
     private sealed record ReplayUser(PersonId? PersonId) : ICurrentUser
     {
         public bool IsAuthenticated => PersonId is not null;
@@ -60,9 +44,8 @@ public abstract class PilotGroupReplayPropertyTests<TFixture>(TFixture fixture) 
     // removes, and whether the group is deleted (freeing its name for reuse).
     private const int HistoryCount = 8;
 
-    // The history-shape generator: renames × n, member ops × m, delete and
-    // name reuse. Drawn once per history from a fixed seed — bounded, because
-    // each history's appends are real store round trips (WI-6).
+    // Renames, member operations, delete and name reuse; fixed seeds, since every
+    // append is a real store round trip.
     private static readonly Gen<(int Renames, int MemberOps, bool DeleteAndReuse)> HistoryShapeGen =
         from renames in Gen.Int[0, 2]
         from memberOps in Gen.Int[0, 3]
@@ -95,9 +78,7 @@ public abstract class PilotGroupReplayPropertyTests<TFixture>(TFixture fixture) 
             pool.Add(await RegisterPersonAsync($"pilot-group-replay-{i}@example.com"));
         }
 
-        // Bound the generated histories: three seeds × eight histories, each
-        // shape a single CsCheck draw, so the shape mix is deterministic and
-        // every history's appends are real store round trips.
+        // Three seeds by eight histories: deterministic and bounded.
         var shapes = new List<(int Renames, int MemberOps, bool DeleteAndReuse)>();
         foreach (var seed in ShapeSeeds)
         {

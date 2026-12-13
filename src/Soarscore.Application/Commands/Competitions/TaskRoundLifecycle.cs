@@ -1,13 +1,5 @@
-// kanban/completed/task-round-lifecycle.md WI-5 — the three task-round
-// lifecycle commands. All three are the plain BindParameter template:
-// CompetitionLoader.LoadAsync -> decide -> AppendAsync at
-// ExpectedVersion.Exact. They sit in one file because they are one lifecycle
-// and each is a handful of lines; splitting them would triple the boilerplate
-// without separating anything.
-//
-// Unlike BindParameter, `Reason` is NOT validated here: it is a substantive
-// record of a ruling rather than a self-declared audit breadcrumb, so the
-// decide function owns it (Competition.AnnulTaskRound's doc comment).
+// The task-round lifecycle commands. Reason is a record of a ruling, so the decide validates
+// it, not the handler.
 
 using Soarscore.Application.Auth;
 using Soarscore.Application.Common.Competitions;
@@ -17,9 +9,8 @@ using Soarscore.Domain.Competitions;
 namespace Soarscore.Application.Commands.Competitions;
 
 /// <summary>
-/// The CD asserting that this task-round's scores are in and settled. Never
-/// inferred and never a side effect — NFR-4, and reversible by
-/// <see cref="ReopenTaskRound"/>.
+/// The CD asserting this task-round's scores are in and settled. Never inferred (NFR-4);
+/// <see cref="ReopenTaskRound"/> reverses it.
 /// </summary>
 public sealed record CompleteTaskRound(
     CompetitionId CompetitionRef,
@@ -85,9 +76,7 @@ public sealed class ReopenTaskRoundHandler(IEventStore eventStore, TimeProvider 
 }
 
 /// <summary>
-/// The load -> decide -> append body the three handlers above share. Generic
-/// in the event type so each decide function keeps its own
-/// <c>Result&lt;T&gt;</c> return rather than being widened to the base event.
+/// Shared load, decide, append; generic so each decide keeps its own result type.
 /// </summary>
 internal static class TaskRoundLifecycle
 {

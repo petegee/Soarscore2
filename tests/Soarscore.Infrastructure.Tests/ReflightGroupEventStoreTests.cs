@@ -1,23 +1,5 @@
-// kanban/completed/reflight-groups.md WI-9 ("Store-backed") — the store-backed
-// test for AppendReflightGroup, mirroring TaskRoundLifecycleEventStoreTests.cs
-// exactly: real handlers, read-back through GetCompetitionHandler so the fold
-// is fresh (that file's header, lines 5-17, states why).
-//
-// This is the test the plan names as "the suite that fails at runtime if WI-4's
-// registration line is missing": appending ReflightGroupAppended without its
-// line in SoarscoreEventTypes.All fails at runtime on BOTH backends per
-// LADR-0001 §4.8, and nothing below can pass without a real append-and-re-fold
-// through a real store.
-//
-// kanban/completed/multi-backend-deployment.md WI-6's shape, same as
-// BindParameterEventStoreTests.cs / ScoringEventStoreTests.cs: written once
-// against IStoreFixture, with one concrete subclass per backend at the foot of
-// the file. Only the Postgres subclass keeps Trait("Category", "Storage");
-// EventStoreTests.cs's header says why.
-//
-// F5J (30-f5j): literal MinPerGroup 6 and reflight minimum 6 (SeedF5J.cs:146-150)
-// — a 6-pilot field draws to exactly one group, and a 6-member reflight group
-// is the minimum the class requires.
+// AppendReflightGroup against a real store, which fails if the event has no alias
+// line. F5J: MinPerGroup and reflight minimum are both 6.
 
 using AwesomeAssertions;
 using Soarscore.Application.Auth;

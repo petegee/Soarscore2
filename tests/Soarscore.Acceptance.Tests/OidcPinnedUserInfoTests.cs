@@ -1,23 +1,5 @@
-// ui_production-oidc-sign-in.md (owner decision ii): the /userinfo fallback
-// over real HTTP on the oidc-pinned path — Development + oidc + the static
-// signing key, which is exactly the mechanism the shipped mock path and the
-// WI-10 suite share, minus the personas. The IdP itself is stubbed: the real
-// OidcUserInfoProvider is replaced with a stub behind the same port, so these
-// facts prove the composition wiring (token capture, registration, status
-// mapping) without a live tenant. The mock-mode factory cannot cover this —
-// it registers no provider at all.
-//
-// A class of its own, not a Reqnroll feature: this needs a second factory
-// with its own store (a sqlite file, no container) and its own env block.
-// Both shared fixtures are ensured first so their env-mutating lazy inits
-// cannot interleave with this one's (the AuthAcceptanceFixture header records
-// why env is the only seam that reaches Composition.Build).
-
-// The Api and SeedData entry assemblies both contribute an internal,
-// global-namespace `Program` to this project (both IVT this test project), so
-// a bare `Program` is ambiguous (CS0433). The csproj aliases the Api
-// reference as ApiAsm; the alias-qualified type below names the composition
-// root's Program.
+// The /userinfo fallback over real HTTP on the oidc-pinned path with a stubbed IdP, on its own factory.
+// ApiAsm aliases the Api reference, since SeedData also contributes a global `Program` (CS0433).
 extern alias ApiAsm;
 using System.Net.Http.Json;
 using System.Security.Claims;
@@ -55,14 +37,8 @@ public sealed class OidcPinnedUserInfoTests : IAsyncLifetime
     }
 
     /// <summary>
-    /// The per-fact factory, configured through ConfigureWebHost — the same
-    /// configuration point WithWebHostBuilder's ConfigureTestServices lambda
-    /// lands on (the base constructor wires its _configuration delegate to
-    /// this virtual) — minus the throwaway seed instance the
-    /// new WebApplicationFactory().WithWebHostBuilder(...) shape leaves
-    /// undisposed (CA2000). The seed cannot be disposed separately: .NET 10's
-    /// parent DisposeAsync recursively disposes the derived factory it
-    /// returned, so the fact's factory would die with it.
+    /// Configured via ConfigureWebHost: WithWebHostBuilder leaves a seed factory undisposed (CA2000),
+    /// and disposing it would dispose the derived one too.
     /// </summary>
     private sealed class OidcFactory(StubUserInfo userInfo) : WebApplicationFactory<ApiAsm::Program>
     {
@@ -137,9 +113,7 @@ public sealed class OidcPinnedUserInfoTests : IAsyncLifetime
         }
     }
 
-    // A token shaped like a real Auth0 access token on the pinned path: the
-    // pinned issuer/audience/key the composition validates with, sub only —
-    // no email claim for the fallback to recover.
+    // Shaped like an Auth0 access token on the pinned path, with no email claim.
     private static string MintWithoutEmail(string sub) => Mint(sub, email: null);
 
     private static string MintWithEmail(string sub, string email) => Mint(sub, email);

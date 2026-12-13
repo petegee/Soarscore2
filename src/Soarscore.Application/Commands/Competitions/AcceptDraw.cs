@@ -1,7 +1,4 @@
-// The plain DrawPhase
-// read->fold->decide->append template — no cross-aggregate read: acceptance
-// only moves the live phase's Draw.Status, so this handler needs no port
-// beyond IEventStore/TimeProvider.
+// Acceptance only moves the live draw's status, so there is no cross-aggregate read.
 
 using Soarscore.Application.Auth;
 using Soarscore.Application.Common.Competitions;
@@ -30,9 +27,8 @@ public sealed class AcceptDrawHandler(IEventStore eventStore, TimeProvider clock
             return Result<CompetitionId>.Failure(decision.Code!, decision.Message!, decision.Defects);
         }
 
-        // ExpectedVersion.Exact is the arbiter if an accept races a reject —
-        // the loser's retry re-reads Phases and fails cleanly with its stable
-        // code, never a half-moved draw.
+        // ExpectedVersion.Exact arbitrates an accept racing a reject: the loser's retry re-reads and
+        // fails cleanly.
         var append = await eventStore.AppendAsync(
             command.CompetitionId.Value, ExpectedVersion.Exact(version), currentUser.Actor, [decision.Value], cancellationToken);
         return append.IsFailure

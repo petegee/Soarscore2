@@ -93,6 +93,9 @@
     "src/Soarscore.Application/Auth/UserInfo.cs": {
       "duplicates": 0
     },
+    "src/Soarscore.Application/CapturePolicyModeJson.cs": {
+      "duplicates": 0
+    },
     "src/Soarscore.Application/Commands/CompetitionClasses/ClassDefinitionHashing.cs": {
       "duplicates": 0
     },

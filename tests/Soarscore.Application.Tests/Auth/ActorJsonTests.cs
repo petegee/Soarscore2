@@ -1,7 +1,5 @@
-// kanban/completed/event-actor-attribution.md §"The actor header contract",
-// WI-2 — the ActorJson wire-form tests: every kind round-trips, null fields are
-// omitted, an unlinked person and a machine stay distinct, and null/garbage
-// reads back as null.
+// ActorJson wire form: every kind round-trips, nulls are omitted, an unlinked person and a
+// machine stay distinct, and null or garbage reads back as null.
 
 using AwesomeAssertions;
 using Soarscore.Application.Auth;

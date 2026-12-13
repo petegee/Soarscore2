@@ -1,7 +1,5 @@
-// kanban/completed/ui_protect-scoring-team.md WI-3 — the handler proves the
-// compound intent is ONE append (and NO append on a clean no-op), that skipped
-// withdrawals ride Result.Advisories, and that every decide defect survives
-// load→decide→append unchanged.
+// The compound protect intent is one append (none on a no-op), skipped withdrawals ride
+// Result.Advisories, and decide defects pass through unchanged.
 
 using AwesomeAssertions;
 using Soarscore.Application.Auth;
@@ -265,10 +263,7 @@ public class ProtectScoringTeamCommandHandlerTests
         await Assign(store, competitionId, member, teamRef);
         await Assign(store, competitionId, other, teamRef);
 
-        // A read that happened before the last append landed: the handler's
-        // ExpectedVersion.Exact is stale by the time it appends. The truncated
-        // read still holds one membership, so the decide succeeds and the
-        // failure is the append's, not the decide's.
+        // A stale read: the truncated stream still holds one membership, so the append fails, not decide.
         var stale = new StaleReadEventStore(store, competitionId.Value, StreamLength(store, competitionId) - 1);
         var handler = new ProtectScoringTeamHandler(stale, new FakeClock(Now), TestActor.CurrentUser);
 

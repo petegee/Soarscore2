@@ -1,35 +1,11 @@
-// ParameterRef — docs/soaring-domain-class-diagram.md §2.
-//
-// A ParameterRef may stand in for a literal in exactly THIRTEEN slots and
-// nowhere else. Twelve are numeric and one is not, which is why there are two
-// unions rather than one:
-//
-//   TaskTiming.workingTime          TaskTiming.maxLaunches
-//   RateTerm.cap                    PiecewiseTerm.origin
-//   Band.from                       Band.to
-//   GroupConstraint.minPerGroup     ValidityRule.minRounds
-//   PromotionRule.topN              PromotionRule.minGroupSize
-//   PromotionRule.maxGroupSize      ReflightRule.minNewGroupSize
-//   PromotionRule.carryPenalties                                  <- FlagOrParam
-//
-// Typing exactly those thirteen slots as NumberOrParam / FlagOrParam and every
-// other numeric slot as decimal makes adoption check 4 — "a ParameterRef occurs
-// only in the thirteen slots that permit one" — UNREPRESENTABLE rather than
-// checked (ADR-0002 §2). The check stays in the inventory because the JSON path
-// is untrusted and a document naming a parameter in a decimal slot is a type
-// error there, not here.
+// A ParameterRef may stand in only for the slots typed NumberOrParam or FlagOrParam, which
+// makes a reference anywhere else unrepresentable rather than checked.
 
 using System.Diagnostics.CodeAnalysis;
 
 namespace Soarscore.Domain.PublishedClassDefinition;
 
-// NOTE (LADR-0003, spike finding 1). Neither union carries [JsonPolymorphic],
-// and neither can: System.Text.Json throws NotSupportedException at
-// configuration time the moment a type declares polymorphism metadata AND a
-// JsonConverter<T> is registered for it. The converters win here because they
-// collapse thirteen slots of {"kind":"literal","value":599} to 599, which is
-// 9-19% of the artefact and rather more of its readability.
-
+// Neither union may carry [JsonPolymorphic]: System.Text.Json throws when it meets a converter.
 /// <summary>A number, or a reference to a declared <see cref="Parameter"/>.</summary>
 [SuppressMessage("Design", "CA1034:Nested types should not be visible",
     Justification = "Deliberate discriminated-union shape (LADR-0003, ADR-0002): the nested Literal/Ref records have private protected constructors, so the union base is the sole point of instantiation; un-nesting would collide Literal/Ref across the two unions.")]

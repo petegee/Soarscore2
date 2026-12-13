@@ -10,11 +10,8 @@ using Xunit;
 namespace Soarscore.Acceptance.Tests;
 
 /// <summary>
-/// Replays every active registry fixture in every mode it declares and
-/// compares it to GliderScore exactly: one test per fixture and mode, named
-/// <c>&lt;slug&gt; / &lt;mode&gt;[ / &lt;seed&gt;]</c>. Adding a fixture means a
-/// registry entry and its folder; the test appears on its own. Fixture-specific
-/// extras below share each fixture's replay with the registry-driven test.
+/// One exact comparison with GliderScore per active registry fixture and mode, named
+/// <c>&lt;slug&gt; / &lt;mode&gt;[ / &lt;seed&gt;]</c>.
 /// </summary>
 [Trait("Category", "gliderscore")]
 public sealed class GliderscoreReplayTests
@@ -193,10 +190,8 @@ public sealed class GliderscoreReplayTests
         run.Report.NormalisedCellsCompared.Should().Be(35);
     }
 
-    // GS persists NormalisedScore through a binary32 cast. Re-rounding the
-    // cast value to 1 dp must give back the stored value for every scored
-    // cell, or the oracle's own storage would be lossy and exact comparison
-    // unsound. The two pins keep the property from going vacuous.
+    // GS stores NormalisedScore through a binary32 cast; it must re-round to the stored 1 dp value,
+    // or exact comparison would be unsound. The two pins stop the property going vacuous.
     [Fact]
     public void F5jChristchurch2019_oracle_survives_the_float32_persist_cast()
     {
@@ -290,9 +285,8 @@ public sealed class GliderscoreReplayTests
             pilots.Add(pilot);
         }
 
-        // A make-up row (flown in another round than it counts for) is not part of the draw,
-        // unless its pilot also has a regular row for that original round and task: then it is
-        // a dummy, which completes its group.
+        // A make-up row is not part of the draw, unless its pilot also has a regular row for that original
+        // round and task: then it is a dummy completing its group.
         var rows = run.Fixture.ScoresRaw.Rows;
         bool IsDummy(ScoresRow r) => r.OriginalRoundNo != r.RoundNo && r.ReFlightNo == 0 && rows.Any(o =>
             o.PilotNo == r.PilotNo && o.TaskNo == r.TaskNo && o.RoundNo == r.OriginalRoundNo && o.OriginalRoundNo == o.RoundNo && o.ReFlightNo == 0);
@@ -326,9 +320,8 @@ public sealed class GliderscoreReplayTests
 
     private static Uri Rel(string url) => new(url, UriKind.Relative);
 
-    // Comp 118 round 3 Distance group 6: pilot 77 (Joe) flies beside a dummy that pilot 102
-    // (Steve) flew. The task-round views report RawScore as the normalised score and
-    // PreNormalisationScore as the raw one.
+    // Comp 118 round 3 Distance group 6: pilot 77 flies beside pilot 102's dummy. RawScore in the
+    // task-round views is the normalised score; PreNormalisationScore is the raw one.
     [Fact]
     public async Task F3bNzNiRound2_shows_Steves_flight_as_a_reference_only_Dummy_A_beside_Joe_and_never_for_Steve()
     {

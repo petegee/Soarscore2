@@ -76,9 +76,7 @@ public class CompetitionEventJsonTests
     [Fact]
     public void Legacy_Created_payload_without_organiser_deserialises_to_null()
     {
-        // WhenWritingNull omits the property entirely, so serialising an
-        // organiser-less event reproduces exactly the byte shape every store
-        // persisted before the field existed.
+        // WhenWritingNull omits the property, so an organiser-less event keeps the stored byte shape.
         CompetitionEvent created = SampleCreatedEvent();
 
         var json = JsonSerializer.Serialize(created, SoarscoreEventJson.Options);
@@ -136,10 +134,7 @@ public class CompetitionEventJsonTests
         reread.Should().BeOfType<CompetitorWithdrawn>();
     }
 
-    // Two rounds, two distinct TaskRef codes — a catalogue-choice draw
-    // shape (kanban/completed/catalogue-choice-draws-plan.md WI-5), so the
-    // per-round TaskRef is actually covered by serialisation rather than
-    // incidentally covered by a uniform one.
+    // Two rounds with distinct TaskRef codes, so per-round TaskRef is actually serialised.
     private static PhaseDrawn SamplePhaseDrawnEvent(DateTimeOffset? at = null, string? prescribedBy = null)
     {
         static Round MakeRound(int ordinal, string taskRef)
@@ -200,14 +195,7 @@ public class CompetitionEventJsonTests
         reread.Rounds.Select(r => r.TaskRounds[0].TaskRef).Should().Equal("A", "B");
     }
 
-    // kanban/completed/prescribed-draw-import.md WI-3 — P1's appended
-    // PrescribedBy. The round-trip half proves the payload survives; the
-    // legacy half is the backward-compatibility contract against both
-    // stores' pre-P1 persisted history.
-
-    // kanban/completed/ss_multi-task-round-draws.md WI-7 — a multi-task
-    // PhaseDrawn (F3B shape): each round carries three task-rounds in
-    // definition order (A, B, C), each with its own independent groups.
+    // A multi-task PhaseDrawn (F3B shape): each round has task-rounds A, B, C with their own groups.
     private static PhaseDrawn SampleMultiTaskPhaseDrawnEvent(DateTimeOffset? at = null)
     {
         TaskRound MakeTaskRound(int ordinal, string taskRef) =>
@@ -297,9 +285,7 @@ public class CompetitionEventJsonTests
     [Fact]
     public void Legacy_PhaseDrawn_payload_without_PrescribedBy_deserialises_to_null()
     {
-        // WhenWritingNull omits the property entirely, so serialising a
-        // prescribedBy-less event reproduces exactly the byte shape every
-        // store persisted before the field existed.
+        // WhenWritingNull omits the property, so a prescribedBy-less event keeps the stored byte shape.
         CompetitionEvent drawn = SamplePhaseDrawnEvent();
 
         var json = JsonSerializer.Serialize(drawn, SoarscoreEventJson.Options);
@@ -311,10 +297,7 @@ public class CompetitionEventJsonTests
         reread.Should().BeOfType<PhaseDrawn>().Which.PrescribedBy.Should().BeNull();
     }
 
-    // kanban/completed/should-level-minima-warn-dont-refuse.md WI-2 — the
-    // appended Warnings. The round-trip half proves the payload survives; the
-    // legacy half is the backward-compatibility contract against both
-    // stores' pre-WI-2 persisted history.
+    // Warnings round-trip, and a payload without them still reads on both stores.
 
     [Fact]
     public void PhaseDrawn_round_trips_its_Warnings_through_SoarscoreEventJson_byte_for_byte()
@@ -344,8 +327,7 @@ public class CompetitionEventJsonTests
     [Fact]
     public void Legacy_PhaseDrawn_payload_without_Warnings_deserialises_to_null_and_folds_to_empty()
     {
-        // Warnings is nullable precisely so the pre-WI-2 persisted shape —
-        // no property at all — reads back; the fold normalises it to empty.
+        // Warnings is nullable so a payload without the property reads back; the fold makes it empty.
         CompetitionEvent drawn = SamplePhaseDrawnEvent();
 
         var json = JsonSerializer.Serialize(drawn, SoarscoreEventJson.Options);
@@ -431,10 +413,7 @@ public class CompetitionEventJsonTests
         }
     }
 
-    // kanban/completed/ui_protect-scoring-team.md WI-1 — Advisory's optional
-    // Subjects. A draw advisory is the "not about an entity" case: the event
-    // payload must stay byte-identical (no "subjects", never []), so an old
-    // payload and a new one re-emit the same bytes.
+    // A draw advisory has no Subjects: the payload must carry no "subjects" (never []).
 
     [Fact]
     public void Advisory_without_Subjects_omits_the_property_from_event_JSON()
@@ -526,7 +505,7 @@ public class CompetitionEventJsonTests
     [Fact]
     public void ParameterBound_event_with_round_scope_round_trips_through_SoarscoreEventJson_byte_for_byte()
     {
-        // kanban/completed/per-round-parameter-bindings-plan.md's PhaseOrdinal/RoundOrdinal.
+        // The PhaseOrdinal/RoundOrdinal scope of a parameter binding.
         CompetitionEvent bound = new ParameterBound(SampleParameterBinding(MeasuredValue.Of(420m), phaseOrdinal: 0, roundOrdinal: 3));
 
         var json = JsonSerializer.Serialize(bound, SoarscoreEventJson.Options);
@@ -539,12 +518,8 @@ public class CompetitionEventJsonTests
         rereadBound.Binding.RoundOrdinal.Should().Be(3);
     }
 
-    // kanban/completed/task-round-lifecycle.md WI-10 — the three task-round
-    // lifecycle events. TaskRoundReopened is the one new event of that thread,
-    // so its discriminator is asserted explicitly as well as round-tripped:
-    // an unregistered or mistyped alias fails at runtime on both backends
-    // (LADR-0001 §4.8), which is precisely what a serialisation test is here
-    // to catch before a store ever sees it.
+    // Task-round lifecycle events: an unregistered or mistyped $kind alias fails at runtime on both
+    // backends, so the discriminator is asserted as well as the round trip.
 
     [Fact]
     public void TaskRoundCompleted_round_trips_through_SoarscoreEventJson_byte_for_byte()
@@ -588,11 +563,7 @@ public class CompetitionEventJsonTests
         reread.Should().BeOfType<TaskRoundReopened>().Which.Should().Be(reopened);
     }
 
-    // kanban/completed/draw-acceptance-redraw.md WI-6 — the two
-    // draw-acceptance events. DrawRejected carries a Reason like its
-    // task-round siblings, so both discriminator and payload are asserted;
-    // an unregistered alias fails at runtime on both backends
-    // (LADR-0001 §4.8), which is what these tests exist to catch first.
+    // Draw-acceptance events: discriminator and payload, since an unregistered alias fails at runtime.
 
     [Fact]
     public void DrawAccepted_round_trips_through_SoarscoreEventJson_byte_for_byte()
@@ -653,12 +624,7 @@ public class CompetitionEventJsonTests
         reemitted.Should().Be(json);
     }
 
-    // kanban/completed/lane-assignment.md WI-6 (Stage 1) — the spot-assignment
-    // event and the payload-compatibility pin. GroupSpotsAssigned carries a
-    // $kind discriminator like its task-round siblings, so both discriminator
-    // and payload are asserted; an unregistered or mistyped alias fails at
-    // runtime on both backends (LADR-0001 §4.8), which is what these tests
-    // exist to catch first.
+    // GroupSpotsAssigned: discriminator and payload, since an unregistered alias fails at runtime.
 
     private static GroupSpotsAssigned SampleGroupSpotsAssignedEvent()
     {
@@ -690,9 +656,7 @@ public class CompetitionEventJsonTests
         json.Should().Contain("\"$kind\":\"groupSpotsAdded\"");
         reemitted.Should().Be(json);
 
-        // Field-by-field rather than record equality: the Spots payload is an
-        // ImmutableArray, whose equality is reference-based — the same reason
-        // PhaseDrawn's round trips assert fields.
+        // Field by field: ImmutableArray equality is by reference.
         var rereadAssigned = reread.Should().BeOfType<GroupSpotsAssigned>().Subject;
         rereadAssigned.PhaseOrdinal.Should().Be(assigned.PhaseOrdinal);
         rereadAssigned.RoundOrdinal.Should().Be(assigned.RoundOrdinal);
@@ -702,12 +666,8 @@ public class CompetitionEventJsonTests
         rereadAssigned.Spots.ToArray().Should().Equal([.. assigned.Spots]);
     }
 
-    // lane-assignment.md finding 5's compatibility claim, pinned: Group.Spots
-    // is deliberately not required (initializer = []), so any pre-existing
-    // PhaseDrawn payload — persisted before the property existed, carrying no
-    // spots at all — deserializes with empty spots: unassigned, a fact, not an
-    // error. The legacy byte shape is reproduced by stripping the spots
-    // property from a fresh serialisation.
+    // Group.Spots is not required, so a PhaseDrawn payload without it reads back as unassigned.
+    // The legacy shape is made by stripping the property from a fresh serialisation.
 
     [Fact]
     public void Legacy_PhaseDrawn_payload_without_spots_deserialises_with_empty_spots()

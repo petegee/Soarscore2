@@ -7,9 +7,7 @@ using Xunit;
 namespace Soarscore.Acceptance.Tests;
 
 /// <summary>
-/// The comparator fails a seeded mismatch unless a ledger entry covers exactly
-/// that cell. Drives <see cref="Comparator.BuildReport"/> against an in-memory
-/// mismatch, so no store or replay is involved.
+/// The comparator fails a seeded mismatch unless a ledger entry covers exactly that cell.
 /// </summary>
 public sealed class ComparatorSeededMismatchTests
 {

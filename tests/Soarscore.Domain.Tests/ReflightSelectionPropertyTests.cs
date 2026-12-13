@@ -1,12 +1,5 @@
-// Property tests — kanban/completed/reflight-groups.md WI-8, named
-// invariants R1..R3 (AGENTS.md: "a named invariant is what makes the property
-// test meaningful"). CsCheck, in ScoringServicePropertyTests's style: drives
-// ScoringService.ScoreCompetition / ReflightSelector directly with a small
-// synthetic class, so a reflight-role competitor's two live Entries in one
-// task-round cannot corrupt the aggregate.
-//
-// The task is un-normalised (raw pass-through), so the aggregate score IS the
-// selected score — making the selection law (R2) directly comparable.
+// Reflight selection invariants R1-R3 on a synthetic un-normalised class,
+// so the aggregate score is the selected score.
 
 using System.Collections.Immutable;
 using AwesomeAssertions;
@@ -76,13 +69,8 @@ public class ReflightSelectionPropertyTests
         return entry.Apply(captured.Value);
     }
 
-    /// <summary>
-    /// <paramref name="competitorCount"/> competitors in one Drawn group, each
-    /// with a single live Original at <paramref name="baseRaw"/>; the shop at
-    /// index 0 is reserved for the reflight-role entries passed in
-    /// <paramref name="reflightEntries"/>. Returns the competition, the
-    /// competitors, and the entries dict.
-    /// </summary>
+    /// <summary><paramref name="competitorCount"/> competitors in one Drawn group, each with an Original at
+    /// <paramref name="baseRaw"/>; index 0 takes <paramref name="reflightEntries"/>.</summary>
     private static (Competition Competition, ImmutableArray<CompetitorId> Competitors, Dictionary<EntryId, Entry> Entries) BuildCompetition(
         ReflightSelection entitled,
         ReflightSelection others,
@@ -138,13 +126,8 @@ public class ReflightSelectionPropertyTests
 
     // ========================================================== R1 — one score per task-round
 
-    /// <summary>
-    /// R1: however many live Entries a competitor holds in one task-round (the
-    /// legal reflight shape: Original + exactly one reflight-role entry), ScoreComposition
-    /// produces exactly ONE aggregate score for that competitor — the selection
-    /// collapsed the candidates (finding 9; the aggregate keying at the phase
-    /// close stays safe only if a duplicate never reaches it).
-    /// </summary>
+    /// <summary>R1: however many live entries (Original plus one reflight-role entry),
+    /// scoring produces exactly one aggregate score for the competitor.</summary>
     [Fact]
     public void A_competitor_with_two_live_entries_gets_exactly_one_score()
     {
@@ -169,12 +152,7 @@ public class ReflightSelectionPropertyTests
 
     // ========================================================== R2 — the selection law
 
-    /// <summary>
-    /// R2: under BetterOf the selected score is exactly the max of the
-    /// competitor's candidate normalised scores; under Replacement it is
-    /// exactly the reflight-role candidate's. The selector output is checked
-    /// against the definition directly, candidate pair by candidate pair.
-    /// </summary>
+    /// <summary>R2: BetterOf selects the max candidate score; Replacement the reflight-role one.</summary>
     [Fact]
     public void The_selection_law_holds_for_generated_score_pairs()
     {
@@ -203,13 +181,8 @@ public class ReflightSelectionPropertyTests
 
     // ========================================================== R3 — reflight groups are additive
 
-    /// <summary>
-    /// R3: appending a reflight group — folding AppendReflightGroup and opening
-    /// the reflow entries into the new group — changes no task-round score of
-    /// any competitor who holds no reflight-role entry in that task-round.
-    /// Score, append, fold, open, score; the untouched competitors' scores are
-    /// identical (the regression guard for WI-6's group-loop restructure).
-    /// </summary>
+    /// <summary>R3: appending a reflight group changes no task-round score of a competitor
+    /// who holds no reflight-role entry there.</summary>
     [Fact]
     public void Appending_a_reflight_group_leaves_untouched_competitors_scoring_the_same()
     {
@@ -218,9 +191,7 @@ public class ReflightSelectionPropertyTests
          select (reflightRaw, fillerRaw))
         .Sample(t =>
         {
-            // 6 competitors in one group; [0] and [1] get openings into an
-            // APPENDED reflight group, while [2..5] hold only their Original
-            // and must score identically after the append.
+            // [0] and [1] open into an appended reflight group; [2..5] must score identically.
             var (competition, competitors, beforeEntries) =
                 BuildCompetition(ReflightSelection.Replacement, ReflightSelection.BetterOf,
                     [], competitorCount: 6);
@@ -252,15 +223,9 @@ public class ReflightSelectionPropertyTests
     }
 
     // ========================================================== RR1..RR3 — the ruling laws
-    // reflight-scoring-rulings.md WI-4. The invariants are named in the story's
-    // plan so these tests prove stated laws rather than discover behaviour.
 
-    /// <summary>
-    /// RR1 — a ruling fills silences only. For any candidate pair and any ruled
-    /// selection: when the role-applicable class slot is NOT
-    /// UndefinedRequiresRuling, the selector's outcome is identical to the
-    /// no-ruling call. The rulebook always beats the CD.
-    /// </summary>
+    /// <summary>RR1: a ruling fills silences only. Where the role's class slot speaks,
+    /// the outcome equals the no-ruling call.</summary>
     [Fact]
     public void A_ruled_selection_never_changes_the_outcome_where_the_class_rule_speaks()
     {
@@ -295,12 +260,8 @@ public class ReflightSelectionPropertyTests
         });
     }
 
-    /// <summary>
-    /// RR2′ — the ruled selection law. Where the role-applicable slot IS silent
-    /// and a ruled selection applies, the output is exactly the ruled
-    /// application: Replacement → the reflight-role candidate's score; BetterOf
-    /// → the max of both candidates' scores. (Extension of R2.)
-    /// </summary>
+    /// <summary>RR2′: where the slot is silent, Replacement gives the reflight score
+    /// and BetterOf the max of both candidates.</summary>
     [Fact]
     public void A_ruled_selection_over_a_silent_rule_is_exactly_the_ruled_application()
     {
@@ -332,11 +293,7 @@ public class ReflightSelectionPropertyTests
         });
     }
 
-    /// <summary>
-    /// RR3 — last ruling wins. Folding any sequence of ReflightRulingRecorded
-    /// events yields, per (task-round, competitor) key, the selection of the
-    /// sequence's FINAL element. Log order is truth.
-    /// </summary>
+    /// <summary>RR3: per (task-round, competitor) the last folded ruling wins.</summary>
     [Fact]
     public void The_folded_rulings_lookup_per_key_equals_the_final_logged_selection()
     {

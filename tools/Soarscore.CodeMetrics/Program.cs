@@ -2,8 +2,7 @@ using System.Text.Json;
 using Soarscore.CodeMetrics;
 
 // Usage: Soarscore.CodeMetrics <repository-root>
-// Prints {"files": {"<relative path>": {"cyclomatic": n, "lines": n}}} to stdout,
-// paths sorted ordinally, so two runs over the same tree are byte-identical.
+// Prints per-file metrics as JSON, paths sorted ordinally so runs are byte-identical.
 if (args.Length != 1 || !Directory.Exists(args[0]))
 {
     await Console.Error.WriteLineAsync("usage: Soarscore.CodeMetrics <repository-root>");

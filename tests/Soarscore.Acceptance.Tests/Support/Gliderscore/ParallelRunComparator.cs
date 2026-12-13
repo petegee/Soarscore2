@@ -1,96 +1,5 @@
-// kanban/completed/seed-definition-parallel-run.md WI-2 items 2–3 — the
-// parallel-run comparator: the difference set between GS's oracle
-// (expected-scores.json / expected-result.json) and a seed-run (ReplayDriver's
-// parallel-run mode), the set-equality verdict against the pair's ledger
-// (ParallelRunLedger), and the report the WI-3 scenario asserts with.
-//
-// The claim's shape differs from parity, so the compare differs too:
-//
-//   • The raw grain compares the seed-run's pre-normalisation score AS
-//     PRODUCED against GS's stored RawScore — NO D1 composition. Parity's
-//     grain 1 (Comparator.CompareRawGrainViaHttpAsync) composes the
-//     ScoreNormalised terms onto the fetched preNormalisationScore so both
-//     sides speak GS's composition, because parity proves ENGINE EQUIVALENCE
-//     under GS-mirrored configs. The parallel run proves the opposite shape:
-//     where the rulebook composition and the club's local practice produce
-//     DIFFERENT PAPERS. Composing here would re-enact GS's composition on the
-//     seed side and erase exactly the difference the ledger triages — the
-//     anti-goal (seed classes are never tuned to GS) applied to the comparison
-//     itself. The normalised grain (post-normalisation cells incl. the
-//     ScoreNormalised terms) and the ranking grain are the parity walks
-//     reused verbatim.
-//
-//   • NO ledger is subtracted. The computed set IS the product; the verdict is
-//     set-equality against the triaged set, wildcard-aware in both directions:
-//       — a computed difference outside the triaged set, or
-//       — a triaged difference that fails to appear,
-//     fails the verdict (WI-2.3). Classification into triage kind 3 (engine
-//     divergence) is never done by editing the ledger to fit — an untriaged
-//     difference is reported verbatim for human triage.
-//
-//   • Exactness is a first-class, self-describing outcome (WI-3.2): an empty
-//     computed set against an empty triaged set renders as EXACT, loudly —
-//     "may come out exact" must not quietly become a tuned expectation.
-//
-//   • Provenance is verified, not just disclosed (P4): the run's actual
-//     ParallelRunBindings must equal the ledger's binding block, the adopted
-//     definition must carry the ledger's seed class name/version, and every
-//     metric-mapping disclosure must match the ADOPTED seed class's declared
-//     whenNotRecorded value. A drift means the run did not run under the
-//     disclosed provenance — the claim is stated *given* that provenance, so
-//     a drift fails rather than passing on a stale disclosure. The fix is
-//     re-authoring the ledger beside a re-triage, never re-authoring the seed
-//     to fit.
-//
-// Out of scope by the four-grain contract (and noted here so the absence is
-// deliberate, not forgotten): the parity harness's conservation self-check.
-// Conservation is a parity-path integrity check over our own data.
-//
-// The teams grain (gs_10_teams-grain-parallel-comparison.md) runs under the
-// parity path's ONE overlap predicate (Comparator.TeamGrainOverlap, shared
-// verbatim, never redefined): UseTeams=true with the MVP's own method
-// (NbrForTeamScore == 3) and populated teams. Where the gate stays shut the
-// grain contributes nothing: UseTeams=false means GS computes no team
-// standings either (the ales precedent); NbrForTeamScore≠3 or no populated
-// teams means a different (or absent) GS method that is never emulated (the
-// T1 discipline; christchurch carries both arms shut). An applicable pair
-// without expected-teams.json throws before anything is compared (the ladder
-// grain's guard discipline): a curation bug, never a skip.
-//
-// The grain compares PRODUCTS, not derivations: the seed-run's derived team
-// standings (GET /competition-team-result, a pure read-model over the same
-// store state the individual grains read) against the GS team ladder
-// (expected-teams.json). Per oracle standing: the total exact-decimal, the
-// place against the rank string's numeric part ('=' trimmed), and the counted
-// pilots as a SET (GS's trim order is a display artefact, never compared; an
-// unmapped contributor is its own mismatch). The universe (derived count vs
-// oracle count, every derived team mapping to an oracle standing) is pinned
-// too. Never compared: counted-pilot order, display order inside a shared
-// place, GS's overlay keys (SumOfIndividualRankings / HighestTeamPilotPlacing
-// / TeamRawScore — not carried by the oracle), and the engine-internal MVP
-// derivation contract (the parity team grain's job). Place-group membership
-// needs no separate rows: groups are a function of per-team places over a
-// pinned universe, so equal places over equal populations ARE equal
-// membership — a team placed outside its oracle group always surfaces
-// through its own direct place row.
-//
-// Coordinate convention (no schema widening — the GS 03 check in the story:
-// the full (grain, round, group, pilot, GS, seed) identity already
-// distinguishes every asserted row): team-level rows carry
-// (round 0, group 0, pilotNo = GS team number); contributor-membership rows
-// carry (round 0, group = GS team number, pilotNo = contributor pilot
-// number) with 1 on the counting side and null on the other (the ranking
-// grain's '=n' membership-line precedent). Total and place rows share their
-// coordinates and are distinguished by their pinned values — team totals are
-// sums of three individual final aggregates (10^4 magnitudes on real
-// ladders) while places run 1..N, so one kind's row can never equal the
-// other's; entries stay one-per-(team, kind), fully enumerated.
-//
-// Every team-grain difference on the f3j-international pair is a CONSEQUENCE
-// of the already-triaged individual classes (the team method agrees on both
-// sides, parity-proven): kind 1, permanent, cited to the method agreement
-// plus the contributing member-cell classes. No independent team cause can
-// hide here.
+// Seed-run versus GliderScore: raw scores as produced, no GliderScore composition, and no
+// ledger subtracted. The difference set must equal the triaged set, under verified provenance.
 
 using System.Globalization;
 using Soarscore.Application;
@@ -103,7 +12,7 @@ using Soarscore.SeedData;
 
 namespace Soarscore.Acceptance.Tests.Support.Gliderscore;
 
-/// <summary>The set-equality verdict, exactness first (WI-3.2).</summary>
+/// <summary>The set-equality verdict, exactness first.</summary>
 public enum ParallelRunVerdict
 {
     /// <summary>Empty computed set against an empty triaged set — the pair is exact, loudly.</summary>
@@ -118,9 +27,8 @@ public enum ParallelRunVerdict
 }
 
 /// <summary>
-/// The parallel-run compare product: the computed difference set (ledger-shaped,
-/// minus nothing), the two failure directions of the set-equality, the
-/// provenance verdict, and a self-describing render the scenario asserts with.
+/// The parallel-run result: computed differences, both set-equality failures, the
+/// provenance verdict and a render.
 /// </summary>
 public sealed record ParallelRunReport(
     string FixtureSlug,
@@ -275,10 +183,8 @@ public static class ParallelRunComparator
         ArgumentNullException.ThrowIfNull(eventStore);
         ArgumentNullException.ThrowIfNull(client);
 
-        // The adopted definition (what /publish-class-definition actually
-        // accepted — the seed class in parallel-run mode) backs the provenance
-        // verification; the entry streams back the normalised walk's
-        // destination-collision guard, exactly as on the parity path.
+        // The adopted seed definition backs the provenance check; the entry streams back the
+        // normalised walk's destination-collision guard.
         var competition = await Comparator.LoadCompetitionAsync(eventStore, outcome);
         var entries = await Comparator.LoadEntriesAsync(eventStore, outcome);
 
@@ -288,16 +194,11 @@ public static class ParallelRunComparator
         var comparedRaw = new HashSet<string>();
         var comparedNormalised = new HashSet<string>();
 
-        // WI-2 — the three grains over the seed-run, NO ledger subtraction.
+        // The three grains over the seed-run, with no ledger subtraction.
         await CompareRawGrainAsProducedAsync(
             fixture, outcome, client, entries, comparedRaw, rawMismatches);
 
-        // The normalised walk's destination-collision guard rides the
-        // collected cells (the parity conservation check re-arranges the same
-        // read path through Comparator.ConservationByCompetitor —
-        // literal-record-f3k-sample-comp.md WI-4); here the walk runs for the
-        // grain and its destination-collision guard alone, so the collected
-        // cells are
+        // The normalised walk runs for its grain and collision guard; the collected cells are
         // discarded.
         var discardedCells = new Dictionary<CompetitorId, List<TaskRoundScore>>();
         await Comparator.CompareNormalisedGrainAsync(
@@ -308,35 +209,19 @@ public static class ParallelRunComparator
             client, $"/competition-result?competitionRef={outcome.CompetitionId.Value}");
         Comparator.CompareRankingGrain(fixture, outcome, finalScores, rankingMismatches);
 
-        // The teams grain (see the file header): gated, oracle-guarded, read
-        // through the public team-result surface. Skipped pairs contribute
-        // nothing — an unrun comparison is explicit (both counters zero),
-        // never counted as parity.
+        // The teams grain is gated and oracle-guarded; a skipped pair shows zero counts, never
+        // parity.
         var (teamsMismatches, teamStandingsCompared, oracleTeamStandings) =
             await CompareTeamsGrainAsync(fixture, outcome, competition, client);
 
-        // Coverage, same discipline as parity: an oracle cell never compared is
-        // itself a computed difference (a slot that failed to open must not
-        // silently shrink the difference set toward the triaged set).
-        //
-        // f5j-christchurch-parallel-run-witness.md WI-2 item 2 — under a
-        // declared scored window the coverage universe IS the window: oracle
-        // cells outside it are deliberately uncompared (a declared scope,
-        // recorded in the ledger, never a silent shrink). Without this the
-        // 11-round window yields 126 spurious "never compared" mismatches per
-        // grain. No window behaves exactly as today (the ales precedent).
+        // An oracle cell never compared is itself a difference. Under a declared scored window the
+        // coverage universe is the window.
         var oracleUniverse = ledger.Provenance.ScoredWindowRounds is { } scoredWindow
             ? fixture.ExpectedScores.Scores.Keys.Where(key => OracleRoundNo(key) <= scoredWindow)
             : fixture.ExpectedScores.Scores.Keys;
 
-        // f3j-international-parallel-run-retriage.md WI-1 item 4 — declared
-        // excluded cells (decision 7) shrink the universe further, the same
-        // declared-scope discipline as the window: a key whose parsed
-        // (round, group, pilot) is covered by a declared cell — pilot number or
-        // "*" — is deliberately uncompared (GS's phantom rows the draw
-        // derivation drops are oracle keys the seed-run can never produce).
-        // Null or empty declares nothing: the ales and christchurch ledgers
-        // carry none, no key is parsed, and the universe is exactly as before.
+        // Declared excluded cells shrink the universe too: GliderScore phantom rows the seed-run
+        // can never produce.
         var excludedCells = ledger.Provenance.ExcludedOracleCells;
 
         foreach (var excluded in excludedCells ?? [])
@@ -356,17 +241,13 @@ public static class ParallelRunComparator
         // The computed set, ledger-shaped and minus nothing.
         var computed = rawMismatches.Concat(normalisedMismatches).Concat(rankingMismatches).Concat(teamsMismatches).ToList();
 
-        // gs_03 — structural validation before matching: unknown disposition
-        // tokens, cell-less entries and cells outside their entry's scope
-        // fail loudly in every mode (an authoring bug, never a quiet pass).
+        // Structural validation first: bad dispositions or cells fail loudly in every mode.
         foreach (var entry in ledger.TriagedDifferences)
         {
             entry.ValidateCells(fixture.Slug, fixture.IsMultiTask);
         }
 
-        // Set-equality in both directions (WI-2.3), gs_03 exact: every
-        // computed mismatch must equal a declared cell (identity AND both
-        // pinned values), and every declared cell must be witnessed.
+        // Set equality both ways: every mismatch equals a declared cell, every declared cell fires.
         var (untriaged, missing) = MatchDifferenceSets(computed, ledger);
 
         var provenanceBreaks = CheckProvenance(fixture, ledger, outcome, competition);
@@ -412,13 +293,8 @@ public static class ParallelRunComparator
     }
 
     /// <summary>
-    /// gs_03 — the pure set-equality core, shared by the compare and the
-    /// contract unit tests: every computed mismatch must equal a declared
-    /// cell (owning entry's grain, cell identity, both pinned values), and
-    /// every declared cell must be witnessed by a computed mismatch. Only
-    /// the declared difference set satisfies the contract — adding,
-    /// removing, relocating or altering one difference fails on one leg or
-    /// the other.
+    /// Pure set-equality core: every mismatch equals a declared cell (grain, identity, both
+    /// values) and every declared cell is witnessed.
     /// </summary>
     internal static (
         IReadOnlyList<GrainMismatch> Untriaged,
@@ -439,10 +315,8 @@ public static class ParallelRunComparator
         return (untriaged, missing);
     }
 
-    /// <summary>gs_03 — true when the computed mismatch equals the declared
-    /// cell: the owning entry's grain, the cell's identity, and both pinned
-    /// values (seed-run vs <see cref="GrainMismatch.Ours"/>, GS oracle vs
-    /// <see cref="GrainMismatch.Expected"/>).</summary>
+    /// <summary>True when the mismatch equals the declared cell: grain, identity and both
+    /// pinned values.</summary>
     internal static bool CellWitnesses(
         ParallelRunDifferenceEntry entry, ParallelRunExpectedCell cell, GrainMismatch mismatch) =>
         entry.Grain.Equals(mismatch.Grain, StringComparison.OrdinalIgnoreCase)
@@ -454,16 +328,9 @@ public static class ParallelRunComparator
         && cell.Seed == mismatch.Ours;
 
     // ------------------------------------------------------- grain 1 (raw)
-
     /// <summary>
-    /// The parallel-run raw grain: the seed-run's pre-normalisation score AS
-    /// PRODUCED against GS's stored RawScore, per cell — see the file header
-    /// for why there is NO D1 composition here. The walk mirrors
-    /// Comparator.CompareRawGrainViaHttpAsync's fetch/coordinate/compare shape
-    /// minus the term evaluation, so it needs not the adopted definition's
-    /// resolved tasks (no ScoreNormalised terms are evaluated, hence none of
-    /// that walk's D2 guards apply either); the entries only resolve the
-    /// flyer behind each dummy.
+    /// The seed-run's pre-normalisation score as produced against GliderScore's RawScore,
+    /// with no term evaluation; entries only resolve dummy flyers.
     /// </summary>
     private static async Task CompareRawGrainAsProducedAsync(
         GliderscoreFixture fixture,
@@ -508,32 +375,10 @@ public static class ParallelRunComparator
     }
 
     // -------------------------------------------------------- teams grain
-
     /// <summary>
-    /// <para>
-    /// gs_10 — the gated teams grain (see the file header for the contract).
-    /// The gate is the parity path's ONE overlap predicate
-    /// (<see cref="Comparator.TeamGrainOverlap"/>, shared verbatim): where it
-    /// stays shut the grain contributes nothing (both counters zero — an
-    /// unrun comparison is explicit, never counted as parity). Where it opens
-    /// the GS team-ladder oracle is REQUIRED (the ladder grain's guard):
-    /// a team-bearing overlap pair without one throws, never skips.
-    /// </para>
-    /// <para>
-    /// Both sides are read through public surfaces with the shared fixture
-    /// identity mapping (the ladder grain's bridges): the seed-run's derived
-    /// standings from GET /competition-team-result (a pure read-model over
-    /// the same store state the individual grains read) keyed back to GS team
-    /// numbers through the replay's "Team {n}" names, contributors back to
-    /// pilot numbers through the outcome's competitor bridge. The two sides'
-    /// methods must actually overlap — a null derived product or a method /
-    /// source other than the MVP's bestThreeScoreSum over
-    /// competitionFinalAggregate contributes one run-broken row, never
-    /// silent (a defect, never a triaged difference).
-    /// </para>
+    /// Seed-run standings against GliderScore's ladder, only on overlap (oracle required).
     /// </summary>
-    /// <returns>The ledger-shaped rows, how many oracle standings were
-    /// compared through to completion, and the oracle standing count.</returns>
+    /// <returns>The ledger-shaped rows, standings compared and oracle standing count.</returns>
     private static async Task<(IReadOnlyList<GrainMismatch> Mismatches, int Compared, int OracleCount)>
         CompareTeamsGrainAsync(
             GliderscoreFixture fixture,
@@ -591,9 +436,8 @@ public static class ParallelRunComparator
             }
         }
 
-        // Universe: the complete team population. The count row pins team 0
-        // (GS team numbers start at 1); extras/missing pin the side that
-        // exists, null on the other.
+        // Team population: the count row pins team 0 (GliderScore numbers start at 1);
+        // extras or missing pin the existing side.
         if (derived.Standings.Length != oracle.Standings.Count)
         {
             mismatches.Add(new GrainMismatch(
@@ -662,12 +506,8 @@ public static class ParallelRunComparator
                     + $"'{oracleStanding.Rank}'."));
             }
 
-            // The counted pilots as a SET — GS's trim order is a display
-            // artefact, never compared (the ladder grain's discipline). One
-            // membership row per pilot in the symmetric difference, 1 on the
-            // counting side and null on the other (the ranking grain's '=n'
-            // membership-line precedent); the team number rides the group
-            // coordinate (see the file header).
+            // Counted pilots compare as a set: one row per pilot in the symmetric difference,
+            // 1 or null, with the team number as group.
             var ourCounted = new List<long>();
             var unmapped = new List<string>();
 
@@ -710,12 +550,7 @@ public static class ParallelRunComparator
             }
         }
 
-        // Place-group membership rides the per-team place rows above (see
-        // the file header): groups are a function of places over the pinned
-        // universe above, so a team placed outside its oracle group always
-        // surfaces through its own direct place row. No separate rows, no
-        // double-report — and display order inside a shared place is carried
-        // by no row at all, by design.
+        // Place-group membership follows from the per-team place rows, so there are no separate rows.
         return (mismatches, compared, oracle.Standings.Count);
     }
 
@@ -726,10 +561,8 @@ public static class ParallelRunComparator
     private static int OracleRoundNo(string oracleKey) =>
         int.Parse(oracleKey.Split('/')[1], CultureInfo.InvariantCulture);
 
-    /// <summary>True when one oracle key is covered by a declared excluded cell —
-    /// round and group equal, and the declared pilot "*" or the key's pilot
-    /// number. The keyFormat is
-    /// {"TaskNo"}/{"RoundNo"}/{"GroupNo"}/{"ReFlightNo"}/{"PilotNo"}.</summary>
+    /// <summary>True when a declared excluded cell covers the oracle key
+    /// (TaskNo/RoundNo/GroupNo/ReFlightNo/PilotNo): round, group, and pilot or "*".</summary>
     private static bool IsDeclaredExcluded(
         string oracleKey, IReadOnlyList<ParallelRunExcludedCell> excludedCells)
     {
@@ -743,21 +576,8 @@ public static class ParallelRunComparator
     }
 
     /// <summary>
-    /// <para>
-    /// The P4 verification: the run must have run under the ledger's disclosed
-    /// provenance. Publication proof (the adoption content hash), the actual
-    /// bindings vs the ledger's binding block, the adopted definition's seed
-    /// identity, and every metric-mapping disclosure against the adopted seed
-    /// class's own declared whenNotRecorded — the proof that the disclosed
-    /// values are seed-declared and engine-resolved, never harness-emitted.
-    /// </para>
-    /// <para>
-    /// f5j-christchurch-parallel-run-witness.md WI-2 item 6 widens four
-    /// places, all additive and null-tolerant (ledgers without them verify
-    /// exactly as before): number-valued metric mappings, derived-metric
-    /// declarations, the scored-window round-count check, and the declared
-    /// reading-scale match.
-    /// </para>
+    /// The run must have run under the ledger's provenance: content hash, bindings, seed
+    /// identity and metric mappings against the adopted class.
     /// </summary>
     private static List<string> CheckProvenance(
         GliderscoreFixture fixture,
@@ -837,11 +657,8 @@ public static class ParallelRunComparator
                 continue;
             }
 
-            // f5j-christchurch-parallel-run-witness.md WI-3 — a multi-phase
-            // seed declares its shared task's metrics once PER PHASE (30-f5j's
-            // preliminary and fly-off carry the same task), so a name may
-            // match more than once. Identical duplicates name one disclosure
-            // unambiguously; genuinely DIFFERING declarations stay a break.
+            // A multi-phase seed declares a shared metric once per phase; identical duplicates are
+            // fine, differing ones break.
             if (matches.Select(m => $"{m.Kind}/{Describe(m.WhenNotRecorded)}").Distinct().Count() > 1)
             {
                 breaks.Add(
@@ -852,9 +669,7 @@ public static class ParallelRunComparator
 
             var whenNotRecorded = matches[0].WhenNotRecorded;
 
-            // WI-2 item 6 — Flag (bool) and Number (decimal) whenNotRecorded
-            // values are both expressible; anything else is not a value the
-            // seed could have declared and breaks loudly.
+            // Only Flag and Number values can be seed-declared; anything else breaks.
             var resolves = mapping.Resolved.ValueKind switch
             {
                 System.Text.Json.JsonValueKind.True or System.Text.Json.JsonValueKind.False =>
@@ -876,12 +691,8 @@ public static class ParallelRunComparator
             }
         }
 
-        // WI-2 item 6 — every derived metric is declared by the adopted seed
-        // (name match across phases — see the multi-phase note above: a shared
-        // task's metric matches once per phase, so only genuinely differing
-        // declarations are ambiguous): the derivation re-expresses
-        // a foil column under the seed's own metric name, so a name the seed
-        // never declares is a disclosure bug.
+        // Every derived metric must be declared by the adopted seed, matched across phases;
+        // a name the seed lacks is a disclosure bug.
         foreach (var derived in ledger.Provenance.DerivedMetrics ?? [])
         {
             var matches = declaredMetrics.Where(m => m.Name == derived.Metric).ToList();
@@ -900,8 +711,7 @@ public static class ParallelRunComparator
             }
         }
 
-        // WI-2 item 6 — the declared scored window equals the run's prescribed
-        // round count: the run must have run under the disclosed window.
+        // The declared scored window equals the run's prescribed round count.
         if (ledger.Provenance.ScoredWindowRounds is { } scoredWindow)
         {
             var prescribed = outcome.RoundOrdinalByRoundNo.Count;
@@ -914,10 +724,7 @@ public static class ParallelRunComparator
             }
         }
 
-        // WI-2 item 6 — every declared reading instrument matches the
-        // competition's actual declaration: the harness-chosen name resolves,
-        // the metric agrees, and the scale equals the tape slug's corpus
-        // scale (the snapshot the declaration was built from).
+        // Every declared reading instrument matches the competition's: name, metric and tape scale.
         foreach (var declared in ledger.Provenance.DeclaredInstruments ?? [])
         {
             var tape = TapeCorpus.All.FirstOrDefault(t => t.FileName == declared.TapeSlug);
@@ -957,12 +764,8 @@ public static class ParallelRunComparator
             }
         }
 
-        // f3j-international-parallel-run-retriage.md WI-1 item 5 — every
-        // declared excluded cell must match ≥1 actual oracle key: the exclusion
-        // is declared scope over the oracle, so a cell the oracle names nothing
-        // for is a typo, and the compared universe would silently shrink by it.
-        // The reason string rides unverified (the ledger review covers its
-        // honesty), exactly like the provenance notes.
+        // Every declared excluded cell must match an oracle key; a typo would silently shrink
+        // the universe.
         if (ledger.Provenance.ExcludedOracleCells is { Count: > 0 } excludedCells)
         {
             foreach (var cell in excludedCells)

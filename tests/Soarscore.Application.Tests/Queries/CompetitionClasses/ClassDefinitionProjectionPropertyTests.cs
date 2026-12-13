@@ -1,8 +1,5 @@
-// kanban/completed/class-definition-adoption-steel-thread-plan.md WI-3. A fold
-// invariants property, complementing ClassDefinitionProjectionTests.cs's
-// fixed examples: across a randomised Published[-> Retired] event pair, the
-// identity fields Published set must survive untouched, and RetiredAt must
-// track exactly the Retired event applied (or stay null if none was).
+// Across random Published then optional Retired events, Published identity fields survive and
+// RetiredAt tracks exactly the Retired event applied.
 
 using CsCheck;
 using Soarscore.Application.Common.CompetitionClasses;

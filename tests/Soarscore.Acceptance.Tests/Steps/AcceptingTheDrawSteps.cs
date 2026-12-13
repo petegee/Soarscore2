@@ -1,17 +1,5 @@
-// kanban/completed/draw-acceptance-redraw.md WI-7 — step definitions for
-// Features/AcceptingTheDraw.feature: the glossary's draw sentence end to end
-// (draw → accept / reject → redraw → accept), against the real Api over the
-// real store. Step texts are deliberately worded apart from their
-// CapturingAScoreSteps cousins — Reqnroll bindings are global, and this
-// feature needs its own scenario-scoped state (a competition that stays
-// deliberately unaccepted in two scenarios, which no other feature does).
-//
-// lane-assignment.md WI-8 composes this feature's shared draw Givens verbatim
-// into Features/AssigningSpots.feature, so the competition and competitor list
-// they create are also published into DrawAcceptanceState (context injection —
-// see that file's header): the one scenario-scoped bridge that makes the
-// composition work across two Binding classes. The write below is the only
-// change to this class; its own scenarios neither read nor need it.
+// Steps for AcceptingTheDraw.feature. Step texts differ from CapturingAScoreSteps' because Reqnroll
+// bindings are global; AssigningSpots reuses these Givens through DrawAcceptanceState.
 
 using AwesomeAssertions;
 using Reqnroll;
@@ -78,8 +66,7 @@ public sealed class AcceptingTheDrawSteps(DrawAcceptanceState state)
             this.competitors.Add(competitorId);
         }
 
-        // lane-assignment.md WI-8: the shared Givens publish their scenario
-        // state for the Binding classes composing them (see class header).
+        // Published for the other Binding classes that compose these Givens.
         this.state.CompetitionId = this.competitionId;
         this.state.Competitors = this.competitors;
     }
@@ -132,9 +119,7 @@ public sealed class AcceptingTheDrawSteps(DrawAcceptanceState state)
     [When("^a latecomer registers while no draw stands$")]
     public async Task WhenALatecomerRegistersWhileNoDrawStands()
     {
-        // The field freeze lifted with the rejection (D6): registration must
-        // succeed where it would have been refused under the old
-        // frozen-at-draw rule. A failure here is the scenario failing.
+        // Rejecting the draw lifts the field freeze, so registration must succeed.
         var slug = Guid.NewGuid().ToString("N");
         var personId = await ApiClient.PostCommandAsync<PersonId>(
             Client, "/register-person",
@@ -183,9 +168,7 @@ public sealed class AcceptingTheDrawSteps(DrawAcceptanceState state)
     [Then(@"^the redrawn field holds (\d+) competitors$")]
     public async Task ThenTheRedrawnFieldHoldsCompetitors(int expected)
     {
-        // D2 ordinal-correctness, end to end: the replacement draw addresses
-        // phase definition 0 again (not the flyoff), and its groups are drawn
-        // from the field as it now stands — latecomer included, everyone once.
+        // The replacement draw is for phase definition 0 again, over the field as it now stands.
         var view = await CompetitionViewAsync();
         var placed = view.Competition.Phases.Single().Rounds
             .SelectMany(r => r.TaskRounds[0].Groups)

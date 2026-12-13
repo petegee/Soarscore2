@@ -1,18 +1,11 @@
-// kanban/completed/class-definition-adoption-steel-thread-plan.md WI-4. Resolves
-// through IClassLibraryQuery (WI-3) — the cross-stream search the
-// `class_library` read model exists for. Not GetClassDefinition: that goes
-// through IEventStore and folds (GetClassDefinition.cs), per
-// high-level-architecture.md's "querying by ID loads the stream" rule.
-// Mirrors People/FindPeople.cs.
+// A cross-stream search of the `class_library` read model; lookup by id folds the stream.
 
 using Soarscore.Domain;
 
 namespace Soarscore.Application.Queries.CompetitionClasses;
 
-// ActiveOnly defaults to false — WI-9 finding: [AsParameters] binding for a
-// non-nullable bool with no default fails the whole request (400) the moment
-// ?activeOnly= is omitted from the query string, which GET /class-definitions
-// (no filters at all) always does.
+// ActiveOnly needs a default: [AsParameters] returns 400 for a non-nullable bool omitted
+// from the query string.
 public readonly record struct FindClassDefinitions(string? Name, bool ActiveOnly = false) : IQuery<IReadOnlyList<ClassDefinitionSummary>>;
 
 public sealed class FindClassDefinitionsHandler(IClassLibraryQuery classLibraryQuery)

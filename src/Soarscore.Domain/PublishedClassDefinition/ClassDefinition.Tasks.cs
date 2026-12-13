@@ -2,12 +2,8 @@ namespace Soarscore.Domain.PublishedClassDefinition;
 
 public sealed partial record ClassDefinition
 {
-    /// <summary>
-    /// The task with this code, or null. A task-round's TaskRef is the task's
-    /// Code, the only stable handle to it: the runtime phase ordinal and the
-    /// definition's phase index are unrelated numbering schemes, so the scan
-    /// covers every phase.
-    /// </summary>
+    /// <summary>The task with this code, or null. Scans every phase, because runtime phase
+    /// ordinals and definition phase indexes are unrelated.</summary>
     public TaskDefinition? FindTask(string code) =>
         Phases.SelectMany(p => p.Tasks).FirstOrDefault(t => t.Code == code);
 

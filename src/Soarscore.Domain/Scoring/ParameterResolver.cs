@@ -1,8 +1,5 @@
-// ParameterResolver — kanban/completed/scoring-service-plan.md WI-2.
-//
-// Resolves NumberOrParam/FlagOrParam to concrete decimal/bool values, and
-// produces ResolvedTask snapshots from TaskDefinitions. Pipeline stages
-// consume ResolvedTask — they never need to resolve parameter refs themselves.
+// Resolves NumberOrParam/FlagOrParam to concrete values and builds ResolvedTask snapshots,
+// so pipeline stages never resolve parameter refs themselves.
 
 using System.Collections.Immutable;
 using Soarscore.Domain.PublishedClassDefinition;
@@ -46,13 +43,9 @@ public sealed class UnresolvedParameterException : Exception
 /// </summary>
 public static class ParameterResolver
 {
-    // ---------------------------------------------------- NumberOrParam
-
     /// <summary>
-    /// Resolve a NumberOrParam to a concrete decimal.
-    /// Literal passes through; Ref resolves against the bindings, falling
-    /// back to the declared Parameter's DefaultValue when unbound.
-    /// Throws UnresolvedParameterException if a Ref is unbound and undefaulted.
+    /// A literal passes through; a ref takes its binding, else the parameter's default.
+    /// Throws UnresolvedParameterException when it has neither.
     /// </summary>
     public static decimal Resolve(
         NumberOrParam value,
@@ -109,12 +102,8 @@ public static class ParameterResolver
         return value is not null ? ResolveFlag(value, bindings, declaredParameters) : @default;
     }
 
-    // ---------------------------------------------------- ResolvedTask
-
     /// <summary>
-    /// Produce a ResolvedTask from a TaskDefinition by resolving every
-    /// NumberOrParam/FlagOrParam slot against the provided bindings.
-    /// This is the main entry point — pipeline stages consume ResolvedTask.
+    /// Resolve every NumberOrParam/FlagOrParam slot of a task against the bindings.
     /// </summary>
     public static ResolvedTask ResolveTask(
         TaskDefinition task,
@@ -141,15 +130,9 @@ public static class ParameterResolver
         );
     }
 
-    // ------------------------------------------------- reference walking
-
     /// <summary>
-    /// True if <paramref name="task"/> names <paramref name="parameterName"/> in
-    /// any of the ParameterRef slots the class diagram permits
-    /// (ParameterReference.cs) that live inside a TaskDefinition — Timing,
-    /// Group, a task-level Reflight override, and both ScoreTerm lists.
-    /// kanban/completed/per-round-parameter-bindings-plan.md: this is what makes
-    /// "does round N's task actually consume this parameter" checkable.
+    /// True if <paramref name="task"/> names <paramref name="parameterName"/> in any ParameterRef slot
+    /// of its Timing, Group, Reflight override or score term lists.
     /// </summary>
     public static bool TaskReferencesParameter(TaskDefinition task, string parameterName)
     {
@@ -239,9 +222,7 @@ public static class ParameterResolver
     }
 
     /// <summary>
-    /// Three-step resolution order: a binding (last-write-wins, already
-    /// flattened by the caller) wins; failing that, the declared Parameter's
-    /// DefaultValue; failing that, throw.
+    /// A binding (already flattened, last write wins), else the parameter's default, else throw.
     /// </summary>
     private static MeasuredValue ResolveBindingOrDefault(
         string parameterName,
@@ -281,15 +262,8 @@ public static class ParameterResolver
     }
 
     /// <summary>
-    /// Resolve a task's <see cref="GroupConstraint"/> to its concrete minimum
-    /// plus the authored hardness (absent hardness is
-    /// <see cref="Soarscore.Domain.PublishedClassDefinition.MinEnforcement.Shall"/>) —
-    /// kanban/completed/should-level-minima-warn-dont-refuse.md WI-1. A
-    /// ParameterRef minimum inherits the constraint's hardness; the bound
-    /// number carries no verb of its own. Throws
-    /// <see cref="UnresolvedParameterException"/> exactly as
-    /// <see cref="Resolve(NumberOrParam, IReadOnlyDictionary{string, MeasuredValue}, ImmutableArray{Parameter})"/>
-    /// does — the draw's shared schedule validation relies on it.
+    /// A task's <see cref="GroupConstraint"/> as a concrete minimum plus its hardness (absent means
+    /// <see cref="Soarscore.Domain.PublishedClassDefinition.MinEnforcement.Shall"/>), also for a ParameterRef.
     /// </summary>
     public static ResolvedGroupConstraint ResolveGroup(
         GroupConstraint group,
@@ -306,9 +280,7 @@ public static class ParameterResolver
     }
 
     /// <summary>
-    /// Walk the ScoreTerm tree and replace every NumberOrParam.Ref with a
-    /// NumberOrParam.Literal. After this pass, pipeline stages can safely
-    /// read the concrete values without needing the bindings dictionary.
+    /// Replace every NumberOrParam.Ref in the ScoreTerm tree with its resolved literal.
     /// </summary>
     private static ImmutableArray<ScoreTerm> ResolveScoreTerms(
         ImmutableArray<ScoreTerm> terms,

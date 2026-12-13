@@ -1,9 +1,5 @@
-// authentication-and-authorisation.md WI-5 — OrganiserPolicy's truth table.
-// An unauthenticated caller is denied auth.notAuthenticated (401) — the mode
-// table's "anonymous callers get 401s, unauthorised ones 403s", D10's step-1
-// shape; every authenticated principal without the Organiser role is denied
-// auth.forbidden (WI-9 maps it to 403). The command in each case is a real
-// O-mapped command.
+// OrganiserPolicy: anonymous gets auth.notAuthenticated (401), any authenticated non-organiser
+// gets auth.forbidden (403).
 
 using AwesomeAssertions;
 using Soarscore.Application.Auth.Policies;

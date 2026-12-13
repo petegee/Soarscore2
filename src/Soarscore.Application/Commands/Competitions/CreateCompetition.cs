@@ -1,21 +1,5 @@
-// kanban/completed/create-competition-steel-thread-plan.md WI-3. A new handler
-// shape, not the WI-6 read-fold-decide-append template (RegisterPerson.cs) or
-// the idempotent-creation template (PublishClassDefinition.cs): this is the
-// first command whose decide function needs data folded from a *different*
-// aggregate's stream — the published class-definition library — before it
-// can run.
-//
-// This is a cross-aggregate READ (folding PublishedClassDefinition's stream
-// to copy its content into AdoptedRules), not a cross-aggregate write or a
-// read-check-write against Competition's own invariants — LADR-0001 §4.4
-// forbids only the latter. Copying the class definition at creation is
-// exactly what AdoptedRules being "a complete copy... taken at creation"
-// (aggregate-roots.md §3) requires; there is no foreign-key alternative in an
-// event-sourced model.
-//
-// evaluatorVersion has no existing source anywhere in the codebase (confirmed
-// by grep) — EvaluatorVersion below is a simple stable literal for this
-// thread; choosing its real long-term source is a separate decision.
+// Folds the published class definition to copy it into AdoptedRules. A cross-aggregate read,
+// not a read-check-write on Competition's invariants.
 
 using Soarscore.Application.Auth;
 using Soarscore.Application.Common.CompetitionClasses;

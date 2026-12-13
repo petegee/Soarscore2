@@ -1,95 +1,5 @@
-// kanban/completed/gliderscore-replay-and-compare-harness.md WI-1 — the
-// compare half of the steel thread (decision D6): exact decimal comparison at
-// three grains, NO tolerance anywhere, minus a committed per-fixture divergence
-// ledger that starts EMPTY.
-//
-//   grain 1 (raw)     — GS's persisted Scores.RawScore vs our composed
-//                       pre-normalisation value. ONE mechanism serves ALL
-//                       fixtures (http-grain-one-metric-bridge.md D1–D5): per
-//                       round, GET /task-round-result — the same plumbing as
-//                       grain 2 — takes each row's preNormalisationScore (the
-//                       engine's raw score after raw penalties, captured
-//                       entering Normalise), and for Valid rows the resolved
-//                       round task's ScoreNormalised terms are evaluated
-//                       against each slot's DECODED flight metrics and added
-//                       onto it. The metrics come from the replayed entry
-//                       streams — every flight of the slot's entry, D2-guarded
-//                       to be selection-equivalent, decoded exactly as
-//                       FlightInterpreter.Interpret builds them (resolved
-//                       metrics + the flight.sequence intrinsic) without
-//                       calling Interpret. One semantic mapping is applied:
-//                       under the arithmetic story's D1 arrangement the
-//                       landing lookup lives in ScoreNormalised, while GS
-//                       composes landing INTO its persisted RawScore BEFORE
-//                       normalising
-//                       (resolve-gliderscore-scoring-arithmetic.md D1 —
-//                       NS = NormTime + landing). The comparator therefore
-//                       adds the ScoreNormalised terms' contributions onto the
-//                       fetched pre-normalisation raw so both sides speak GS's
-//                       composition; the engine's own evaluation of those same
-//                       terms is exercised end-to-end by grain 2. Raw-stage
-//                       entry-penalty deductions remain parked
-//                       (kanban/completed/entry-scoped-deduct-points-penalties-inert.md);
-//                       if one ever lands, that is a new triage.
-//   grain 2 (normalised) — GS NormalisedScore vs GET /task-round-result per
-//                       round. CompetitorTaskResultView.RawScore carries the
-//                       POST-normalisation value (NormalisationEngine.cs line 151
-//                       overwrites TaskResult.RawScore), which is exactly what
-//                       the oracle column holds.
-//   grain 3 (ranking) — expected-result.json rank strings vs GET
-//                       /competition-result placings. Our placing n matches
-//                       oracle "n" AND "=n"; every "=n" group must contain
-//                       exactly the set of pilots we place at n (RankingEngine
-//                       shares the numeric place among ties, which is what "=n"
-//                       records — story trap 3 notes GS's extra RawScore
-//                       secondary key may fire elsewhere; triage then, not now).
-//
-// Oracle decimals are parsed as System.Decimal straight from the JSON literals
-// and compared with == (D6: binary32-widened oracle values repr clean at their
-// written decimal count; a tolerance big enough to absorb float32 noise would
-// mask exactly the bugs this harness exists to catch).
-//
-// WI-5 adds three SELF-CHECKS around the same machinery (no production change):
-//
-//   • conservation — per competitor, exactly:
-//         Σ our grain-2 normalised cells            (every /task-round-result row,
-//                                                   destination-keyed: CountsFor ?? own round)
-//       − Σ contributions of the engine's DROPPED cells
-//       − aggregate-penalty deductions              (f3k-sample-comp's −100s)
-//         == the competitor's /competition-result Score,
-//     and the Disqualified flags agree. The dropped set is the ENGINE'S OWN
-//     decision: these very cells are arranged into TaskRoundScores exactly as
-//     ScoreCompetition arranges them and folded through ScoringService.Aggregate,
-//     whose PhaseScores.DroppedScores carries what its policy removed — the
-//     harness never re-implements a tie-break (story trap 2). The identity is
-//     stated purely over OUR data, so f3j-international's ledgered phantom
-//     cells (never replayed) stand on neither side and need no subtraction;
-//     the D6 ledger remains the grain comparisons' business alone. What it
-//     catches: a pilot→competitor mapping slip anywhere in the harness
-//     (per-competitor sums go asymmetric), a future aggregation/drop/penalty
-//     regression that keeps every cell value intact but corrupts totals, and
-//     drift between the two read paths (/task-round-result vs
-//     /competition-result).
-//
-//   • ledger strictness — the compare tail (ledger subtraction + report
-//     assembly) is extracted into public Comparator.BuildReport so the
-//     self-test can drive it against a synthetic mismatch: fails unledgered,
-//     passes only under exactly its own ledger entry, still fails under an
-//     entry naming someone else.
-//
-//   • ConservationBreak / ComparisonReport.ConservationTable surface the
-//     conservation verdict in the same diff-table spirit as the grains.
-//
-// seed-definition-parallel-run.md WI-2 adds a COMPANION compare surface beside
-// this one: ParallelRunComparator.cs (same folder) runs the seed-run's
-// difference set through the SAME three-grain machinery — the normalised and
-// ranking walks below are reused as-is (widened private → internal, behaviour
-// untouched) — but NOT through this file's ledger subtraction: the parallel-run
-// ledger is a different contract (distinct schema, never merged, story law),
-// and its raw grain compares the seed-run's pre-normalisation score AS
-// PRODUCED, where grain 1 here composes ScoreNormalised terms so both sides
-// speak GS's composition (D1 — the parity engine-equivalence arrangement).
-// The parity path itself is byte-identical in behaviour.
+// Exact three-grain compare (raw, normalised, ranking), no tolerance, less the divergence
+// ledger, plus a conservation self-check. ParallelRunComparator reuses two of its walks.
 
 using System.Collections.Immutable;
 using System.Globalization;
@@ -101,9 +11,7 @@ using Soarscore.Domain.Entries;
 using Soarscore.Domain.PublishedClassDefinition;
 using Soarscore.Domain.Scoring;
 
-// Both namespaces declare a TaskRoundState (the write-side aggregate's and the
-// scoring pipeline's) and both are imported above; alias them apart for
-// the conservation check's state collapse.
+// Both imported namespaces declare a TaskRoundState, so alias them apart.
 using CompetitionTaskRoundState = Soarscore.Domain.Competitions.TaskRoundState;
 using ScoringTaskRoundState = Soarscore.Domain.Scoring.TaskRoundState;
 
@@ -126,11 +34,8 @@ public sealed record GrainMismatch(
 }
 
 /// <summary>
-/// One conservation violation (WI-5): the competitor's kept-cell sum minus
-/// dropped contributions minus aggregate penalties did not reproduce the
-/// published final score (or the Disqualified flags disagreed).
-/// ExpectedFinal = AggregateAfterDrops − PenaltyDeduction; Actual is what
-/// /competition-result published.
+/// One conservation violation: kept cells minus penalties did not give the published
+/// final score, or the Disqualified flags disagreed.
 /// </summary>
 public sealed record ConservationBreak(
     string CompetitorRef,
@@ -155,17 +60,8 @@ public sealed record ConservationBreak(
 }
 
 /// <summary>
-/// teams-mvp.md WI-9 — one team-grain deviation: a standing that does not
-/// match the MVP classification contract applied to the oracle-verified
-/// individual result (contributors, totals, tie-break evidence, member
-/// states, order or shared places), or — grow-corpus-team-parity-fixtures.md
-/// WI-1D — one that does not match the fixture's GS team-ladder oracle
-/// (expected-teams.json; f3j-international now carries a reconstructed,
-/// transcript-verified one, and the ladder grain compares our derived
-/// standings against it). No ledger entry ever excuses this grain: where the
-/// fixture's declared team method is not the MVP's, neither comparison runs
-/// at all (T1), so a mismatch here is always a defect, never a triaged
-/// divergence.
+/// A team standing differing from the classification contract or GliderScore's team ladder.
+/// No ledger entry excuses it: other team methods are not compared at all (T1).
 /// </summary>
 public sealed record TeamMismatch(string Team, string Detail);
 
@@ -181,16 +77,11 @@ public sealed record ComparisonReport(
     int OracleCells,
     int TeamsCompared = 0,
     int LadderStandingsCompared = 0,
-    // gs-ledger-modes.md WI-2 — pending ledger entries that covered NO
-    // pre-subtraction mismatch: a discharged divergence lingering in the
-    // ledger. Permanent entries are exempt (T1 is documentary by design;
-    // D5/R1 witness but are not required to). Defaulted so the self-check
-    // and any earlier caller compile unchanged.
+    // Pending entries that covered no pre-subtraction mismatch, i.e. discharged ones; permanent
+    // entries are exempt. Defaulted so other callers compile.
     IReadOnlyList<DivergenceEntry>? UnwitnessedLedgerEntries = null,
-    // gs_03_exact-divergence-contracts.md — documentary scope breaks: an
-    // unsupported-comparison entry whose declared method now runs (or never
-    // applied). Unlike unwitnessed entries these never witness a computed
-    // mismatch by design, so they fail here instead. Defaulted like above.
+    // Documentary scope breaks: an unsupported-comparison entry whose method now runs, or never
+    // applied. Such entries witness no mismatch, so they fail here.
     IReadOnlyList<string>? LedgerScopeBreaks = null,
     // The fixture flies more than one GliderScore task: the failure table
     // then carries task and re-flight columns.
@@ -201,22 +92,13 @@ public sealed record ComparisonReport(
     private readonly IReadOnlyList<string> ledgerScopeBreaks =
         LedgerScopeBreaks ?? [];
 
-    /// <summary>gs-ledger-modes.md WI-2 — the pending entries whose divergence
-    /// no longer fires. Never empty-tolerated: a discharged entry is removed
-    /// from the ledger, not silently carried.
-    /// <para>
-    /// gs_03 — every numeric, excluded-cell and synthetic-slot entry must
-    /// witness a live computed mismatch of its own shape, whatever its
-    /// disposition (a resolved permanent numerical difference fails its stale
-    /// expectation in every mode). Unsupported-comparison entries never
-    /// witness: they are validated as <see cref="LedgerScopeBreaks"/> instead.
-    /// </para>
+    /// <summary>Pending entries whose divergence no longer fires, never tolerated.
+    /// Numeric, excluded-cell and synthetic-slot entries must each witness a live mismatch.
     /// </summary>
     public IReadOnlyList<DivergenceEntry> UnwitnessedLedgerEntries => this.unwitnessedLedgerEntries;
 
-    /// <summary>gs_03 — documentary scope breaks (see the record parameter).
-    /// Fails in every mode: a stale documentary claim is a discharged
-    /// divergence, never a silent carry.</summary>
+    /// <summary>Documentary scope breaks; fails in every mode, as a stale claim is a
+    /// discharged divergence.</summary>
     public IReadOnlyList<string> LedgerScopeBreaks => this.ledgerScopeBreaks;
     public bool AllGrainsExact =>
         RawMismatches.Count == 0
@@ -224,7 +106,7 @@ public sealed record ComparisonReport(
         && RankingMismatches.Count == 0
         && TeamGrainMismatches.Count == 0;
 
-    /// <summary>WI-5 — the conservation self-check held for every competitor.</summary>
+    /// <summary>The conservation self-check held for every competitor.</summary>
     public bool Conserves => ConservationBreaks.Count == 0;
 
     /// <summary>The ONE diff table (D6): pilot × round × grain, ours / expected / delta.</summary>
@@ -261,12 +143,8 @@ public sealed record ComparisonReport(
                 m.TaskNo?.ToString(CultureInfo.InvariantCulture) ?? "-",
                 m.ReFlightNo)));
 
-        // WI-9 — the team grain's deviations are prose-shaped (a contributor
-        // set, a tie-break value), so they ride the same report under the
-        // score-grain table rather than being forced into its numeric columns.
-        // grow-corpus-team-parity-fixtures.md WI-1D — the GS team-ladder
-        // grain's deviations ride the same list; when it ran, the header
-        // names how many oracle standings it compared.
+        // Team deviations are prose (contributor set, tie-break value), so they sit under the
+        // score table; the header names how many oracle standings were compared.
         if (TeamGrainMismatches.Count > 0)
         {
             lines.Add("");
@@ -284,7 +162,7 @@ public sealed record ComparisonReport(
         return string.Join(Environment.NewLine, lines);
     }
 
-    /// <summary>The WI-5 conservation verdict in the same diff-table spirit.</summary>
+    /// <summary>The conservation verdict as a diff table.</summary>
     public string ConservationTable()
     {
         var invariant = CultureInfo.InvariantCulture;
@@ -333,16 +211,11 @@ public static class Comparator
         var comparedRaw = new HashSet<string>();
         var comparedNormalised = new HashSet<string>();
 
-        // WI-5 — grain 2's cells are collected as they are compared; the
-        // collection carries grain 2's own destination-collision guard, and
-        // the conservation self-check re-arranges the same read path through
-        // ConservationByCompetitor (literal-record-f3k-sample-comp.md WI-4).
+        // Grain 2's cells are collected as compared, with its destination-collision guard,
+        // for the conservation check.
         var cellsByCompetitor = new Dictionary<CompetitorId, List<TaskRoundScore>>();
 
-        // WI-2 (http-grain-one-metric-bridge.md D5): the classification split
-        // is closed — EVERY fixture routes through the one HTTP bridge, which
-        // composes the ScoreNormalised contribution onto the fetched
-        // preNormalisationScore (D1).
+        // Every fixture uses the one HTTP bridge, which adds the ScoreNormalised contribution.
         await CompareRawGrainViaHttpAsync(
             fixture, outcome, competition, entries, client, comparedRaw, rawMismatches);
         await CompareNormalisedGrainAsync(
@@ -354,36 +227,21 @@ public static class Comparator
             client, $"/competition-result?competitionRef={outcome.CompetitionId.Value}");
         CompareRankingGrain(fixture, outcome, finalScores, rankingMismatches);
 
-        // gs_01 — the final/progressive totals grain (parity only): where the
-        // oracle declares totals, every declared total must match our final
-        // Score exactly. Placings alone cannot pass a placeholder-zero
-        // discard — that shape publishes different totals at an identical
-        // placing order, which this grain fails.
+        // Final totals (parity only): declared totals must equal our Score exactly, as placings
+        // alone cannot catch a placeholder-zero discard.
         CompareFinalTotalsGrain(fixture, outcome, finalScores, rankingMismatches);
 
-        // teams-mvp.md WI-9 — the team grain, only where semantics overlap
-        // (the fixture declared team scoring with the MVP's own method).
+        // The team grain runs only where the fixture declared the MVP's own team method.
         var (teamMismatches, derivedStandings) =
             await CompareTeamGrainAsync(fixture, outcome, competition, finalScores, client);
 
-        // grow-corpus-team-parity-fixtures.md WI-1D — the GS team-ladder
-        // grain beside it: the same derived standings against the fixture's
-        // expected-teams.json oracle. Its guard throws when an overlap
-        // fixture lacks the oracle; its mismatches ride the same
-        // TeamMismatch path (and the ledger never reaches either).
+        // GliderScore team-ladder grain: derived standings against expected-teams.json. The ledger
+        // excuses neither team grain; a missing oracle on an overlap fixture throws.
         var (ladderMismatches, ladderStandingsCompared) =
             await CompareTeamLadderGrainAsync(fixture, outcome, competition, client);
 
-        // Ledgered divergences are SUBTRACTED (D6); the remainder must be empty.
-        // Coverage is enforced symmetrically: an oracle cell we never compared,
-        // or an our-cell with no oracle counterpart, is itself a mismatch.
-        //
-        // gs_01 — under an oracle-declared scored window the coverage universe
-        // IS the window (the parallel-run window discipline, read from the
-        // parity oracle contract): archived cells outside it are deliberately
-        // uncompared — a declared scope, recorded in the oracle, never a
-        // silent shrink. Source rows and persisted expected scores stay
-        // intact; the window only scopes what this run claims to compare.
+        // Ledgered divergences are subtracted and the rest must be empty; coverage is symmetric.
+        // A declared scored window limits the compared cells to that window.
         var oracleUniverse = (fixture.ExpectedResult.ScoredWindow is { } scoredWindow
             ? fixture.ExpectedScores.Scores.Keys.Where(key => OracleRoundNo(key) <= scoredWindow.LastRound
                 && OracleRoundNo(key) >= scoredWindow.FirstRound)
@@ -393,15 +251,8 @@ public static class Comparator
         EnsureNoCellsOutsideWindow(fixture, comparedRaw, "raw", rawMismatches);
         EnsureNoCellsOutsideWindow(fixture, comparedNormalised, "normalised", normalisedMismatches);
 
-        // WI-5 — conservation runs over OUR cells and the PUBLISHED finals,
-        // independent of whether any grain matched: a break is evidence in its
-        // own right, not a consequence of a grain mismatch.
-        //
-        // gs_02 — the rows are computed once and shared: the conservation
-        // verdict below stays the internal consistency check, while the
-        // complete-result grains read the same rows as the ACTUAL alongside
-        // the /competition-result finals (the EXPECTED identities and values
-        // always come from the fixture oracle, never from these rows).
+        // Conservation uses our cells and published finals, independent of grain matches; its rows
+        // also feed the complete-result grains as the actual values.
         var conservationRows = await ConservationByCompetitor(outcome, eventStore, client);
         var conservationBreaks = BreaksOf(conservationRows);
         CompareCompleteResultGrains(fixture, outcome, finalScores, competition, conservationRows, rankingMismatches);
@@ -433,11 +284,8 @@ public static class Comparator
     }
 
     /// <summary>
-    /// The compare tail every caller shares: subtract the fixture's divergence
-    /// ledger (D6) from each grain's mismatches and assemble the report. Public
-    /// for the WI-5 ledger-strictness self-test, which drives it against a
-    /// synthetic mismatch — fails unledgered, passes only under exactly its own
-    /// ledger entry.
+    /// The shared compare tail: subtracts the divergence ledger per grain and builds the
+    /// report. Public for the ledger-strictness self-test.
     /// </summary>
     public static ComparisonReport BuildReport(
         GliderscoreFixture fixture,
@@ -459,10 +307,8 @@ public static class Comparator
         var normalisedRemainder = SubtractLedger(fixture, normalisedMismatches).ToList();
         var rankingRemainder = SubtractLedger(fixture, rankingMismatches).ToList();
 
-        // gs_03 — eager ledger validation: unknown disposition/kind tokens
-        // and pin-less numeric entries fail loudly here, in every mode, even
-        // on an otherwise green run. A typo must never silently demote an
-        // entry or widen a claim.
+        // Eager ledger validation, even on a green run: a typo must not demote an entry
+        // or widen a claim.
         foreach (var entry in fixture.Divergences)
         {
             _ = entry.Permanent;
@@ -471,15 +317,8 @@ public static class Comparator
             entry.RequireTask(fixture.Slug, fixture.IsMultiTask);
         }
 
-        // gs-ledger-modes.md WI-2 — the witnessing arm, widened by gs_03 to
-        // every observed-difference entry whatever its disposition: numeric,
-        // excluded-cell and synthetic-slot entries must each witness a live
-        // computed mismatch OF THEIR OWN SHAPE (value pins for numeric, the
-        // coverage-gap shape for excluded cells, the orphan-slot shape for
-        // synthetic slots). A resolved permanent numerical difference fails
-        // its stale expectation in every mode. Unsupported-comparison
-        // entries never witness a computed mismatch by design — their
-        // applicability is validated as scope breaks below.
+        // Numeric, excluded-cell and synthetic-slot entries must each witness a live mismatch of
+        // their own shape; unsupported-comparison entries are checked as scope breaks below.
         var preSubtraction = rawMismatches.Concat(normalisedMismatches).Concat(rankingMismatches).ToList();
         var unwitnessed = fixture.Divergences
             .Where(d => d.KindNormalized is not "unsupportedComparison"
@@ -506,17 +345,8 @@ public static class Comparator
     }
 
     /// <summary>
-    /// gs_03 — true when the ledger entry witnesses the computed mismatch:
-    /// a numeric entry covers it value-exact (<see
-    /// cref="DivergenceEntry.CoversMismatch"/>); an excluded-cell entry
-    /// witnesses the coverage-gap shape at its identity (the oracle cell the
-    /// replay deliberately never produces); a synthetic-slot entry witnesses
-    /// the orphan-slot shape at its identity (the our-only slot with no
-    /// oracle counterpart). An unsupported-comparison entry never witnesses —
-    /// the team grain it describes does not run — and is validated by <see
-    /// cref="CheckLedgerScope"/> instead. A value mismatch at an excluded
-    /// identity, or any mismatch at an unsupported identity, is untriaged:
-    /// documentary scope excuses nothing numeric.
+    /// True when the entry witnesses the mismatch in its own shape (value-exact, coverage
+    /// gap or orphan slot). Unsupported-comparison entries never do.
     /// </summary>
     internal static bool LedgerWitnesses(DivergenceEntry entry, GrainMismatch mismatch) =>
         entry.KindNormalized switch
@@ -529,9 +359,7 @@ public static class Comparator
                 $"Ledger entry has unknown kind '{entry.Kind}' — a typo must not silently change the claim."),
         };
 
-    /// <summary>gs_03 — the documentary identity (grain, round/group scope,
-    /// pilot) without any value claim. A null pilotNo covers any pilot, as
-    /// the subtraction rule always has.</summary>
+    /// <summary>Identity without a value claim: grain, round/group scope, pilot (null = any).</summary>
     internal static bool ScopeMatches(DivergenceEntry entry, GrainMismatch mismatch) =>
         entry.Grain.Equals(mismatch.Grain, StringComparison.OrdinalIgnoreCase)
         && (entry.Round is null || entry.Round == mismatch.RoundNo)
@@ -539,10 +367,8 @@ public static class Comparator
         && entry.CoversTask(mismatch)
         && (entry.PilotNo is null || entry.Covers(mismatch.PilotNo));
 
-    /// <summary>gs_03 — true for the coverage-gap shape EnsureOracleCoverage
-    /// emits (no slot replayed for an oracle cell). Window-violation and
-    /// duplicate-slot shapes are null-valued too but carry different details
-    /// and are never documentary scope.</summary>
+    /// <summary>True for a coverage gap (no slot replayed for an oracle cell); window and
+    /// duplicate-slot shapes are never documentary scope.</summary>
     internal static bool IsCoverageGap(GrainMismatch mismatch) =>
         mismatch.Ours is null && mismatch.Expected is null
         && mismatch.Detail.Contains("was never compared", StringComparison.Ordinal);
@@ -554,15 +380,8 @@ public static class Comparator
         && mismatch.Detail.Contains("no oracle cell for this", StringComparison.Ordinal);
 
     /// <summary>
-    /// gs_03 — the documentary applicability check, run in every mode:
-    /// every unsupported-comparison entry must describe a team method the
-    /// MVP genuinely does not run — the fixture's triage block declares
-    /// UseTeams with a non-3 NbrForTeamScore — and the team grain must not
-    /// have run (teamsCompared == 0). A fixture whose method is now the
-    /// MVP's own, or a run that compared team standings anyway, makes the
-    /// documentary claim stale: it discloses an unrun comparison, so a run
-    /// comparison — or no declared method to excuse — fails it. The entry
-    /// never pretends to witness numeric equality or a computed mismatch.
+    /// Every unsupported-comparison entry must describe a team method the MVP does not run
+    /// (UseTeams, NbrForTeamScore not 3), with no team standings compared.
     /// </summary>
     internal static IReadOnlyList<string> CheckLedgerScope(GliderscoreFixture fixture, int teamsCompared)
     {
@@ -609,19 +428,9 @@ public static class Comparator
     }
 
     // ------------------------------------------------------------- grain 1
-
     /// <summary>
-    /// Grain 1 over HTTP — the ONE mechanism for ALL fixtures
-    /// (http-grain-one-metric-bridge.md D1–D5): one GET /task-round-result per
-    /// round — the same plumbing as grain 2 — reading each row's
-    /// PreNormalisationScore, composing the ScoreNormalised terms'
-    /// contributions over the slot entry's decoded flight metrics (D2-guarded
-    /// to be selection-equivalent), and comparing exactly against the oracle
-    /// RawScore. ALL rows compare, not just Original ones (trap 10): a make-up
-    /// row's oracle cell sits at its HOSTING (round, group), exactly as grain
-    /// 2 treats it, and the fetched row universe equals outcome.EntryIdBySlot
-    /// by construction (D6.5 of the prior story) — so RecordCell bookkeeping
-    /// and EnsureOracleCoverage remain honest.
+    /// Raw grain over HTTP: preNormalisationScore plus the ScoreNormalised terms, against the
+    /// oracle RawScore. All rows compare, make-ups at their hosting (round, group).
     /// </summary>
     private static async Task CompareRawGrainViaHttpAsync(
         GliderscoreFixture fixture,
@@ -646,8 +455,7 @@ public static class Comparator
             var taskDef = classDef.Phases[outcome.PhaseOrdinal]
                 .Tasks.Single(t => t.Code == taskRound.TaskCode);
 
-            // Round-scoped bindings win per per-round-parameter-bindings-plan.md;
-            // the same flattening ScoreTaskRoundHandler performs over HTTP.
+            // Round-scoped bindings win, flattened as ScoreTaskRoundHandler does.
             var bindings = ScoringService.FlattenParameterBindings(
                 competition.ParameterBindings, outcome.PhaseOrdinal,
                 taskRound.RoundOrdinal);
@@ -655,11 +463,8 @@ public static class Comparator
             var resolvedTask = ParameterResolver.ResolveTask(taskDef, bindings, classDef.Parameters);
             resolvedTaskByTaskRound[(taskRound.TaskNo, roundNo)] = resolvedTask;
 
-            // D2.3 — target-clamp guard (http-grain-one-metric-bridge.md#WI-1):
-            // the engine evaluates ScoreNormalised over metrics AFTER
-            // ApplyTargets/ClampAndRecompute rewrote them, while this bridge
-            // decodes unclamped metrics from the entry stream. Refuse rather
-            // than guess; never reached by the corpus.
+            // Target-clamp guard: the engine scores clamped metrics, this bridge decodes unclamped
+            // ones, so refuse rather than guess.
             if (!resolvedTask.ScoreNormalised.IsEmpty
                 && TargetBearing(resolvedTask.Flights, out var selectionKind))
             {
@@ -691,10 +496,7 @@ public static class Comparator
                     // The slot's entry, keyed by the hosting (task, round, group, re-flight, pilot).
                     var entry = entries[outcome.EntryIdBySlot[new ReplaySlotKey(taskNo, roundOfView, groupNo, reFlightNo, pilotNo)]];
 
-                    // Composed = fetched preNormalisationScore + the
-                    // ScoreNormalised contribution, gated on the row state ONLY
-                    // (trap 1: the row state is the only gate; NoResult
-                    // contributes 0 even with flights on the entry).
+                    // Gated on row state only: NoResult contributes 0 even with flights on the entry.
                     var contribution = 0m;
 
                     if (result.State == TaskResultState.Valid)
@@ -710,13 +512,8 @@ public static class Comparator
                                 + "is Valid but its entry holds no flights — FlightSelector cannot produce that shape.");
                         }
 
-                        // D2.1 — flight-count guard: with at most one flight
-                        // every selection kind yields exactly that flight, so
-                        // all-flights ≡ selected-flights; with an EMPTY
-                        // ScoreNormalised the sum is empty and every selection
-                        // is equivalent by construction (the F3K corpus's
-                        // multi-flight tasks are all scoreNormalised-free).
-                        // AllFlights carries no targets and needs no guard.
+                        // Flight-count guard: with one flight, or no ScoreNormalised, every selection is
+                        // equivalent; AllFlights needs no guard.
                         if (!roundResolvedTask.ScoreNormalised.IsEmpty
                             && roundResolvedTask.Flights is not AllFlights && entry.Flights.Length > 1)
                         {
@@ -727,14 +524,8 @@ public static class Comparator
                                 + "cannot be proven selection-equivalent.");
                         }
 
-                        // D4 — build each flight's metrics exactly as
-                        // FlightInterpreter.Interpret does (resolved metrics +
-                        // the flight.sequence intrinsic) WITHOUT calling
-                        // Interpret: evaluating raw score terms is not the
-                        // bridge's business, and the engine's step-7 metrics
-                        // are these regardless of flightValidWhen (trap 2:
-                        // no per-flight validity gating — the row state is the
-                        // only gate).
+                        // Builds metrics as FlightInterpreter does, without calling it; no per-flight validity
+                        // gating, as the row state is the only gate.
                         foreach (var flight in entry.Flights)
                         {
                             var metrics = new Dictionary<string, MeasuredValue>(
@@ -762,9 +553,8 @@ public static class Comparator
     }
 
     /// <summary>
-    /// D2.3 — true iff the selection is target-bearing (the engine clamps
-    /// selected flights' metrics to assigned targets before evaluating
-    /// ScoreNormalised). Only BestNFlights and ExactlyNInOrder carry targets.
+    /// True iff the selection clamps flights' metrics to targets (BestNFlights,
+    /// ExactlyNInOrder).
     /// </summary>
     private static bool TargetBearing(FlightSelection selection, out string kind)
     {
@@ -780,14 +570,8 @@ public static class Comparator
     }
 
     /// <summary>
-    /// The harness-side mirror for the engine's ScoreNormalised stage
-    /// (http-grain-one-metric-bridge.md D5): evaluates one term against a slot
-    /// flight's DECODED metrics (resolved metrics + the flight.sequence
-    /// intrinsic, D4) — the contribution added onto the fetched
-    /// preNormalisationScore. FlightInterpreter.EvaluateTerm is internal to
-    /// Soarscore.Domain, so the harness re-evaluates ONLY the term kinds the
-    /// corpus uses there — LookupTerm and ConstantTerm — and refuses anything
-    /// else loudly rather than guessing.
+    /// Mirrors the engine's internal ScoreNormalised evaluation for LookupTerm and
+    /// ConstantTerm only, refusing anything else.
     /// </summary>
     private static decimal EvaluatePostNormalisationTerm(ScoreTerm term, IReadOnlyDictionary<string, MeasuredValue> metrics) =>
         term switch
@@ -801,12 +585,8 @@ public static class Comparator
         };
 
     /// <summary>
-    /// LookupTerm against the decoded slot metrics (http-grain-one-metric-bridge.md
-    /// D5): the first row whose UpTo bounds the value; a null UpTo row is
-    /// unbounded. The missing-metric throw is the widening gate, not dead code
-    /// (trap 4); the all-rows-exhausted ⇒ 0 fallback mirrors the engine's shape
-    /// and stays verbatim (trap 5) — the two sides agree by construction, not
-    /// by data luck.
+    /// First row whose UpTo bounds the value (null is unbounded); a missing metric throws
+    /// and exhausted rows give 0, as the engine does.
     /// </summary>
     private static decimal EvaluateLookup(LookupTerm term, IReadOnlyDictionary<string, MeasuredValue> metrics)
     {
@@ -828,10 +608,7 @@ public static class Comparator
     }
 
     // ------------------------------------------------------------- grain 2
-
-    // internal (not private) — seed-definition-parallel-run.md WI-2's
-    // ParallelRunComparator reuses this walk verbatim for the seed-run's
-    // normalised grain (the parity behaviour is unchanged).
+    // Internal so ParallelRunComparator reuses this walk.
     internal static async Task CompareNormalisedGrainAsync(
         GliderscoreFixture fixture,
         ReplayOutcome outcome,
@@ -861,11 +638,8 @@ public static class Comparator
                 var group = groupByGroupId[view.GroupRef];
                 var (taskNo, roundOfView, groupNo, reFlightNo) = (group.TaskNo, group.RoundNo, group.GroupNo, group.ReFlightNo);
 
-                // reflight-aggregate-destination.md WI-4 (trap 10): ALL rows
-                // compare, not just Original ones — a make-up row's oracle
-                // cell sits at its HOSTING (round, group) (keyFormat is
-                // RoundNo-keyed), where GS scored it, even though its score
-                // aggregates into the counts-for round's slot.
+                // All rows compare: a make-up's oracle cell sits at its hosting (round, group), though
+                // its score aggregates into the counts-for round.
                 CompareDummyRows("normalised", fixture, outcome, entries, view, (taskNo, roundOfView, groupNo, reFlightNo), compared, mismatches);
 
                 foreach (var result in view.Results.Where(r => !r.ReferenceOnly))
@@ -878,22 +652,8 @@ public static class Comparator
                         OracleCell(fixture, taskNo, roundOfView, groupNo, reFlightNo, pilotNo)?.NormalisedScore,
                         taskNo, reFlightNo);
 
-                    // WI-5 — the cell as ScoreCompetition would arrange it,
-                    // destination-aware per reflight-aggregate-destination.md
-                    // WI-4: the TaskRoundScore keys to the entry's
-                    // CountsForRoundOrdinal ?? its own round (D6 — the make-up
-                    // normalises in the hosting group but aggregates into the
-                    // destination round's slot; PhaseAggregator matches it
-                    // against the destination round's walk). Destinations are
-                    // read from the already-loaded entry streams — the task-
-                    // round view carries none (trap 9: EntrySummary stays
-                    // coordinate-only). The task code/task-round ordinal come
-                    // from the HOSTING task-round; a second cell for one
-                    // DESTINATION would mean two live entries collapsed into
-                    // one slot — fail loudly here rather than let Aggregate's
-                    // FirstOrDefault pick one silently. An Original and its
-                    // same-round re-flight are the legal pair: they collapse
-                    // per the class's re-flight rule, as the engine does.
+                    // Keyed to CountsForRoundOrdinal ?? own round, with the hosting task-round's task code.
+                    // An Original plus its re-flight collapses by class rule; other doubles fail here.
                     var entry = entries[outcome.EntryIdBySlot[new ReplaySlotKey(taskNo, roundOfView, groupNo, reFlightNo, pilotNo)]];
                     var cell = new TaskRoundScore(
                         taskRound.TaskCode,
@@ -913,12 +673,8 @@ public static class Comparator
     }
 
     /// <summary>
-    /// Adds one normalised cell to a competitor's arrangement the way
-    /// ScoreCompetition collapses them: a second cell for one (destination
-    /// round, task-round) is legal only as an Original plus one reflight-role
-    /// entry, and then the class's re-flight rule picks the official score
-    /// (Replacement takes the re-flight, BetterOf the better). Any other pair is
-    /// the destination collision the callers refuse.
+    /// Adds a normalised cell as ScoreCompetition collapses them: a second cell is legal only as
+    /// an Original plus one reflight-role entry, else it is a destination collision.
     /// </summary>
     internal static void AddArrangedCell(
         Dictionary<CompetitorId, List<TaskRoundScore>> cellsByCompetitor,
@@ -983,8 +739,7 @@ public static class Comparator
     }
 
     // ------------------------------------------------------------- grain 3
-
-    // internal — reused verbatim by ParallelRunComparator (WI-2, see header).
+    // Internal so ParallelRunComparator reuses it.
     internal static void CompareRankingGrain(
         GliderscoreFixture fixture,
         ReplayOutcome outcome,
@@ -1051,14 +806,8 @@ public static class Comparator
             }
         }
 
-        // gs_01 — bidirectional population equality: every pilot WE place must
-        // be named by the oracle. The walk above only visits oracle places, so
-        // an extra competitor at a place the oracle never names (or beside an
-        // oracle group without disturbing its membership shape) passed
-        // silently until now. The one explicit exception is a declared
-        // unrankedZeroOnly pilot holding a zero total strictly behind every
-        // ranked place — the witnessed never-flew absence, never a silent
-        // extra. A missing oracle pilot is already mismatched above.
+        // Every pilot we place must be in the oracle, except an unrankedZeroOnly pilot on zero
+        // strictly behind every ranked place.
         var oraclePilotNos = new HashSet<long>(fixture.ExpectedResult.Ranks.Select(r => r.PilotNo));
         var zeroOnlyByPilot = (fixture.ExpectedResult.UnrankedZeroOnly ?? [])
             .ToDictionary(u => u.PilotNo);
@@ -1073,10 +822,8 @@ public static class Comparator
                 continue;
             }
 
-            // Absent from /competition-result entirely (no cells anywhere) is
-            // absent, not zero — NFR-4. Such a pilot never reaches this loop
-            // (it walks our placed pilots), which is the oracle's own shape
-            // for a never-flew pilot GS omits; nothing to assert.
+            // A pilot absent from /competition-result never reaches this loop, matching GliderScore's
+            // omission of a never-flown pilot.
             var ours = scoreByPilot[pilotNo];
 
             if (zeroOnlyByPilot.TryGetValue(pilotNo, out var declared))
@@ -1108,13 +855,8 @@ public static class Comparator
     }
 
     /// <summary>
-    /// gs_01 — the final/progressive totals grain (parity only; the
-    /// parallel-run comparator never calls it — a seed run differs from GS by
-    /// design). Where the oracle declares totals, every declared total must
-    /// equal our final Score exactly (decimal ==, no tolerance). A
-    /// placeholder-zero discard publishes different totals at an identical
-    /// placing order, so placings alone pass that shape and this grain fails
-    /// it. Fixtures declaring no totals compare exactly as before.
+    /// Final totals (parity only): declared totals must equal our Score exactly, catching
+    /// a discard that keeps placing order.
     /// </summary>
     internal static void CompareFinalTotalsGrain(
         GliderscoreFixture fixture,
@@ -1148,15 +890,10 @@ public static class Comparator
         }
     }
 
-    // --------------------------------------------- gs_02 complete-result grains
-
+    // --------------------------------------------- complete-result grains
     /// <summary>
-    /// gs_02 — one competitor's actual complete result, read from the public
-    /// result paths (the /competition-result finals) and the conservation
-    /// collapse (the engine's own cells, drops and aggregate penalties — the
-    /// same state <see cref="BreaksOf"/> referees). The EXPECTED
-    /// side of every comparison below always comes from the fixture oracle,
-    /// never from here.
+    /// One competitor's actual result from the public finals and conservation collapse;
+    /// expected values always come from the fixture oracle.
     /// </summary>
     internal sealed record ActualResult(
         decimal Total,
@@ -1168,18 +905,8 @@ public static class Comparator
         int? Placing);
 
     /// <summary>
-    /// gs_02 — the complete-result oracle contract, asserted automatically
-    /// for every available field. Every active fixture must declare its
-    /// snapshot scope (ScoredWindow, Lifecycle, ExcludedRounds) and every
-    /// result field's availability (FieldAvailability naming total,
-    /// preDropTotal, penaltyDeduction, discards, places and population as
-    /// available, unavailable or inapplicable with a reason). Available
-    /// fields compare exactly (decimal ==, no tolerance); unavailable and
-    /// inapplicable fields are never asserted and never treated as zero — an
-    /// available field with no populated expectations fails loudly rather
-    /// than passing silently. Mismatches ride the ranking-grain remainder
-    /// (the gs_01 totals precedent) under their own grain names, so the
-    /// ledger tail and every downstream step behave exactly as before.
+    /// Asserts the complete-result oracle: available fields compare exactly, others never read
+    /// as zero. Mismatches ride the ranking grain under their own names.
     /// </summary>
     internal static void CompareCompleteResultGrains(
         GliderscoreFixture fixture,
@@ -1199,11 +926,8 @@ public static class Comparator
         var conservationByPilot = conservationRows
             .ToDictionary(r => pilotByCompetitor[r.Competitor], r => r);
 
-        // The fixture's own drop dimension is the discard unit (ByRound drops
-        // round cells, ByTask drops task cells — the source distinction is
-        // preserved, never normalised away). A fixture with no drop policy
-        // cannot drop, so its proven-empty discard sets read "round" — the
-        // ladder's cell granularity — vacuously.
+        // The fixture's drop dimension is the discard unit (ByRound or ByTask);
+        // with no drop policy, "round" holds vacuously.
         var phaseDefinition = competition.AdoptedRules.Definition.Phases[outcome.PhaseOrdinal];
         var discardUnit = phaseDefinition.Drops is { IsDefaultOrEmpty: false } drops
             && drops[0].Dimension == DropDimension.ByTask ? "task" : "round";
@@ -1239,10 +963,8 @@ public static class Comparator
     }
 
     /// <summary>
-    /// gs_02 — the contract gate: every active fixture declares its snapshot
-    /// scope and every result field's availability. Pure (no I/O), so the
-    /// negative harness checks drive it directly. Returns the availability
-    /// map (field → available/unavailable/inapplicable, case-insensitive).
+    /// Requires each fixture's snapshot scope and every result field's availability; pure,
+    /// returning the field to availability map.
     /// </summary>
     internal static IReadOnlyDictionary<string, string> RequireCompleteOracleContract(GliderscoreFixture fixture)
     {
@@ -1292,10 +1014,8 @@ public static class Comparator
     }
 
     /// <summary>
-    /// gs_02 — the pre-drop totals grain: where the oracle declares them,
-    /// every pre-drop (pre-penalty) aggregate must equal our summed grain-2
-    /// cells exactly. A wrong pre-drop with an unchanged final total fails
-    /// (a drop/penalty shift masking a cell error cannot hide here).
+    /// Pre-drop totals must equal our summed cells, so a drop or penalty shift cannot
+    /// mask a cell error.
     /// </summary>
     internal static void ComparePreDropTotalsGrain(
         GliderscoreFixture fixture,
@@ -1327,10 +1047,8 @@ public static class Comparator
     }
 
     /// <summary>
-    /// gs_02 — the aggregate-penalty grain: where the oracle declares them,
-    /// every per-pilot deduction must equal our aggregate-penalty deduction
-    /// exactly. Explicit zeros are asserted — a missing declaration never
-    /// reads as zero (the guard above throws instead).
+    /// Declared aggregate-penalty deductions must equal ours; a missing declaration
+    /// never reads as zero.
     /// </summary>
     internal static void ComparePenaltyDeductionGrain(
         GliderscoreFixture fixture,
@@ -1362,16 +1080,8 @@ public static class Comparator
     }
 
     /// <summary>
-    /// gs_02 — the discards grain: where the oracle declares them, every
-    /// pilot's discarded units must agree in kind (round vs task), identity
-    /// (which rounds/tasks) and value, exactly. A wrong discarded identity
-    /// preserving the total fails — every dropped candidate in some fixtures
-    /// is a zero cell, so the sum identity cannot catch a wrong-round drop
-    /// (the f3k-sample-comp literal-record precedent). Pilots the oracle
-    /// declares unrankedZeroOnly carry no discard assertion: their tied-zero
-    /// cells evidence no external identity (the f5k pilot-88 shape), and an
-    /// unknown discard identity is never presented as a proven empty set.
-    /// An engine drop for a pilot with no oracle entry is itself a mismatch.
+    /// Discards must agree in kind, identity and value (a wrong zero drop keeps the total).
+    /// unrankedZeroOnly pilots carry no assertion.
     /// </summary>
     internal static void CompareDiscardsGrain(
         GliderscoreFixture fixture,
@@ -1476,35 +1186,10 @@ public static class Comparator
     }
 
     // ------------------------------------------------------------ conservation
-
     /// <summary>
-    /// <para>WI-5 self-check 2 — conservation, per competitor, EXACTLY:</para>
-    /// <para>
-    ///   Σ our grain-2 normalised cells        (every /task-round-result row,
-    ///                                         destination-keyed per the entry's
-    ///                                         CountsFor ?? own round)
-    /// − Σ contributions of the engine's dropped cells
-    /// − aggregate-penalty deductions         (PenaltyEngine over the subject-filtered
-    ///                                         competition penalties — f3k's −100s)
-    /// == the competitor's /competition-result Score,
-    /// </para>
-    /// <para>
-    /// with the Disqualified flags agreeing. See this file's header for why it
-    /// is stated purely over our data (ledgered phantom cells stand on neither
-    /// side) and what it catches.
-    /// </para>
-    /// <para>
-    /// literal-record-f3k-sample-comp.md WI-4 — the literal-record placings
-    /// step derives the same identity per competitor from
-    /// <see cref="ConservationByCompetitor"/>; this referee asserts it
-    /// independently.
-    /// </para>
+    /// Pure verdict per competitor: kept cells minus aggregate penalties equals the
+    /// published Score, with Disqualified flags agreeing.
     /// </summary>
-    /// <remarks>
-    /// gs_02 — the pure conservation verdict over precomputed rows, shared by
-    /// the self-check and the compare tail (which reuses the same rows as the
-    /// complete-result grains' actual side).
-    /// </remarks>
     internal static IReadOnlyList<ConservationBreak> BreaksOf(IReadOnlyList<ConservationRow> rows) =>
         [.. rows
             .Where(row => row.ExpectedFinal != row.FinalScore
@@ -1521,32 +1206,8 @@ public static class Comparator
                 row.ActualDisqualified))];
 
     /// <summary>
-    /// <para>
-    /// One competitor's conservation figures — the same state collapse
-    /// <see cref="BreaksOf"/> referees (competition loaded from the
-    /// event store, the /task-round-result rows arranged destination-aware
-    /// into <see cref="TaskRoundScore"/>s exactly as ScoreCompetition
-    /// arranges them, folded through ScoringService.Aggregate's PhaseScores),
-    /// exposed per competitor for the literal-record placings step's
-    /// Dropped/Penalty/witness arms
-    /// (kanban/completed/literal-record-f3k-sample-comp.md WI-4).
-    /// </para>
-    /// <para>
-    /// DroppedRoundOrdinals are the engine's dropped cells' round ordinals
-    /// mapped to fixture RoundNos through the outcome's RoundOrdinalByRoundNo
-    /// inverse — ascending, distinct. They are the wrong-round-drop witness
-    /// the sum identity cannot give: every dropped candidate in
-    /// f3k-sample-comp is a zero cell, so a wrong-round zero drop still
-    /// conserves.
-    /// </para>
-    /// <para>
-    /// gs_02 — DroppedCells carries the same dropped set per fixture RoundNo
-    /// with each round's dropped VALUE (rounds ascending; rounds with no
-    /// dropped cell contribute nothing). The complete-result discards grain
-    /// reads it as the ACTUAL alongside the placing/total read paths; the
-    /// EXPECTED identities and values always come from the fixture oracle,
-    /// never from here.
-    /// </para>
+    /// One competitor's conservation figures; dropped rounds and values catch a wrong-round
+    /// zero drop that the sum cannot.
     /// </summary>
     internal sealed record ConservationRow(
         CompetitorId Competitor,
@@ -1566,15 +1227,8 @@ public static class Comparator
     internal sealed record DroppedCell(int RoundNo, decimal Value);
 
     /// <summary>
-    /// kanban/completed/literal-record-f3k-sample-comp.md WI-4 — the
-    /// per-competitor state collapse behind <see cref="BreaksOf"/>
-    /// and the literal-record placings step: load the competition from the
-    /// event store, arrange the /task-round-result rows into
-    /// destination-keyed TaskRoundScores (the entry's CountsFor ?? own round,
-    /// the same arrangement and destination-collision guard as
-    /// <see cref="CompareNormalisedGrainAsync"/>), fold
-    /// ScoringService.Aggregate per competitor, mirror
-    /// the aggregate penalty stage, and read the /competition-result final.
+    /// Arranges the read results as ScoreCompetition does, folds them through
+    /// ScoringService.Aggregate, mirrors penalties and reads the published final.
     /// </summary>
     internal static async Task<IReadOnlyList<ConservationRow>> ConservationByCompetitor(
         ReplayOutcome outcome,
@@ -1636,19 +1290,8 @@ public static class Comparator
         var classDef = competition.AdoptedRules.Definition;
         var phaseDefinition = classDef.Phases[outcome.PhaseOrdinal];
 
-        // The round structure exactly as ScoreCompetition walks it — including
-        // its write-side state collapse (Drawn/InProgress score as Complete)
-        // AND its finding-5 filter (a task-round with no Entry anywhere is
-        // omitted entirely rather than scored as Complete-with-zeros, which
-        // would hand a drop-worst policy a zero nobody flew).
-        //
-        // gs_01 — the filter is what keeps this conservation honest for the
-        // snapshot window: rounds 7–10 are prescribed-but-unentered, so the
-        // engine omits them and the drop lands on the worst real score. The
-        // pre-gs_01 shape (every prescribed task-round walked) would invent a
-        // zero per unflown round and break the identity exactly as the failing
-        // run proved. For every fixture without unentered task-rounds the
-        // filter changes nothing.
+        // Walks rounds as ScoreCompetition does, omitting task-rounds with no Entry rather than
+        // scoring zeros nobody flew, which a drop-worst policy would take.
         var phase = competition.Phases.Single(p => p.Ordinal == outcome.PhaseOrdinal);
         var rounds = phase.Rounds.OrderBy(r => r.Ordinal)
             .Select(round => new RoundData(
@@ -1694,10 +1337,8 @@ public static class Comparator
             // harness re-implementation of tie-breaks (story trap 2).
             var phaseScores = ScoringService.Aggregate(competitorRef, phaseDefinition, rounds, allScores);
 
-            // The engine's aggregate-penalty rule, mirrored: this competitor's
-            // TaskRound/Competition-scoped penalties resolve once per attempt
-            // (task-round plus flight number), one recorded Penalty being one
-            // occurrence. PenaltyEngine does the arithmetic.
+            // Mirrors the engine: TaskRound and Competition penalties resolve once per attempt,
+            // one record per occurrence.
             var applied = competition.Penalties
                 .Where(p => p.Scope is PenaltyScope.TaskRound or PenaltyScope.Competition)
                 .Where(p => p.CompetitorRef is { } subject && subject.ToString() == competitorRef)
@@ -1727,10 +1368,7 @@ public static class Comparator
                 droppedRoundNos.Add(droppedRoundNo);
             }
 
-            // gs_02 — the same dropped set per fixture RoundNo with values
-            // (one entry per dropped round; a ByTask policy never drops two
-            // cells of one round in this corpus — one task per round — so a
-            // per-round sum is exact and stays exact if that ever changes).
+            // The dropped set per fixture RoundNo with values, summed per round.
             var droppedCells = phaseScores.DroppedScores
                 .GroupBy(s => s.RoundOrdinal)
                 .Select(g => new DroppedCell(
@@ -1764,22 +1402,9 @@ public static class Comparator
     }
 
     // ------------------------------------------------------------- team grain
-
     /// <summary>
-    /// <para>
-    /// The ONE overlap predicate both team stages share (teams-mvp.md WI-9,
-    /// grow-corpus-team-parity-fixtures.md WI-1D): the fixture declared team
-    /// scoring active (UseTeams=true, populated team numbers) with the MVP's
-    /// own method (NbrForTeamScore == 3). A different NbrForTeamScore is a
-    /// different method — T1-ledgered, never emulated — and for those
-    /// fixtures neither team stage runs at all.
-    /// </para>
-    /// <para>
-    /// Internal (not private): the parallel-run comparator reuses this ONE
-    /// predicate verbatim for its gated teams grain
-    /// (gs_10_teams-grain-parallel-comparison.md) — one overlap definition
-    /// across both harnesses, never two.
-    /// </para>
+    /// The one overlap predicate, shared with the parallel-run comparator: UseTeams with
+    /// NbrForTeamScore 3. Other methods are ledgered (T1), never emulated.
     /// </summary>
     internal static bool TeamGrainOverlap(GliderscoreFixture fixture) =>
         fixture.Competition.Triage?.UseTeams == true
@@ -1787,35 +1412,9 @@ public static class Comparator
         && fixture.Entries.CompPilots.Rows.Any(r => (r.Team ?? 0) > 0);
 
     /// <summary>
-    /// <para>
-    /// teams-mvp.md WI-9 — the team grain. Runs ONLY where
-    /// <see cref="TeamGrainOverlap"/> holds, which IS the MVP's fixed
-    /// three-contributor method (decision 8); a UseTeams=false fixture
-    /// computes no team scores in GS either, so nothing overlaps there.
-    /// </para>
-    /// <para>
-    /// When this grain was written the corpus carried no GliderScore
-    /// team-standings output (the transcripts' Team column is display-only),
-    /// so the oracle here is the MVP classification contract itself
-    /// (teams-mvp.md WI-5) applied to the individual result the three score
-    /// grains already proved against GS: contributor selection (score DESC →
-    /// placing ASC → competitor id), the totals and tie-break evidence
-    /// derived from those contributors, every member's contribution state,
-    /// and the declared order with shared places.
-    /// grow-corpus-team-parity-fixtures.md WI-1D supplies the missing
-    /// oracle — f3j-international now carries expected-teams.json (the
-    /// reconstructed GS team ladder, transcript-verified) and
-    /// <see cref="CompareTeamLadderGrainAsync"/> compares OUR derived
-    /// standings against it. The two are complementary: this grain proves
-    /// the standings derive from the individual result by the declared
-    /// contract, the ladder grain proves that result agrees with GS's own
-    /// team classification. Team membership is not an input to any
-    /// individual score (WI-9 property 1), so neither grain can disturb the
-    /// three above.
-    /// </para>
+    /// Checks our standings against the classification contract, only on overlap.
     /// </summary>
-    /// <returns>The mismatches, plus the derived standings when a comparison
-    /// ran (null when the grain was skipped) — the report's TeamsCompared.</returns>
+    /// <returns>The mismatches, and the derived standings (null when skipped).</returns>
     private static async Task<(IReadOnlyList<TeamMismatch> Mismatches, TeamClassificationResult? Standings)>
         CompareTeamGrainAsync(
             GliderscoreFixture fixture,
@@ -1889,9 +1488,8 @@ public static class Comparator
 
             var memberships = membershipsByTeam.GetValueOrDefault(team.Id, []);
 
-            // Membership set — exactly the aggregate's records for this team.
-            // CompetitorId carries no IComparable, so ordering goes by .Value
-            // (the same key GetTeamRosters uses for its deterministic order).
+            // Exactly the aggregate's records for this team, ordered by .Value as CompetitorId
+            // is not comparable.
             var expectedMemberRefs = memberships.Select(m => m.CompetitorRef).OrderBy(c => c.Value).ToList();
             var actualMemberRefs = standing.Members.Select(m => m.CompetitorRef).OrderBy(c => c.Value).ToList();
 
@@ -1902,9 +1500,7 @@ public static class Comparator
                     + $"[{string.Join(", ", expectedMemberRefs.Select(NameOf))}]."));
             }
 
-            // The MVP contributor contract (WI-5): the three highest individual
-            // aggregate scores among eligible members holding a competition
-            // placing, score DESC → placing ASC → competitor id ASC.
+            // Contributors: the three highest placed, eligible scores, ties by placing then competitor id.
             var expectedContributors = memberships
                 .Where(m => m.Contributes)
                 .Select(m => (Ref: m.CompetitorRef, Final: finalByCompetitor.GetValueOrDefault(m.CompetitorRef)))
@@ -1954,9 +1550,8 @@ public static class Comparator
                     + $"contributors' best is {expectedBest?.ToString(CultureInfo.InvariantCulture) ?? "(none)"}."));
             }
 
-            // Every member's contribution state, mirrored from the contract's
-            // own rules (score survives withdrawal; disqualified holds no
-            // placing; Contributes=false is the defending-champion case).
+            // Each member's state: score survives withdrawal, disqualified holds no placing,
+            // Contributes=false never counts.
             foreach (var member in memberships)
             {
                 var actual = standing.Members.FirstOrDefault(m => m.CompetitorRef == member.CompetitorRef);
@@ -1976,9 +1571,8 @@ public static class Comparator
             }
         }
 
-        // Declared order: Total DESC → placing sum ASC → best individual
-        // placing ASC (nulls last) → team name, and places follow the
-        // shared-place convention over teams equal on the three rungs.
+        // Total desc, placing sum asc, best individual placing asc (nulls last), name; teams
+        // equal on all three share a place.
         foreach (var i in Enumerable.Range(1, derived.Standings.Length - 1))
         {
             if (CompareRungs(derived.Standings[i - 1], derived.Standings[i]) > 0)
@@ -2017,34 +1611,9 @@ public static class Comparator
     }
 
     /// <summary>
-    /// <para>
-    /// grow-corpus-team-parity-fixtures.md WI-1D — the GS team-ladder grain,
-    /// beside the team grain above: our derived standings against the
-    /// fixture's expected-teams.json (the reconstructed GliderScore team
-    /// ladder, transcript-verified on f3j-international). Runs on the SAME
-    /// overlap predicate as the team grain, so an overlap fixture compares
-    /// against BOTH oracles — see that grain's doc comment for the split.
-    /// </para>
-    /// <para>
-    /// GUARD: where the overlap holds, the oracle is REQUIRED — a
-    /// team-bearing overlap fixture without one is a curation bug, not a
-    /// skip, so the guard throws before anything is compared.
-    /// </para>
-    /// <para>
-    /// Per oracle standing (keyed by team number): the standing universes
-    /// agree; the total compares exact-decimal; the place compares against
-    /// the rank string's numeric part with "=n" place-GROUP membership
-    /// matched exactly on both sides; the counted pilots compare as a SET —
-    /// GS's trim order is an artefact of its Team, Score DESC view, and the
-    /// display order inside a shared place is a designed method difference
-    /// (story checkpoint 4), never compared. A genuine tie that fires here
-    /// surfaces as a plain mismatch: verify the transcription, then escalate
-    /// — no ledger entry can reach this grain (T1 means NbrForTeamScore ≠ 3,
-    /// and the grain does not run then).
-    /// </para>
+    /// Compares standings with expected-teams.json: total, place group, counted pilots as a set.
     /// </summary>
-    /// <returns>The mismatches, plus how many oracle standings were actually
-    /// compared — the report's LadderStandingsCompared.</returns>
+    /// <returns>The mismatches, and the number of oracle standings compared.</returns>
     private static async Task<(IReadOnlyList<TeamMismatch> Mismatches, int StandingsCompared)>
         CompareTeamLadderGrainAsync(
             GliderscoreFixture fixture,
@@ -2077,9 +1646,7 @@ public static class Comparator
 
         if (derived is null)
         {
-            // The team grain already mismatched the null derived standings;
-            // the ladder has nothing to compare against and would only
-            // double-report the same defect.
+            // The team grain already reported the null standings.
             return (mismatches, 0);
         }
 
@@ -2089,9 +1656,7 @@ public static class Comparator
                 $"{derived.Standings.Length} derived standings but the GS ladder carries {oracle.Standings.Count}."));
         }
 
-        // The oracle keys teams by GS team number; the replay defined each
-        // team as "Team {number}" (ReplayDriver's mapping), which is the
-        // bridge back to our team refs.
+        // The oracle keys teams by number and the replay names them "Team {number}".
         var teamRefByNumber = new Dictionary<int, ScoringTeamId>();
         var numberByTeamRef = new Dictionary<ScoringTeamId, int>();
 
@@ -2173,10 +1738,7 @@ public static class Comparator
             }
         }
 
-        // Place-GROUP membership — every team at place n on our side is in
-        // the oracle's n/'=n' group and vice versa, the team mirror of the
-        // ranking grain's tie-group check (story checkpoint 3: the two
-        // shared-place conventions agree, so places compare directly).
+        // Every team at place n is in the oracle's n or =n group, and vice versa.
         var oracleTeamsAtPlace = oracle.Standings
             .GroupBy(s => int.Parse(s.Rank.TrimStart('='), CultureInfo.InvariantCulture))
             .ToDictionary(g => g.Key, g => g.Select(s => s.Team).ToHashSet());
@@ -2291,15 +1853,10 @@ public static class Comparator
         mismatches.Where(m => !fixture.Divergences.Any(d => LedgerWitnesses(d, m)));
 
     // ------------------------------------------------------------ plumbing
-    // The plumbing helpers are internal (not private): ParallelRunComparator
-    // (seed-definition-parallel-run.md WI-2) shares the cell bookkeeping, the
-    // oracle lookup, the coverage discipline and the aggregate loaders — one
-    // comparison vocabulary across both harness modes.
-
+    // Internal so ParallelRunComparator shares it.
     /// <summary>
-    /// A group's dummy rows against the oracle cell GliderScore stored for the pilot who flew
-    /// the dummy (GliderScore has no dummy concept, so it holds that flight as a row against
-    /// the flyer). The dummy joins no pilot's cells or totals.
+    /// Compares a group's dummy rows with the cell GliderScore stored for the flyer;
+    /// the dummy joins no pilot's totals.
     /// </summary>
     internal static void CompareDummyRows(
         string grain,
@@ -2354,12 +1911,8 @@ public static class Comparator
         }
     }
 
-    /// <summary>Every oracle cell must have been compared by EVERY grain — absence is a harness bug, surfaced as a mismatch.
-    /// f5j-christchurch-parallel-run-witness.md WI-2 item 2 widens the universe
-    /// to IEnumerable: under a declared scored window the parallel-run
-    /// comparator passes only the window's keys (cells outside the window are
-    /// deliberately uncompared — a declared scope, never a silent shrink).
-    /// Every existing caller passes the full key set, exactly as before.</summary>
+    /// <summary>Every oracle cell must be compared by every grain, else a mismatch. A declared
+    /// scored window passes only its own keys.</summary>
     internal static void EnsureOracleCoverage(
         IEnumerable<string> oracleKeys, HashSet<string> compared, string grain, List<GrainMismatch> mismatches)
     {
@@ -2389,10 +1942,7 @@ public static class Comparator
         int.Parse(oracleKey.Split('/')[1], CultureInfo.InvariantCulture);
 
     /// <summary>
-    /// gs_01 — under an oracle-declared scored window, no compared cell may
-    /// lie outside it: the run claims no comparison for any unrun cell, and
-    /// the replay must honour the window. Without a declared window this is a
-    /// no-op and every existing caller behaves exactly as before.
+    /// Under a declared scored window no compared cell may lie outside it; otherwise a no-op.
     /// </summary>
     internal static void EnsureNoCellsOutsideWindow(
         GliderscoreFixture fixture, HashSet<string> compared, string grain, List<GrainMismatch> mismatches)

@@ -1,13 +1,5 @@
-// authentication-and-authorisation.md WI-7 (D12). An organiser binds any
-// external identity — an interactive provider account, or a client-credentials
-// client id — to an existing person: the machine-actor provisioning path
-// ("the machine is just a person"), the pre-provisioning path for humans
-// (the account exists before its owner ever signs in), and later account
-// recovery. The plain RenamePerson read→fold→decide→append template; blank
-// provider/subject is the domain decide's refusal (person.identity.blank) —
-// the handler does not pre-check, the decide is the single validator.
-// Uniqueness across people stays with the store's unique index (WI-8), as
-// with every IdentityLinked append.
+// An organiser binds an external identity (account or machine client id) to a person. The
+// decide validates; the store's unique index enforces uniqueness.
 
 using System.Diagnostics.CodeAnalysis;
 using Soarscore.Application.Auth;
@@ -32,11 +24,8 @@ public sealed class BindIdentityHandler(IEventStore eventStore, TimeProvider clo
 
         var (person, version) = loaded.Value;
 
-        // The bind path stores the same lowercase provider key the sign-in
-        // path resolves with
-        // (HttpCurrentUser) — a case variant must land on the first bind's
-        // unique-index key, not open a second, unresolvable row. The decide
-        // normalises too; this is the boundary normalisation.
+        // Same lowercase provider key as sign-in resolves with, so a case variant cannot open a
+        // second, unresolvable row.
         var decision = person.LinkIdentity(NormaliseProvider(command.Provider), command.Subject, clock.GetUtcNow());
         if (decision.IsFailure)
         {
@@ -50,11 +39,7 @@ public sealed class BindIdentityHandler(IEventStore eventStore, TimeProvider clo
             : Result<PersonId>.Success(command.PersonRef);
     }
 
-    // CA1308 is deliberate: identity links are stored and resolved as exact
-    // lowercase strings on BOTH sides (HttpCurrentUser lower-cases the
-    // provider part of a sub before resolving; the seeder writes
-    // "mock|<slug>" lowercase). Uppercasing would break matching; no security
-    // decision rests on casing.
+    // CA1308: identity links are stored and matched as lowercase on both sides.
     [SuppressMessage("Globalization", "CA1308:Normalize strings to uppercase",
         Justification = "Identity provider names are stored and matched lowercase on both write and read sides (identity-link resolution is exact-string); uppercasing would break matching.")]
     private static string NormaliseProvider(string provider) => provider.ToLowerInvariant();

@@ -8,17 +8,8 @@ using Xunit;
 
 namespace Soarscore.Domain.Tests;
 
-/// <summary>
-/// Decide-function tests for <see cref="Competition.AppendReflightGroup"/> —
-/// kanban/completed/reflight-groups.md WI-2. One fact per defect code plus
-/// the happy path, mirroring TaskRoundLifecycleDecideTests's style. The
-/// draw itself is bypassed — F3K is ChooseFromCatalogue and DrawPhase does not
-/// support every corpus composition — so the Phase/Round/TaskRound/Group shape
-/// is hand-built directly, the same way OpenEntryDecideTests does for its own
-/// tests. The class rule under test is the real F3K corpus one (F3K.9.6:
-/// Replacement/BetterOf, min new group size 4); the parameterised-min and
-/// NotPermitted shapes are hand-built from the same corpus base.
-/// </summary>
+/// <summary>Decide tests for <see cref="Competition.AppendReflightGroup"/> under the real F3K rule
+/// (F3K.9.6: Replacement/BetterOf, min new group 4). The draw shape is hand-built.</summary>
 public class AppendReflightGroupDecideTests
 {
     private static readonly DateTimeOffset At = new(2026, 3, 14, 9, 0, 0, TimeSpan.Zero);
@@ -144,9 +135,8 @@ public class AppendReflightGroupDecideTests
     [Fact]
     public void AppendReflightGroup_under_a_class_forbidding_reflights_fails_with_a_stable_code()
     {
-        // Belt-and-braces shape the corpus does not contain: a non-null min
-        // paired with a NotPermitted selection (NZ N/P declare null min, so
-        // they ordinarily refuse at newGroupNeverFormed first).
+        // A shape the corpus lacks: a non-null min with a NotPermitted selection
+        // (NZ N/P declare a null min, so they refuse at newGroupNeverFormed first).
         var definition = WithReflightRule(SeedF3K.Definition, new ReflightRule
         {
             EntitledScores = ReflightSelection.NotPermitted,

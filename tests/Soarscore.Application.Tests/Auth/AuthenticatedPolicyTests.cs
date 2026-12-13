@@ -1,8 +1,5 @@
-// authentication-and-authorisation.md WI-5 — AuthenticatedPolicy's truth
-// table. One branch, four principal shapes: authentication is the only
-// question this policy answers (D4 makes it the default for every query);
-// roles and capture policy are other policies' business. The command in each
-// case is a real A-mapped query.
+// AuthenticatedPolicy asks only whether the caller is authenticated; roles and capture policy
+// belong to other policies.
 
 using AwesomeAssertions;
 using Soarscore.Application.Auth.Policies;

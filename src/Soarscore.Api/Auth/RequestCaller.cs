@@ -1,17 +1,5 @@
-// The request-scope carrier for ICurrentUser under mock/oidc —
-// authentication-and-authorisation.md WI-9 step 6. Registered as a factory
-// over it (services.AddScoped<ICurrentUser>(sp =>
-// sp.GetRequiredService<RequestCaller>().User)) because standard DI cannot
-// re-register a service per scope. The middleware rebinds User to the
-// request's bound HttpCurrentUser once per request; under none-mode this
-// type is not registered at all.
-//
-// Security review 2026-09-16: the default fails closed — an unbound scope is
-// unauthenticated, so the authorization pipeline 401s; it can never default
-// to authority. Request scopes are rebound by the current-principal
-// middleware, and the seeder scopes (ClassCorpusSeederHost,
-// MockPersonaSeederHost) bind the system actor explicitly (D1/D3, system
-// seeding is not a user request).
+// Per-request carrier for ICurrentUser, since DI cannot re-register a service per scope. An
+// unbound scope is unauthenticated: it fails closed and never defaults to authority.
 
 using Soarscore.Application.Auth;
 

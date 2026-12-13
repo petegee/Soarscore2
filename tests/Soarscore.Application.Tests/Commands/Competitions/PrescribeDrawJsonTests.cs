@@ -1,9 +1,5 @@
-// kanban/completed/ss_multi-task-round-draws.md WI-3 — the wire contract
-// of the additive TaskRounds arm. The API binds /prescribe-draw with the Web
-// JSON defaults (camelCase, Web options), so these tests deserialise the
-// command the same way: an old {taskRef, groups} payload must still bind with
-// TaskRounds null, and the new arm must bind one PrescribedTaskRound per
-// task-round.
+// The TaskRounds wire contract under Web JSON options: an old {taskRef, groups} payload binds it
+// as null, and the new arm binds one PrescribedTaskRound per task-round.
 
 using System.Text.Json;
 using AwesomeAssertions;

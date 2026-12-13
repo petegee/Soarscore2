@@ -1,18 +1,5 @@
-// rem_auth-test-coverage-gaps.md WI-1/I1 — the documented §Per-command
-// policy table, encoded once as the oracle BOTH authorisation tests read:
-//
-//   - CommandPolicyTableTests asserts the runtime CommandPolicyTable maps
-//     every documented message to exactly the documented policy kind
-//     (mapping oracle; a flipped or missing row fails here);
-//   - AuthorizationPipelinePropertyTests' enforcement-totality property
-//     asserts the pipeline's actual verdict per (MessageType, principal
-//     state) cell against the kind this table names (verdict oracle; a flip
-//     fails here too — the property reads the DOCUMENTED kind, never the
-//     runtime table, so the two tests check the table from opposite sides).
-//
-// "O" = OrganiserPolicy, "A" = AuthenticatedPolicy,
-// "S" = SelfOrOrganiserPolicy, "C" = CapturePolicyPolicy,
-// "K" = ContactDetailsPolicy.
+// The documented per-command policy table, the oracle for both authorisation tests.
+// O = Organiser, A = Authenticated, S = SelfOrOrganiser, C = CapturePolicy, K = ContactDetails.
 
 using Soarscore.Application.Commands.CompetitionClasses;
 using Soarscore.Application.Commands.Competitions;

@@ -1,27 +1,5 @@
-// WI-2 item 7 of kanban/completed/f5j-christchurch-parallel-run-witness.md —
-// fixture example tests over the parent story's landed contract
-// (tape-points-landing-seeds.md WI-0–WI-5: POST /declare-instruments,
-// CaptureMeasurement's optional Instrument, TapeComposition.Compose).
-//
-// These are integration examples, not a mapping table: no GS scheme is
-// re-transcribed into harness code. The scheme-11 award expectations below are
-// the verified table (GS scheme 11 is 5.5.11.12 h pre-composed on the NZ F3J-side tape — verified row for row by the parent's
-// TapeCompositionTests.F3J_side_tape_reproduces_F5J_enter_landing_row_for_row),
-// asserted here per recorded mark through the real pipeline: declare the tape,
-// submit the reading verbatim, read the composed award off the group view.
-//
-// What each fact pins:
-//   1. every distinct recorded landing value is a mark on tape-nz-f3j-side
-//      (each 91–100 individually, plus the off-tape 0);
-//   2. the submitted measurement is the reading verbatim with its scale, and
-//      the composed award equals GS's scheme-11 cell — for every recorded
-//      mark, through declare → capture → score;
-//   3. no double conversion (one landingDistance capture per entry) and the
-//      retained eligibility gates (touch forfeits the bonus, the flight stands);
-//   4. loud rejections: a reading absent from the declared tape, an undeclared
-//      instrument, and a wrongly declared tape.
-// Unchanged parity numbers and the inert-for-ales widenings are pinned by the
-// full suite staying green, not by a fact here.
+// Tape-reading examples through the real pipeline (declare, capture, score) against GS scheme 11,
+// which is 5.5.11.12 h pre-composed on the NZ F3J-side tape.
 
 using AwesomeAssertions;
 using Soarscore.Acceptance.Tests.Support;
@@ -49,9 +27,7 @@ public sealed class F5JChristchurchTapeReadingExamplesTests
     private const string Instrument = "nz-f3j-side";
 
     /// <summary>
-    /// GS scheme 11 is 5.5.11.12 h composed on the NZ F3J-side tape, so each
-    /// recorded reading's composed award is this cell. Stated here, not read
-    /// from the fixture: these are the targets the composition must hit.
+    /// The award each recorded reading must compose to, stated here rather than read from the fixture.
     /// </summary>
     private static readonly IReadOnlyDictionary<decimal, decimal> Scheme11AwardByReading =
         new Dictionary<decimal, decimal>
@@ -82,9 +58,7 @@ public sealed class F5JChristchurchTapeReadingExamplesTests
     [Fact]
     public void EveryRecordedLandingValueIsAMarkOnTheDeclaredTape()
     {
-        // WI-0 verified this at planning; the fact pins it so a fixture-data
-        // change that breaks the declared-scale run fails HERE, naming the
-        // value, rather than as a mysterious raw-grain mismatch in WI-3.
+        // A fixture-data change that breaks the declared-scale run fails here, naming the value.
         var fixture = FixtureLoader.Load(FixtureSlug);
         var tape = NzF3JSideScale();
 
@@ -113,11 +87,8 @@ public sealed class F5JChristchurchTapeReadingExamplesTests
     [Fact]
     public async Task EachRecordedMarkScoresItsScheme11AwardThroughThePipeline()
     {
-        // Every recorded mark, through the real pipeline: declare the tape,
-        // submit the reading verbatim naming it, and read the composed award
-        // off the group view (flightTime 400 + award − zero height deduction).
-        // The entry stream pins the record is self-describing (reading + scale)
-        // and single (no double conversion).
+        // Every recorded mark: declare, submit verbatim, read the composed award off the group view.
+        // The entry stream records reading and scale, once.
         await AcceptanceFixture.EnsureInitializedAsync();
 
         var groups = new[]
@@ -156,10 +127,7 @@ public sealed class F5JChristchurchTapeReadingExamplesTests
     [Fact]
     public async Task TouchRetainsFlightButForfeitsLandingBonus()
     {
-        // The retained eligibility gates (story decision 2: the canonical
-        // landing eligibility gates still apply): a touched landing keeps its
-        // flight (400 s stand) but forfeits the composed bonus, while the same
-        // reading untouched scores flight time plus the award.
+        // Eligibility gates still apply: a touched landing keeps its flight but forfeits the bonus.
         await AcceptanceFixture.EnsureInitializedAsync();
 
         var competitionId = await NewTapeCompetitionAsync("30-f5j.json");
@@ -213,10 +181,8 @@ public sealed class F5JChristchurchTapeReadingExamplesTests
     [Fact]
     public async Task WronglyDeclaredTapeIsRefusedAtDeclaration()
     {
-        // Declaring the metre-marked ALES side for canonical F3J's landing
-        // lookup: the (0, 1] tape band straddles F3J.10.5's 0.2 m boundaries,
-        // so the declaration is refused loudly with the composition's stable
-        // pass-through code — that side of the tape cannot score this class.
+        // The metre-marked ALES side cannot score F3J: its (0, 1] band straddles F3J.10.5's 0.2 m
+        // boundaries, so the declaration is refused.
         await AcceptanceFixture.EnsureInitializedAsync();
 
         var hash = await PublishSeedAsync("50-f3j.json");

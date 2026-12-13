@@ -10,17 +10,8 @@ using Xunit;
 
 namespace Soarscore.Domain.Tests.Scoring;
 
-/// <summary>
-/// <para>Aggregate-stage penalties resolve once per attempt key: the task-round a record names
-/// plus its flight number, an absent number being its own key. Every property records through
-/// <see cref="Competition.RecordPenalty"/> and reads the deduction back from
-/// <see cref="ScoringService.ScoreCompetition"/> as the total without the records less the total
-/// with them.</para>
-/// <para>The class is synthetic (NFR-1): a rate-1 task with no normalisation, so totals are plain
-/// arithmetic. Generators produce one pilot, small fields and the ceiling of 65 pilots by 16
-/// rounds; one to three task-rounds per round; records with and without flight numbers, at both
-/// scopes, several per key, on flown and unflown task-rounds.</para>
-/// </summary>
+/// <summary>Aggregate penalties resolve once per attempt key (task-round plus flight number, absent its own key).
+/// Deduction is read as the total without records less the total with them, on a synthetic class.</summary>
 public class PenaltyPerTaskRoundPropertyTests
 {
     private static readonly DateTimeOffset Now = new(2026, 12, 6, 9, 0, 0, TimeSpan.Zero);

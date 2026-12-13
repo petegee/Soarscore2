@@ -1,14 +1,5 @@
-// kanban/completed/teams-mvp.md WI-6. Covers the protection-side team command
-// handlers (DefineProtectionGroup, AddProtectionGroupMember,
-// RemoveProtectionGroupMember) directly against a FakeEventStore — the
-// ScoringTeamCommandHandlerTests.cs style. Beyond defect propagation, the
-// owner-decision-3 shape is asserted through the handlers: multi-group
-// membership succeeds, a duplicate of THIS group does not, names may coincide
-// across kinds (uniqueness is enforced within a kind only), and the phase gate
-// (addProtectionMember.drawExists / removeProtectionMember.drawExists)
-// surfaces through load→decide→append. The draw arming the gate uses the
-// whole-field Minimal definition (ScoreTaskRoundHandlerTests's fixture) so no
-// parameter binding is needed.
+// Protection-group handlers against a FakeEventStore: multi-group membership is allowed, names
+// are unique within a kind only, and the draw gate surfaces through the handler.
 
 using AwesomeAssertions;
 using Soarscore.Application.Commands.Competitions;
@@ -148,8 +139,7 @@ public class ProtectionGroupCommandHandlerTests
         var protection = await protectionHandler.HandleAsync(
             new DefineProtectionGroup(competitionId, "Eagles"), TestContext.Current.CancellationToken);
 
-        // Uniqueness is enforced within a kind only — the two vocabularies are
-        // unrelated (teams-mvp.md §Decide functions).
+        // Uniqueness is enforced within a kind only.
         protection.IsSuccess.Should().BeTrue();
     }
 

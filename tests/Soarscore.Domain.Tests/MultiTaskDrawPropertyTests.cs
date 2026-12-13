@@ -1,8 +1,5 @@
-// Property tests — kanban/completed/ss_multi-task-round-draws.md WI-4.
-// CsCheck, in CatalogueDrawPropertyTests's style: drives PhaseDraw.BuildGroups
-// and Competition.DrawPhase directly, domain level — no FakeEventStore, no
-// command handler. Multi-task classes are discovered from Corpus.All, never
-// named here.
+// PhaseDraw.BuildGroups and Competition.DrawPhase properties for multi-task rounds;
+// multi-task classes are discovered from Corpus.All, never named.
 
 using System.Collections.Immutable;
 using AwesomeAssertions;
@@ -22,12 +19,8 @@ public class MultiTaskDrawPropertyTests
     private static ImmutableArray<CompetitorId> Field(int size) =>
         [.. Enumerable.Range(0, size).Select(_ => CompetitorId.New())];
 
-    /// <summary>
-    /// Adopts <paramref name="definition"/> over exactly <paramref name="field"/>
-    /// (ids pre-minted so two draws can share one field identity) and binds every
-    /// declared parameter with no default, so the draw never hits parameterUnbound
-    /// regardless of which parameters a class's first phase resolves.
-    /// </summary>
+    /// <summary>Adopts <paramref name="definition"/> over <paramref name="field"/> and binds
+    /// every parameter with no default, so the draw never hits parameterUnbound.</summary>
     private static Competition Drawable(ClassDefinition definition, ImmutableArray<CompetitorId> field)
     {
         var adoptedRules = new AdoptedRules
@@ -154,12 +147,7 @@ public class MultiTaskDrawPropertyTests
     }
 
     // ------------------------------------------- property 3: pairing fairness not degraded by task shape
-
-    // Uniform-size flattened task-round lists: rounds × tasks groupings, every
-    // entry the same minPerGroup, so this tests the cross-task-round pairing
-    // history in isolation from per-task size variation (which the two-input
-    // overload's own property covers). Field ≤ 8 and ≤ 6 groupings keep the
-    // brute-force minimiser tractable — see PhaseDrawPropertyTests's note.
+    // Uniform sizes isolate pairing history across task-rounds; small bounds keep brute force tractable.
     private static readonly Gen<(int Field, int MinPerGroup, int Groupings)> FlattenedFairnessInput =
         from field in Gen.Int[4, 8]
         from minPerGroup in Gen.Int[2, Math.Max(2, field / 2)]
@@ -248,8 +236,6 @@ public class MultiTaskDrawPropertyTests
     }
 
     // ------------------------------------------- oracle helpers (property 3)
-    // Copied from CatalogueDrawPropertyTests's per-entry-size oracle; the
-    // catalogue file keeps its private copy, this file its own.
 
     private static int MaxPairwise(ImmutableArray<ImmutableArray<ImmutableArray<CompetitorId>>> taskRounds)
     {
@@ -275,12 +261,8 @@ public class MultiTaskDrawPropertyTests
         return max;
     }
 
-    /// <summary>
-    /// Exhaustive search over every valid partition per task-round entry, each
-    /// entry using PhaseDraw's own group-count/size formula, returning the true
-    /// minimum achievable maximum pairwise count. Branch-and-bound seeded with
-    /// <paramref name="incumbent"/>.
-    /// </summary>
+    /// <summary>Branch-and-bound search for the true minimum maximum pairwise count over
+    /// every partition per task-round, seeded with <paramref name="incumbent"/>.</summary>
     private static int TrueMinimumMaxPairwise(
         ImmutableArray<CompetitorId> field, ImmutableArray<int> minPerGroupByTaskRound, int incumbent)
     {
@@ -372,11 +354,8 @@ public class MultiTaskDrawPropertyTests
         return builder.MoveToImmutable();
     }
 
-    /// <summary>
-    /// Every way to partition <paramref name="remaining"/> into ordered slots of
-    /// exactly <paramref name="sizes"/>, canonicalised against re-deriving the
-    /// same unordered partition once per permutation of equal-size slots.
-    /// </summary>
+    /// <summary>Every partition of <paramref name="remaining"/> into slots of exactly
+    /// <paramref name="sizes"/>, without re-deriving permutations of equal-size slots.</summary>
     private static IEnumerable<ImmutableArray<ImmutableArray<CompetitorId>>> AllPartitions(
         ImmutableArray<CompetitorId> remaining,
         ImmutableArray<int> sizes,

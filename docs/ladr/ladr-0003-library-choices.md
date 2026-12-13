@@ -24,7 +24,7 @@ class definitions = canonical JSON, C# records at build time, no code execution 
 | Configuration | `IConfiguration` + environment variables | Two containers | Consul, feature-flag services, .NET Aspire |
 | Logging | `ILogger` only, console/file provider | One fewer dependency; consistent with hand-rolled/in-box lean at this scale, no platform to query structured output in yet | Serilog (deferred with OpenTelemetry — trigger is the same: a platform to send to) |
 | Observability / metrics | **None initially.** OpenTelemetry deferred | Single-digit writes/minute; pure ceremony at this rate | — |
-| API documentation | `Microsoft.AspNetCore.OpenApi` (in-box, .NET 9+); spec emitted as a build artefact | Integrators need the spec, not a UI (NFR-3) | Swashbuckle, NSwag, Scalar, any hosted UI |
+| API documentation | `Microsoft.AspNetCore.OpenApi` (in-box, .NET 9+); spec emitted as a build artefact | Integrators need the spec, not a UI (NFR-3). Swashbuckle's SwaggerUI package serves the in-box spec for exploring the API and is not an application UI | Swashbuckle's generator, NSwag, Scalar |
 | Test runner | xUnit v3 | Parallel by default — matches independent/isolated | — |
 | Assertions | AwesomeAssertions (Apache 2.0 fork of the FluentAssertions v7 API) | **FluentAssertions v8 is paid for commercial use**; fork carries an explicit community commitment to stay non-commercial, and keeps the familiar `.Should()` API | FluentAssertions v8+, Shouldly (BSD-3-Clause, safe on licence but a different API style) |
 | Test entry point | `IDispatcher` with real handlers | "Driven without HTTP tools" is satisfied by making the Application layer the seam | `WebApplicationFactory`, Alba |

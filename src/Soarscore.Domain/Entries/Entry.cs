@@ -1,29 +1,5 @@
-// The Entry aggregate — docs/aggregate-roots.md §4, cross-checked against
-// docs/soaring-domain-class-diagram.md §1.
-//
-// One competitor's record for one task-round and everything captured in it:
-// an ordered list of Flights, each with raw Measurements (append-only,
-// corrected by Amendments, never overwritten). Isolating this as its own
-// aggregate is what keeps concurrent scorer writes — the live capture path —
-// from contending with the rest of the Competition.
-//
-// Flight times are NOT checked against any working time at capture: `F3K.7`
-// is explicit that a launch before the working time begins is scored zero,
-// not refused, and the flight runs "until a landing … or the working time
-// expires" — the working time is a scoring input, not a capture gate. The
-// class model owns launch-timing rules as data via
-// `TaskDefinition.FlightValidWhen` (AGENTS.md's core architectural law). The
-// system no longer stores a window at all (remove-stored-working-time.md), so
-// there is nothing for capture to check against — the strongest form of the
-// same argument (kanban/completed/remove-flight-launchat.md).
-//
-// CompetitionRef, GroupRef and CompetitorRef reach across the aggregate
-// boundary into the Competition aggregate by id only (CompetitionId, GroupId,
-// CompetitorId — Shared.cs, Competition.cs); nothing here holds a direct
-// reference to a Competition, a Group or a Competitor. PhaseOrdinal,
-// RoundOrdinal and TaskRoundOrdinal are the same ordinal-addressing idiom
-// Competition uses internally to reach a task-round, carried here so the
-// write path never has to scan the Competition to find its own task.
+// One competitor's record for one task-round, its own aggregate to avoid scorer-write contention.
+// Working time is a scoring input, never a capture gate (F3K.7: early launches score zero).
 
 using System.Collections.Immutable;
 using System.Globalization;
@@ -33,12 +9,8 @@ using Soarscore.Domain.Scoring;
 
 namespace Soarscore.Domain.Entries;
 
-/// <summary>
-/// <see cref="IParsable{TSelf}"/> so ASP.NET's Minimal API parameter binding
-/// (<c>[AsParameters]</c> query records, e.g. GetEntry) can bind this
-/// straight from a query-string value — no Api-layer converter needed.
-/// Mirrors People/Person.cs's PersonId.
-/// </summary>
+/// <summary><see cref="IParsable{TSelf}"/> lets Minimal API <c>[AsParameters]</c> records
+/// bind this straight from the query string.</summary>
 public readonly record struct EntryId(Guid Value) : IParsable<EntryId>
 {
     public static EntryId New() => new(Guid.CreateVersion7());
@@ -60,15 +32,8 @@ public readonly record struct EntryId(Guid Value) : IParsable<EntryId>
     public override string ToString() => Value.ToString();
 }
 
-/// <summary>
-/// A ruling that this attempt does not count, with the reason, who ruled and
-/// when — exactly as an Amendment carries the same three facts about a
-/// measurement. `F3F.1.5`'s provisional re-flight is why it exists: the
-/// competitor re-flies under protest and the jury afterwards decides which of
-/// the two attempts stands, which no `ReflightSelection` value can express
-/// because it states one rule for the whole class. An annulled Entry has no
-/// result and is skipped at `select flights`.
-/// </summary>
+/// <summary>A ruling that an attempt does not count, e.g. after F3F.1.5's provisional
+/// re-flight. An annulled Entry has no result and is skipped at flight selection.</summary>
 public sealed record Annulment
 {
     public required string Reason { get; init; }
@@ -78,23 +43,14 @@ public sealed record Annulment
     public required DateTimeOffset At { get; init; }
 }
 
-/// <summary>
-/// A correction to a Measurement's value, recorded rather than overwriting it.
-/// Carries the measurement's effective instrument after this amendment — every
-/// new amendment restates it, so the latest amendment is always authoritative
-/// (older amendments predate instruments and carry null, as do the
-/// measurements they correct, which never named one).
-/// </summary>
+/// <summary>A correction recorded, never overwriting. Each restates the effective instrument,
+/// so the latest amendment is authoritative.</summary>
 public sealed record Amendment
 {
     public required MeasuredValue NewValue { get; init; }
 
-    /// <summary>
-    /// The named instrument the measurement reads on after this amendment, or
-    /// null for a distance naming none. Always stated explicitly by new
-    /// amendments — never defaulted — so clearing to none and retaining are
-    /// distinct facts the handler resolves before deciding.
-    /// </summary>
+    /// <summary>Instrument after this amendment, null for a distance. Never defaulted, so
+    /// clearing and retaining are distinct.</summary>
     public string? Instrument { get; init; }
 
     public required string Reason { get; init; }
@@ -104,15 +60,8 @@ public sealed record Amendment
     public required DateTimeOffset At { get; init; }
 }
 
-/// <summary>
-/// One raw observation — a number or a flag, since the rules require plain
-/// observations (landed in the defined area, score card signed) alongside
-/// quantities (MeasuredValue, CompetitionClasses/ScoringVocabulary.cs).
-/// Append-only and corrected by Amendments, never overwritten: there is no
-/// setter on <see cref="Value"/>, and resolving the effective value from a
-/// Measurement's Amendments is ScoringService's job, not this type's
-/// (kanban/completed/scoring-service-plan.md WI-9).
-/// </summary>
+/// <summary>One raw observation, number or flag, corrected only by Amendments; ScoringService
+/// resolves the effective value.</summary>
 public sealed record Measurement
 {
     /// <summary>Matched against MetricDefinition.Name / ScoreTerm.MetricRef in the adopted class.</summary>
@@ -120,29 +69,16 @@ public sealed record Measurement
 
     public required MeasuredValue Value { get; init; }
 
-    /// <summary>
-    /// The declared instrument this was read on, or null for a distance
-    /// naming none (owner decision 3). The record is self-describing: an
-    /// audit never depends on the competition's current declaration, and a
-    /// corrected declaration is visible as a difference (owner decision 4).
-    /// A reading is validated as an exact member of this scale's reading set
-    /// — never rounded to the metric's capture precision — while a distance
-    /// keeps the metric's declared precision byte for byte.
-    /// </summary>
+    /// <summary>Instrument read on, or null for a distance. A reading must be an exact member of
+    /// its scale, never rounded; a distance keeps the metric's precision.</summary>
     public string? Instrument { get; init; }
 
     public required DateTimeOffset CapturedAt { get; init; }
 
     public ImmutableArray<Amendment> Amendments { get; init; } = [];
 
-    /// <summary>
-    /// The instrument in force: the latest amendment's restated instrument, or
-    /// the capture's when never amended. Last-appended wins by construction —
-    /// every new amendment restates the effective instrument explicitly, so
-    /// this holds under any At ordering. Either form satisfies the input
-    /// requirement — completeness follows a valid reading or a valid distance
-    /// alike (owner decision 9).
-    /// </summary>
+    /// <summary>The latest amendment's instrument, else the capture's; last appended wins
+    /// whatever the At ordering.</summary>
     public string? EffectiveInstrument => Amendments.IsEmpty ? Instrument : Amendments[^1].Instrument;
 }
 
@@ -152,36 +88,18 @@ public sealed record Measurement
 /// </summary>
 public sealed record Flight
 {
-    /// <summary>
-    /// The `flight.sequence` intrinsic the scoring pipeline reads directly —
-    /// see FlightInterpreter, which builds a metric dictionary entry of that
-    /// name from this property rather than from any captured Measurement.
-    /// </summary>
+    /// <summary>Feeds the <c>flight.sequence</c> intrinsic in scoring.</summary>
     public required int Sequence { get; init; }
 
     public required ImmutableArray<Measurement> Measurements { get; init; }
 }
 
-/// <summary>
-/// Which of the two reflight rules an Entry is scored under. Within a single
-/// reflight group the entitled competitor's new attempt is official even if
-/// worse (`Entitled`), while every other pilot flying it — the fillers drawn
-/// in to make up the group — takes the better of their two attempts
-/// (`Filler`). `Original` is the ordinary case: no reflight involved. One
-/// event, two rules, discriminated by role rather than by class
-/// (soaring-domain-class-diagram.md, "Reflight scoring is per role, not per
-/// class").
-/// </summary>
+/// <summary><c>Entitled</c>'s new attempt is official even if worse; a <c>Filler</c> keeps the
+/// better of two. Discriminated by role, not class.</summary>
 public enum ReflightRole { Original, Entitled, Filler }
 
-/// <summary>
-/// The aggregate root: one competitor's live flying record for one task-round. <see cref="CompetitorRef"/> identifies the Competitor registration
-/// inside the Competition aggregate — the record that carries the competitor
-/// number scorers name/id captures with, and the link back to the Person.
-/// Referencing an internal entity of another aggregate by id is legal here
-/// (same precedent as <see cref="GroupRef"/>) because Entry only ever holds the
-/// id; any mutation of a Competitor still goes through the Competition root.
-/// </summary>
+/// <summary>One competitor's flying record for one task-round. Refers to the Competitor by
+/// id only; changes to it still go through Competition.</summary>
 public sealed partial record Entry
 {
     public required EntryId Id { get; init; }
@@ -206,29 +124,17 @@ public sealed partial record Entry
 
     public required ReflightRole Role { get; init; }
 
-    /// <summary>
-    /// The round whose ladder slot this Entry's score aggregates into
-    /// (reflight-aggregate-destination.md D1) — GS's OriginalRoundNo analogue.
-    /// Null means the entry's own round, so ordinary scoring is untouched.
-    /// Normalisation is unaffected either way: the score is always computed
-    /// within the group that hosted the flight.
-    /// </summary>
+    /// <summary>Round the score counts for; null means its own. Normalisation still happens
+    /// within the group that hosted the flight.</summary>
     public int? CountsForRoundOrdinal { get; init; }
 
-    /// <summary>
-    /// The entitlement basis recorded when the entry was opened — required
-    /// exactly when <see cref="CountsForRoundOrdinal"/> is set (D4), audit-only
-    /// like <see cref="Annulment"/>'s reason.
-    /// </summary>
+    /// <summary>Required exactly when <see cref="CountsForRoundOrdinal"/> is set; audit-only.</summary>
     public string? Reason { get; init; }
 
     /// <summary>Set when this entry is a group's dummy flight: the dummy's label, with <see cref="CompetitorRef"/> the pilot who flew it.</summary>
     public string? DummyLabel { get; init; }
 
-    /// <summary>
-    /// A ruling that this Entry does not count. An Entry annulled by ruling has
-    /// no result (high-level-architecture.md, "Core-owned invariants").
-    /// </summary>
+    /// <summary>A ruling that this Entry does not count: it has no result.</summary>
     public Annulment? Annulment { get; init; }
 
     public required ImmutableArray<Flight> Flights { get; init; }
@@ -271,11 +177,8 @@ public sealed partial record Entry
             Measurements = [],
         };
 
-        // Flights is always ascending by Sequence — insertion in place, not
-        // append — which is what makes positional flight selection
-        // (FlightSelector.SelectLast etc.) mean launch position under any
-        // capture order. A contiguous log always inserts at the end, which is
-        // byte-identical to what append did.
+        // Flights stays ascending by Sequence, so positional selection means launch order under
+        // any capture order.
         var index = 0;
         while (index < Flights.Length && Flights[index].Sequence < @event.Sequence)
         {
@@ -335,34 +238,8 @@ public sealed partial record Entry
         return this with { Penalties = Penalties.Add(@event.Penalty) };
     }
 
-    // Instance decide function — WI-3 (kanban/completed/capture-a-score-steel-thread-plan.md).
-    // maxLaunches arrives already resolved from the task's MaxLaunches, not
-    // read from a ClassDefinition here — the same reasoning finding 1 applies
-    // to the coordinate keeps Entry free of any dependency on the class
-    // definition's task shape; the handler does that resolution. Null means
-    // the task limits launches not at all (half the corpus).
-    //
-    // sequence is the stable launch label — "which launch this was" on the
-    // field, chosen by whoever records the flight (out-of-order-flight-entry.md
-    // decision 1). It is scoring-relevant data (the `flight.sequence`
-    // intrinsic feeds lookup terms and launch-penalty rules) but a label, not
-    // a claim about when it was typed: flights may be opened in any order, so
-    // gaps are legal (a gap means "not entered yet") while duplicates and
-    // non-positive values are not (decision 2). No rule in either rulebook
-    // requires flights to be entered in launch order; order-sensitive scoring
-    // reads launch chronology from this label, which the fold preserves by
-    // keeping Flights ascending (Apply(FlightOpened)).
-    //
-    // A Flight carries no launch timestamp — kanban/completed/remove-flight-launchat.md.
-    // It used to, unchecked, so that F3K.7's "an early launch scores zero, it is
-    // not refused" stayed a scoring rule rather than a capture gate. The rule
-    // check that story ran found the timestamp was never the right carrier of
-    // that fact: no rule in either rulebook wants a launch instant, and the
-    // classes that care about launch timing declare a metric instead —
-    // `launchedInWorkingTime` (F3K.7), `launchedOnSignal` (F3K.11.3),
-    // `launchedWithin30s` (F3F). Those are Measurements, captured and amended
-    // like any other, which is what keeps the rule in the class model where
-    // AGENTS.md's core architectural law puts it.
+    // Sequence is a launch label: any order and gaps are fine, duplicates and non-positives are not.
+    // No launch timestamp: launch timing is a class metric (F3K.7, F3K.11.3).
     public Result<FlightOpened> OpenFlight(int sequence, int? maxLaunches, DateTimeOffset at)
     {
         if (Annulment is not null)
@@ -393,19 +270,8 @@ public sealed partial record Entry
         return Result<FlightOpened>.Success(new FlightOpened(sequence, at));
     }
 
-    // Instance decide function — WI-4 (kanban/completed/capture-a-score-steel-thread-plan.md).
-    // metrics arrives already resolved from the task's declared
-    // MetricDefinitions, for the same reason maxLaunches does above: Entry
-    // never learns which class it is flying under.
-    //
-    // tape-points-landing-seeds.md WI-3: instrument names a declared
-    // instrument or none; declaredInstruments arrives already resolved from
-    // the competition's declaration, the same already-resolved-inputs
-    // discipline. A reading naming an instrument is validated as an exact
-    // member of that tape's reading set — never rounded to the metric's
-    // capture precision, never guessed — while a measurement naming none is
-    // a distance in the metric's declared unit and takes the existing path
-    // byte for byte. Both forms mix freely in one metric, round and group.
+    // Metrics and instruments arrive resolved. A reading must be an exact member of its tape's
+    // set, never rounded; without an instrument it is a distance in the metric's unit.
     public Result<MeasurementCaptured> CaptureMeasurement(
         int flightSequence,
         string metric,
@@ -444,12 +310,7 @@ public sealed partial record Entry
                 $"'{metric}' is a {metricDefinition.Kind} metric; the captured value is a {value.Kind}.");
         }
 
-        // A second value for the same metric is a correction, which
-        // AmendMeasurement (below) emits as a MeasurementAmended rather than a
-        // second capture. This is what makes the aggregate's append-only
-        // promise enforceable rather than aspirational: a first value is a
-        // capture, every subsequent one is an amendment, and neither can
-        // impersonate the other.
+        // A second value is a correction (MeasurementAmended), which keeps the log append-only.
         if (flight.Measurements.Any(m => m.Metric == metric))
         {
             return Result<MeasurementCaptured>.Failure(
@@ -458,10 +319,7 @@ public sealed partial record Entry
                 "Correcting a captured value is MeasurementAmended's job, not a second capture.");
         }
 
-        // A reading names its instrument and is validated against that scale —
-        // exact membership, no precision inherited, no defaults inferred, no
-        // instrument guessed. An undeclared instrument is refused, as is a
-        // declared one bound to a different metric.
+        // Exact scale membership; an undeclared instrument, or one bound to another metric, is refused.
         if (instrument is not null)
         {
             if (ResolveInstrument(instrument, metric, declaredInstruments, "captureMeasurement") is { } defect)
@@ -489,10 +347,7 @@ public sealed partial record Entry
             return Result<MeasurementCaptured>.Success(new MeasurementCaptured(flightSequence, read));
         }
 
-        // Round per the metric's declared precision (finding 4) — the stored
-        // value IS the raw observation, not a derivation from it. A Flag-kind
-        // metric has nothing to round and Precision is null there by
-        // construction.
+        // The stored value is the raw observation at the metric's precision; flags have none.
         var storedValue = metricDefinition.Precision is { } precision && value.Number is { } number
             ? value with { Number = RoundingSupport.ApplyRounding(number, precision) }
             : value;
@@ -507,17 +362,8 @@ public sealed partial record Entry
         return Result<MeasurementCaptured>.Success(new MeasurementCaptured(flightSequence, measurement));
     }
 
-    // Instance decide function. The correcting counterpart to CaptureMeasurement
-    // above: a metric already captured on a
-    // flight is amended (appends a MeasurementAmended) rather than captured
-    // again. metrics arrives already resolved from the task's declared
-    // MetricDefinitions, exactly as it does for capture — Entry never learns
-    // which class it is flying under. Reason and By are validated here, not in
-    // the handler, following Competition.AnnulTaskRound's ReasonGiven and
-    // Competition.Finalise's byRequired rather than BindParameter's
-    // handler-side By: an amendment's justification is a substantive record of
-    // a correction, not an audit breadcrumb. At comes from TimeProvider in the handler; the write path enforces nobody's
-    // role — the corrector may be anyone, recorded rather than refused.
+    // Reason and By are validated here as they are a substantive record of a correction.
+    // Anyone may correct: it is recorded, not refused.
     public Result<MeasurementAmended> AmendMeasurement(
         int flightSequence,
         string metric,
@@ -580,10 +426,7 @@ public sealed partial record Entry
                 "amendMeasurement.byRequired", "By is required — a self-declared corrector's name, not an authorisation claim.");
         }
 
-        // instrument is the measurement's instrument AFTER this amendment — the
-        // handler restates the current one when the command does not name a
-        // change, so retaining, switching and clearing to none are distinct
-        // facts here, never a default.
+        // Instrument is the one after this amendment, restated by the handler when unchanged.
         if (instrument is not null)
         {
             return AmendWithInstrument(
@@ -594,12 +437,8 @@ public sealed partial record Entry
             flightSequence, metric, newValue, reason, by, at, metricDefinition);
     }
 
-    /// <summary>
-    /// The instrument checks shared by capture and amendment: the named
-    /// instrument must be declared, and bound to the metric being recorded.
-    /// Returns null when the naming is sound; membership of the reading itself
-    /// stays with the caller, whose defect codes differ per command.
-    /// </summary>
+    /// <summary>Named instrument must be declared and bound to this metric; null when sound.
+    /// Reading membership stays with the caller.</summary>
     private static Defect? ResolveInstrument(
         string instrument, string metric, ImmutableArray<DeclaredInstrument> declaredInstruments, string codePrefix)
     {
@@ -624,15 +463,8 @@ public sealed partial record Entry
         return null;
     }
 
-    // Static decide function — WI-2 (kanban/completed/annul-and-penalise-the-second-entry-thread.md).
-    // A ruling, not an infraction with a modelled cost: there is nothing to
-    // validate against the class definition, and deliberately no gate on
-    // task-round state (an annulment is a ruling *about* recorded data, and the
-    // ordinary case is a protest after the round looked finished — NFR-4's
-    // world). Re-annulment is allowed: the fold overwrites, which is the right
-    // semantics for a jury revising a ruling (P2 holds it true). Reason and By
-    // are validated here, not in the handler, exactly as AmendMeasurement does:
-    // a ruling's justification is a substantive record, not an audit breadcrumb.
+    // No task-round state gate: the ordinary case is a protest after the round looked finished.
+    // Re-annulment overwrites, as a jury may revise a ruling.
     public static Result<EntryAnnulled> AnnulEntry(string reason, string by, DateTimeOffset at)
     {
         if (string.IsNullOrWhiteSpace(reason))
@@ -656,15 +488,8 @@ public sealed partial record Entry
         }));
     }
 
-    // Instance decide function — WI-3 (kanban/completed/annul-and-penalise-the-second-entry-thread.md).
-    // penaltyDefinitions arrives already resolved from the Competition's
-    // AdoptedRules.Definition.Penalties — Entry never learns which class it is
-    // flying under, exactly as CaptureMeasurement's metrics parameter. The
-    // write path rejects an infraction type the class does not declare
-    // (recordPenalty.infractionTypeNotDeclared) rather than letting
-    // PenaltyEngine silently skip it at read time — the CD believes they
-    // penalised someone and nothing happens. The engine's read-side tolerance
-    // stays: it is the safety net for events already in a log.
+    // Refuse an undeclared infraction type here, or PenaltyEngine would silently skip it and the
+    // CD would think a penalty applied.
     public Result<PenaltyRecorded> RecordPenalty(
         Penalty penalty, ImmutableArray<PenaltyDefinition> penaltyDefinitions)
     {
@@ -713,11 +538,8 @@ public sealed partial record Entry
                 $"'{penalty.InfractionType}' is not an infraction type declared by the adopted class definition.");
         }
 
-        // Scope gate (WI-1: kanban/completed/permitted-scopes-on-penalty-definitions.md#wi-1):
-        // after the infraction-type block and before the By check (D-2) — a record
-        // whose scope the definition forbids is told that before payload
-        // completeness is quibbled about. First-match-wins lookup, the same
-        // discipline PenaltyEngine.BuildDefinitionLookup uses.
+        // Scope gate before the By check: a forbidden scope is reported first. First match wins,
+        // as in PenaltyEngine.
         if (penaltyDefinitions.FirstOrDefault(d => d.InfractionType == penalty.InfractionType)
             is { } definition && definition.PermittedScopes is { } permitted
             && !permitted.Contains(penalty.Scope))
@@ -728,11 +550,8 @@ public sealed partial record Entry
                 + $"[{string.Join(", ", permitted)}]; {penalty.Scope} is not one of them.");
         }
 
-        // FlightSequence validation (WI-1: kanban/completed/rem_penalty-exclusion-is-per-entry-not-per-attempt.md):
-        // a Flight-scoped penalty must name the attempt it was observed on —
-        // the Scorer's launch sequence — and an Entry-scoped penalty must not
-        // carry one. The sequence is a label (NFR-4), not a temporal gate: a
-        // penalty may be recorded against an already-opened flight in any order.
+        // A Flight penalty must name its launch sequence and an Entry penalty must not. It is a
+        // label, not a temporal gate.
         if (penalty.Scope == PenaltyScope.Flight)
         {
             if (penalty.FlightSequence is not { } seq || seq < 1)
@@ -780,13 +599,7 @@ public sealed partial record Entry
         Func<Measurement, Measurement> update) =>
         [.. measurements.Select(measurement => measurement.Metric == metric ? update(measurement) : measurement)];
 
-    /// <summary>
-    /// Generic replay entry point — same signature <c>EntryProjection.Apply</c>
-    /// had, so <c>stream.Events.Aggregate(...)</c>-style callers barely change.
-    /// Not what Marten calls (Marten calls the typed overloads above via its own
-    /// conventional-method discovery); this is for code that only has the closed
-    /// union type, not the concrete event type.
-    /// </summary>
+    /// <summary>Generic replay over the closed event union; Marten calls the typed overloads.</summary>
     public static Entry Apply(Entry? current, EntryEvent @event) =>
         @event switch
         {

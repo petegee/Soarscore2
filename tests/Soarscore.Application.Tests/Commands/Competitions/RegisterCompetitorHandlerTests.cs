@@ -1,6 +1,4 @@
-// kanban/completed/register-competitor-steel-thread-plan.md WI-3. Covers
-// RegisterCompetitorHandler directly against a FakeEventStore, no dispatcher
-// needed — same style as CreateCompetitionHandlerTests.cs.
+// RegisterCompetitorHandler against a FakeEventStore, without a dispatcher.
 
 using AwesomeAssertions;
 using Soarscore.Application.Auth;
@@ -119,10 +117,7 @@ public class RegisterCompetitorHandlerTests
         var (store, competitionId) = SeedCompetition();
         var personId = SeedPerson(store);
 
-        // Another registration landed for real between this handler's read
-        // and its append — the append's ExpectedVersion.Exact, computed from
-        // the stale one-event read below, no longer matches the store's
-        // actual two-event stream.
+        // A registration lands between the handler's read and append, so its ExpectedVersion is stale.
         var otherPerson = SeedPerson(store);
         var racingCompetitor = new Competitor
         {
@@ -145,12 +140,8 @@ public class RegisterCompetitorHandlerTests
         result.Code.Should().Be("eventStore.concurrencyConflict");
     }
 
-    /// <summary>
-    /// Wraps a real FakeEventStore but truncates one stream's ReadStreamAsync
-    /// result — standing in for a read that happened before a concurrent
-    /// append landed, so the handler under test computes an
-    /// ExpectedVersion.Exact that is already stale by the time it appends.
-    /// </summary>
+    /// <summary>Truncates one stream's reads, standing in for a read made before a concurrent append,
+    /// so the handler's ExpectedVersion is already stale.</summary>
     private sealed class StaleReadEventStore(IEventStore inner, Guid staleStreamId, int visibleCount) : IEventStore
     {
         public Task<Result<long>> AppendAsync(

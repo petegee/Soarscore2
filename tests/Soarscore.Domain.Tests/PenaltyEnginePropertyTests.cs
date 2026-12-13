@@ -7,20 +7,8 @@ using Xunit;
 
 namespace Soarscore.Domain.Tests;
 
-/// <summary>
-/// <para>Property tests for PenaltyEngine — the WI-3 named invariants
-/// (kanban/completed/entry-scoped-deduct-points-penalties-inert.md#wi-3),
-/// complementing the example-based shapes in <see cref="PenaltyEngineTests"/>.</para>
-/// <para>Generator design: a small synthetic vocabulary of pure-deduct definitions —
-/// PerOccurrence/OncePerAttempt mix, exclusion groups "gA"/"gB" with overlapping
-/// membership (gA: pB vs pC; gB: pC vs oB — occurrence counts flip the group
-/// winners, exercising ResolveExclusion across many combinations), groupless
-/// baselines (pA, oC), and one deliberately undefined infraction type ("uX")
-/// for the unmatched-record skip (D6). An optional Zero*-carrying co-definition
-/// ("zeroDef", F3B nonConformingWinch-shaped) is asserted by a separate
-/// zero-branch fact, keeping the pure-deduct lockstep equality uncontaminated
-/// by the zeroing early-out.</para>
-/// </summary>
+/// <summary>PenaltyEngine properties over pure-deduct definitions with overlapping exclusion groups gA/gB,
+/// ungrouped baselines and an undefined type "uX"; the Zero* co-definition is asserted separately.</summary>
 public class PenaltyEnginePropertyTests
 {
     private const decimal OrderProbeRawScore = 2000m;
@@ -77,19 +65,8 @@ public class PenaltyEnginePropertyTests
 
     // ============================================================ P-RawSymmetry
 
-    /// <summary>
-    /// P-RawSymmetry
-    /// (kanban/completed/entry-scoped-deduct-points-penalties-inert.md#wi-3):
-    /// "for the same recorded set and definitions, ApplyRawPenalties's
-    /// surviving-deduction total equals ApplyAggregatePenalties.Deduction
-    /// modulo the ≥0 floor". Because both stages run the one shared
-    /// <c>Accrue</c> + <c>ResolveExclusion</c> path, they stay provably in
-    /// lockstep — this is the property that keeps the two stages provably
-    /// in lockstep as future rules land. The only sanctioned divergence is
-    /// the D4 floor: the raw stage clamps at zero where the aggregate stage
-    /// reports the undamped deduction. Sampled here WITHOUT the Zero*
-    /// co-definition, so the zeroing early-out cannot mask the equality.
-    /// </summary>
+    /// <summary>P-RawSymmetry: the raw stage's deduction equals the aggregate stage's, except that the raw
+    /// stage clamps at zero. Sampled without the Zero* co-definition so zeroing cannot mask it.</summary>
     [Fact]
     public void P_RawSymmetry_raw_stage_deduction_matches_aggregate_modulo_floor()
     {
@@ -112,15 +89,8 @@ public class PenaltyEnginePropertyTests
         });
     }
 
-    /// <summary>
-    /// P-RawSymmetry, zero branch (D3): when a matched definition carries a
-    /// Zero* effect alongside DeductPoints (adoption rules forbid it joining
-    /// exclusion groups, so suppression cannot touch it), the raw stage
-    /// zeroes instead of deducting — NoResult, RawScore 0, Selection null —
-    /// while the aggregate stage still accrues that definition's contribution
-    /// through the shared <c>Accrue</c> path. asserted separately from the
-    /// pure-deduct equality above so the two branches are each pinned cleanly.
-    /// </summary>
+    /// <summary>P-RawSymmetry, zero branch: a matched definition with a Zero* effect makes the raw stage
+    /// zero (NoResult, RawScore 0, no Selection) while the aggregate stage still accrues it.</summary>
     [Fact]
     public void P_RawSymmetry_zero_carrying_definition_yields_no_result_while_aggregate_still_accrues()
     {
@@ -153,17 +123,8 @@ public class PenaltyEnginePropertyTests
 
     // ==================================================== P-RawOrderIndependence
 
-    /// <summary>
-    /// P-RawOrderIndependence
-    /// (kanban/completed/entry-scoped-deduct-points-penalties-inert.md#wi-3):
-    /// "the resulting TaskResult is invariant under any permutation of the
-    /// recorded Penalty records on the Entry" — the single-pass guarantee
-    /// (match all definitions, accrue all contributions, resolve exclusions
-    /// from originals, then apply), mirroring the aggregate algorithm's
-    /// documented order-independence (PenaltyEngine.cs header). One shared
-    /// valid input instance feeds every ordering so Selection is the same
-    /// object throughout, making full TaskResult record equality well-defined.
-    /// </summary>
+    /// <summary>P-RawOrderIndependence: the TaskResult is invariant under any permutation of the recorded
+    /// penalties. One shared input instance keeps full record equality well-defined.</summary>
     [Fact]
     public void P_RawOrderIndependence_task_result_invariant_under_penalty_record_permutation()
     {
@@ -188,15 +149,8 @@ public class PenaltyEnginePropertyTests
         });
     }
 
-    // ================= Boundary-suppression generator (CD-1/CD-2 visibility)
-    // kanban/completed/rem_penalty-cross-group-dominance-under-deducts.md:
-    // a vocabulary built to REACH both boundary shapes of the conjunctive rule
-    // (owner decision Option A, 2026-10-28): a definition strictly dominated in
-    // one of its groups is suppressed from ALL of them, so a group whose every
-    // member is suppressed deducts 0. tieS/tieC/big reach the tie-induced hole
-    // (equal contributions → declaration-order tie-break suppresses the
-    // multi-group member); domA/domB/domZ reach the strictly-dominated hole
-    // (both multi-group members lose domZ's group strictly).
+    // A definition dominated in one group is suppressed from all, so a group can deduct 0:
+    // tieS/tieC/big reach that boundary through a tie, domA/domB/domZ through strict dominance.
     private static readonly ImmutableArray<PenaltyDefinition> BoundaryDefinitions =
     [
         Deduct("tieS", 300m, PenaltyAccrual.PerOccurrence, ["gT"]),              // declared first — wins gT ties
@@ -216,18 +170,8 @@ public class PenaltyEnginePropertyTests
         BoundaryFact.Array[0, 5].Select(facts =>
             facts.Select(f => new RecordedPenalty(f.Type, null, f.Count)).ToImmutableArray());
 
-    /// <summary>
-    /// Test-side re-derivation of the documented suppression semantics — per
-    /// scope: accrue points × occurrences per definition, choose each group's
-    /// winner (max contribution, ties to the earlier declaration), keep a
-    /// definition only if it wins EVERY group it belongs to, and sum the
-    /// survivors' contributions. Also labels each recorded set with the
-    /// boundary shapes it contains, so the generator's coverage is visible:
-    /// <c>OverlappingGroupBoundary</c> (a multi-group definition is active),
-    /// <c>StrictlyDominatedHole</c> (a group emptied because its winner was
-    /// strictly outranked in another group) and <c>TieInducedHole</c> (a group
-    /// emptied because its winner lost a declaration-order tie elsewhere).
-    /// </summary>
+    /// <summary>Independent oracle: per scope, a definition survives only if it wins every group it belongs
+    /// to (ties to the earlier declaration). Also labels the boundary shapes each set contains.</summary>
     private static (decimal Deduction, string[] Labels) BoundaryOracle(
         ImmutableArray<RecordedPenalty> penalties)
     {
@@ -267,13 +211,8 @@ public class PenaltyEnginePropertyTests
         return (deduction, [.. labels]);
     }
 
-    /// <summary>
-    /// CD-3/CD-4/CD-5 (kanban/in-progress/rem_penalty-cross-group-dominance-
-    /// under-deducts.md): the engine's deduction equals the independently
-    /// re-derived conjunctive oracle on every sampled case — including the
-    /// classified hole cases, where the holed group's contribution is entirely
-    /// absent from the charged total.
-    /// </summary>
+    /// <summary>The engine's deduction equals the conjunctive oracle on every case, including the hole
+    /// cases where a group's contribution is entirely absent from the total.</summary>
     [Fact]
     public void P_BoundaryOracle_engine_deduction_matches_the_conjunctive_oracle_on_every_case()
     {
@@ -297,12 +236,8 @@ public class PenaltyEnginePropertyTests
         });
     }
 
-    /// <summary>
-    /// CD-1/CD-2 generator visibility (hand-built, deterministic — mirrors the
-    /// tie-fix story's final fix for its flaky Classify label): the classifier
-    /// labels both hole shapes and the plain overlap boundary on exact cases,
-    /// with the engine total anchored to the hand-derived value.
-    /// </summary>
+    /// <summary>Hand-built cases: the classifier labels both hole shapes and the plain overlap boundary,
+    /// with the engine total anchored to the hand-derived value.</summary>
     [Fact]
     public void Classify_boundary_generator_produces_both_hole_shapes_and_the_overlap_boundary()
     {
@@ -315,9 +250,8 @@ public class PenaltyEnginePropertyTests
         PenaltyEngine.ApplyAggregatePenalties(0m, strictlyDominated, BoundaryDefinitions)
             .Deduction.Should().Be(500m);
 
-        // Tie-induced: tieS and tieC tie at 300 in gT; declaration order gives
-        // gT to tieS → tieC suppressed → gO (tieC's other group) empties → the
-        // engine charges tieS's 300 only.
+        // Tie-induced: tieS and tieC tie at 300 in gT, tieS wins by declaration order,
+        // so tieC's other group empties and the engine charges 300 only.
         var tieInduced = new[] { new RecordedPenalty("tieS", null, 1), new RecordedPenalty("tieC", null, 1) }.ToImmutableArray();
         var (tieDeduction, tieLabels) = BoundaryOracle(tieInduced);
         tieDeduction.Should().Be(300m);
@@ -341,13 +275,7 @@ public class PenaltyEnginePropertyTests
     }
 
     // ================================= F3F.1.10 cap properties (CAP-1..CAP-7)
-    // kanban/completed/rem_f3f-penalty-cap-exceeds-1000.md#wi-6.
-    // The cap binds PER FLIGHT ATTEMPT (owner decision 2026-10-28 — D1-B), so
-    // every oracle below is stated per (definition, FlightSequence) contribution.
-    // Red-phase notes: CAP-1/3/4/7 fail on the pre-cap engine for the missing
-    // clamp; CAP-4's and the restored EX-1/EX-2's tie clauses fail for the
-    // missing declaration-order tie-break (WI-8 — commit 4c1eb602 lost it);
-    // CAP-2/5/6 are regression guards that already pass and stay passing.
+    // The cap binds per flight attempt, so oracles are per (definition, FlightSequence).
 
     private static PenaltyDefinition Capped(
         string infractionType, decimal points, PenaltyAccrual accrual, string[] exclusionGroups, decimal? cap) => new()
@@ -381,13 +309,8 @@ public class PenaltyEnginePropertyTests
         return cap.HasValue ? Math.Min(accrued, cap.Value) : accrued;
     }
 
-    /// <summary>
-    /// CAP-1 Per-definition cap (per flight attempt): for any PenaltyDefinition
-    /// with MaxDeduction = M, each per-(definition, FlightSequence) accrued
-    /// TotalDeduction never exceeds M, regardless of occurrence count or accrual
-    /// mode. Single ungrouped definition, so the deduction is observable directly.
-    /// Classifies: capBinds (accrued exceeded the cap) vs uncapped.
-    /// </summary>
+    /// <summary>CAP-1: each per-(definition, FlightSequence) TotalDeduction never exceeds MaxDeduction,
+    /// whatever the count or accrual mode.</summary>
     [Fact]
     public void CAP1_PerDefinitionCap_per_attempt_accrual_never_exceeds_MaxDeduction()
     {
@@ -415,12 +338,7 @@ public class PenaltyEnginePropertyTests
         });
     }
 
-    /// <summary>
-    /// CAP-2 Null cap = no cap: when MaxDeduction is null, the deduction equals
-    /// today's value (occurrence count × points for PerOccurrence, points per
-    /// attempt for OncePerAttempt) — the pre-cap behaviour byte-identical.
-    /// Regression guard: already passes on the pre-cap engine.
-    /// </summary>
+    /// <summary>CAP-2: a null MaxDeduction means no cap.</summary>
     [Fact]
     public void CAP2_NullCap_keeps_existing_accrual_exactly()
     {
@@ -443,16 +361,8 @@ public class PenaltyEnginePropertyTests
         });
     }
 
-    /// <summary>
-    /// CAP-3 Group survivor is the largest CAPPED contribution (corrected wording
-    /// — audit 2026-10-28: the survivor is bounded by its OWN cap, not by the
-    /// smallest cap among members; the original "smallest declared cap" reading
-    /// is false when members declare different caps). Two members in one group,
-    /// both possibly capped: the surviving deduction equals the winner's capped
-    /// contribution, ties resolving to the first-declared definition
-    /// (equal-penalties story D1). Never a sum of members.
-    /// Classifies: tie, capReorder (cap changes the winner).
-    /// </summary>
+    /// <summary>CAP-3: a group's survivor is the largest capped contribution, bounded by its own cap,
+    /// ties to the first-declared definition; never a sum of members.</summary>
     [Fact]
     public void CAP3_GroupSurvivor_is_largest_capped_contribution_tie_by_declaration_order()
     {
@@ -482,19 +392,12 @@ public class PenaltyEnginePropertyTests
         });
     }
 
-    /// <summary>
-    /// CAP-4 Cap does not change suppression: suppression follows the largest
-    /// CAPPED contribution; a member capped below another no longer suppresses
-    /// it (the cap may reorder the winner). Pinned exact reorder case plus a
-    /// generated sweep asserting the oracle (winner by capped values, tie by
-    /// declaration order, loser contributes nothing).
-    /// </summary>
+    /// <summary>CAP-4: suppression follows the largest capped contribution, so a cap may reorder the winner;
+    /// losers contribute nothing.</summary>
     [Fact]
     public void CAP4_cap_reorders_group_winner_to_the_smaller_uncapped_contribution()
     {
-        // a: 100 × 5 = 500 uncapped, capped at 100 → capped 100.
-        // b: 200 × 1 = 200 uncapped, no cap → 200. Uncapped winner would be a(500);
-        // with the cap, b(200) > a(100) → b wins → deduction 200, not 500.
+        // a: 100 x 5 = 500 capped to 100; b: 200 uncapped. The cap makes b the winner: 200, not 500.
         var a = Capped("a", 100m, PenaltyAccrual.PerOccurrence, ["g"], 100m);
         var b = Capped("b", 200m, PenaltyAccrual.OncePerAttempt, ["g"], null);
         var penalties = new[] { Rec("a", null, 5), Rec("b", null, 1) }.ToImmutableArray();
@@ -552,11 +455,7 @@ public class PenaltyEnginePropertyTests
             .Select(f => Rec(f.type, f.seq == 0 ? null : f.seq, f.count))
             .ToImmutableArray());
 
-    /// <summary>
-    /// CAP-5 Order independence with caps: the deduction does not depend on the
-    /// order penalties were recorded. Regression guard over the capped
-    /// vocabulary — already passes on the pre-cap engine.
-    /// </summary>
+    /// <summary>CAP-5: the deduction does not depend on the order penalties were recorded.</summary>
     [Fact]
     public void CAP5_OrderIndependence_with_capped_definitions()
     {
@@ -576,12 +475,7 @@ public class PenaltyEnginePropertyTests
         });
     }
 
-    /// <summary>
-    /// CAP-6 Stage parity with caps: for the same recorded set, the raw stage's
-    /// surviving deduction equals the aggregate stage's (huge raw score, so the
-    /// D4 floor never engages). Regression guard — already passes on the
-    /// pre-cap engine because both stages share the one Accrue path.
-    /// </summary>
+    /// <summary>CAP-6: raw and aggregate stages agree with caps (a huge raw score keeps the floor idle).</summary>
     [Fact]
     public void CAP6_StageParity_with_capped_definitions()
     {
@@ -597,11 +491,7 @@ public class PenaltyEnginePropertyTests
         });
     }
 
-    /// <summary>
-    /// CAP-7 Ungrouped capped deduction: a definition with no exclusion group and
-    /// MaxDeduction = M has each attempt's accrued TotalDeduction ≤ M — two
-    /// ungrouped definitions each bounded by their own cap, summing.
-    /// </summary>
+    /// <summary>CAP-7: ungrouped capped definitions are each bounded by their own cap, and sum.</summary>
     [Fact]
     public void CAP7_UngroupedCappedDefinitions_each_bounded_by_its_own_cap()
     {
@@ -619,9 +509,8 @@ public class PenaltyEnginePropertyTests
             var b = Capped("ub", pb, PenaltyAccrual.OncePerAttempt, [], cb);
             var penalties = new[] { Rec("ua", null, na), Rec("ub", null, nb) }.ToImmutableArray();
 
-            // ua (PerOccurrence) charges pa per occurrence; ub (OncePerAttempt)
-            // charges pb ONCE per attempt — the recorded count is the
-            // PerOccurrence dimension and does not multiply a per-attempt charge.
+            // ua (PerOccurrence) charges per occurrence; ub (OncePerAttempt) charges once per attempt,
+            // whatever the count.
             var expected = CappedContribution(pa, na, PenaltyAccrual.PerOccurrence, ca)
                          + CappedContribution(pb, 1, PenaltyAccrual.OncePerAttempt, cb);
 
@@ -631,25 +520,16 @@ public class PenaltyEnginePropertyTests
         });
     }
 
-    // ================================= Tie-fix properties (EX-1..EX-5, restored)
-    // The per-attempt story's commit 4c1eb602 deleted these six tests together
-    // with the declaration-order tie-break they pinned — restored here (WI-8,
-    // equal-penalties story D1, owner 2026-10-27), ported to the per-attempt
-    // RecordedPenalty(type, FlightSequence, OccurrenceCount) shape (null sequence
-    // = the Entry-scoped evaluation scope, its own scope — never mixed with a
-    // flight attempt's).
+    // ================================= Tie-fix properties (EX-1..EX-5)
+    // A null flight sequence is the Entry scope, never mixed with a flight attempt's.
 
     private sealed record ClassifyResult(
         ImmutableDictionary<string, int> GroupSizes,
         bool Tie,
         bool OverlappingGroupBoundary);
 
-    /// <summary>Extended vocabulary that can produce ties:
-    /// pB/pB2 (100 PerOccurrence, tieGroup), pB3 (100 OncePerAttempt, tieGroup),
-    /// pC (300 PerOccurrence, tieGroup+overlapGroup), oB (300 OncePerAttempt,
-    /// overlapGroup), pA/oC ungrouped baselines, uX unmatched skip.</summary>
-    /// <remarks>Shared with the per-attempt tie tests
-    /// (<see cref="Scoring.PenaltyPerAttemptTieBreakPropertyTests"/>).</remarks>
+    /// <summary>Vocabulary that can tie: tieGroup and overlapGroup members, ungrouped pA/oC and unmatched uX.</summary>
+    /// <remarks>Shared with <see cref="Scoring.PenaltyPerAttemptTieBreakPropertyTests"/>.</remarks>
     internal static readonly ImmutableArray<PenaltyDefinition> TieFixDefinitions =
     [
         Capped("pA", 50m, PenaltyAccrual.PerOccurrence, [], null),
@@ -670,22 +550,12 @@ public class PenaltyEnginePropertyTests
             .Select(f => Rec(f.type, null, f.count))
             .ToImmutableArray());
 
-    /// <summary>
-    /// Independent classifier of a recorded set (no engine calls): tie = a group
-    /// whose max accrued contribution is achieved by 2+ members; boundary = a
-    /// group whose winner is suppressed in another group (loses strictly there),
-    /// the cross-group dominance shape the equal-penalties fix's D4 documented.
-    /// </summary>
+    /// <summary>Independent classifier (no engine calls): tie = a group's max is reached by 2+ members;
+    /// boundary = a group's winner is suppressed in another group.</summary>
     private static ClassifyResult Classify(ImmutableArray<RecordedPenalty> penalties)
     {
-        // Accrues per record — the same synthetic model the equal-penalties
-        // story's classifier used when it fed the engine's ResolveExclusion:
-        // PerOccurrence × count, OncePerAttempt's points stacked per record.
-        // The stacking is what makes the D4 boundary shape generable (two oB
-        // records reach 600 and strictly outrank pC in overlapGroup while pC
-        // still wins tieGroup, leaving tieGroup with no survivor). EX-1's
-        // ExpectedDeduction is the engine-matched oracle; this classifier is
-        // the generator-coverage gate.
+        // Accrues per record, so two oB records reach 600 and outrank pC, leaving tieGroup with no
+        // survivor. This is only the generator-coverage gate; EX-1's expected deduction is the oracle.
         var accrued = new Dictionary<PenaltyDefinition, decimal>();
         foreach (var penalty in penalties)
         {
@@ -734,16 +604,8 @@ public class PenaltyEnginePropertyTests
                 .First().Def;
         }
 
-        // Surviving set per the engine's documented conjunctive rule, computed
-        // independently: a definition is suppressed if in ANY group it belongs to
-        // another definition's contribution is strictly larger.
-        // Surviving set per the engine's conjunctive rule, computed
-        // independently: a definition with a positive contribution survives only
-        // if it is the chosen winner in EVERY group it belongs to (ties resolved
-        // by declaration order above) — a tied loser is suppressed, and a winner
-        // suppressed in another group leaves its group with no survivor (the
-        // boundary). Zero-contribution definitions never join the group
-        // resolution and survive untouched.
+        // A positive contribution survives only if chosen in every group it belongs to (ties by
+        // declaration order); zero contributions never join group resolution.
         var survivors = new HashSet<PenaltyDefinition>(
             accrued.Keys.Where(def => accrued[def] <= 0 ||
                 def.ExclusionGroups.Length == 0 ||
@@ -756,13 +618,8 @@ public class PenaltyEnginePropertyTests
             groups.Keys.Any(g => !survivors.Contains(groupWinner[g])));
     }
 
-    /// <summary>
-    /// EX-1: One deduction per group (single-group definitions). A group's
-    /// surviving deduction equals its largest single accrued contribution —
-    /// never a sum of members. The generator produces two-way ties (pB + pB2),
-    /// three-way ties (pB + pB2 + pB3), PerOccurrence×n = OncePerAttempt ties
-    /// (pB×3 = pC at 300), and overlapping-group ties (pC vs oB at 300).
-    /// </summary>
+    /// <summary>EX-1: a single-group definition set deducts its largest accrued contribution per group,
+    /// never the sum, including two- and three-way ties.</summary>
     [Fact]
     public void EX1_OneDeductionPerGroup_single_group_surviving_equals_largest_contribution()
     {
@@ -781,12 +638,8 @@ public class PenaltyEnginePropertyTests
         });
     }
 
-    /// <summary>
-    /// EX-1b: Overlapping groups — conjunctive max rule, pinned case: pC (300 in
-    /// tieGroup + overlapGroup, declared first) vs oB (300 in overlapGroup).
-    /// pC wins the overlapGroup tie by declaration order and survives both
-    /// groups → 300, never 600.
-    /// </summary>
+    /// <summary>EX-1b: pC (in both groups, declared first) ties oB at 300 in overlapGroup
+    /// and survives both, so the deduction is 300, never 600.</summary>
     [Fact]
     public void EX1b_OverlappingGroups_conjunctive_max_rule()
     {
@@ -801,11 +654,7 @@ public class PenaltyEnginePropertyTests
         aggregate.Deduction.Should().Be(300m);
     }
 
-    /// <summary>
-    /// Generator coverage classifier: ties and the overlapping-group boundary
-    /// must actually be produced by TieRecordedSet (the equal-penalties story's
-    /// EX1b_Classify gate, restored).
-    /// </summary>
+    /// <summary>Generator coverage: TieRecordedSet must produce ties and the overlapping-group boundary.</summary>
     [Fact]
     public void EX1b_Classify_ties_and_overlapping_group_boundary_are_produced_by_the_generator()
     {
@@ -827,11 +676,7 @@ public class PenaltyEnginePropertyTests
         boundaries.Should().BeGreaterThan(0);
     }
 
-    /// <summary>
-    /// EX-2: Ties are neutral. Recording an extra penalty whose accrued
-    /// contribution equals its group's current largest never changes the
-    /// deduction.
-    /// </summary>
+    /// <summary>EX-2: an extra penalty equal to its group's current largest never changes the deduction.</summary>
     [Fact]
     public void EX2_TiesAreNeutral_adding_equal_tie_does_not_change_deduction()
     {
@@ -851,9 +696,7 @@ public class PenaltyEnginePropertyTests
         var threeWayAgg = PenaltyEngine.ApplyAggregatePenalties(1000m, withThreeWayTie, TieFixDefinitions);
         threeWayAgg.Deduction.Should().Be(baseAgg.Deduction);
 
-        // pB at count 3 → 300, ties with pC at 300; pC wins by declaration order
-        // in tieGroup (declared after pB? — pB is declared BEFORE pC, so pB wins)
-        // and survives overlapGroup alone. Either way: one deduction, 300.
+        // pB at count 3 ties pC at 300; one deduction either way, 300.
         var pBThree = new[] { Rec("pB", null, 3), Rec("pC", null, 1) }.ToImmutableArray();
         var pBThreeAgg = PenaltyEngine.ApplyAggregatePenalties(1000m, pBThree, TieFixDefinitions);
         pBThreeAgg.Deduction.Should().Be(300m);
@@ -915,11 +758,7 @@ public class PenaltyEnginePropertyTests
         });
     }
 
-    /// <summary>
-    /// EX-5: Ungrouped penalties are untouched — a definition in no exclusion
-    /// group always deducts its full accrued contribution (pA 2×50=100 +
-    /// oC 125 = 225 floor).
-    /// </summary>
+    /// <summary>EX-5: a definition in no exclusion group deducts its full accrued contribution.</summary>
     [Fact]
     public void EX5_UngroupedPenaltiesUntouched_always_deduct_full_amount()
     {
@@ -935,17 +774,12 @@ public class PenaltyEnginePropertyTests
         aggregate.Deduction.Should().BeGreaterThanOrEqualTo(225m);
     }
 
-    /// <summary>
-    /// Independent oracle for the exclusion semantics over TieFixDefinitions
-    /// (per-attempt null-sequence scope): per-group max with declaration-order
-    /// tie-break, conjunctive survival, ungrouped always survive, never a sum.
-    /// </summary>
+    /// <summary>Independent oracle over TieFixDefinitions: per-group max with declaration-order tie-break,
+    /// conjunctive survival, ungrouped always survive.</summary>
     private static decimal ExpectedDeduction(ImmutableArray<RecordedPenalty> penalties, ImmutableArray<PenaltyDefinition> definitions)
     {
-        // Accrue per (definition, FlightSequence) exactly as the engine does
-        // (per-attempt story decision 4): PerOccurrence charges points × Σ counts
-        // of the (type, sequence) group; OncePerAttempt charges points ONCE per
-        // group, regardless of how many records or occurrences it holds.
+        // Accrue per (definition, FlightSequence) as the engine does: PerOccurrence charges points
+        // times the summed counts; OncePerAttempt charges once per group.
         var accrued = new Dictionary<PenaltyDefinition, decimal>();
         foreach (var group in penalties.GroupBy(p => (p.InfractionType, p.FlightSequence)))
         {

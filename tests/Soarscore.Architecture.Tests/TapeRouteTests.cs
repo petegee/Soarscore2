@@ -1,8 +1,5 @@
-// ss_tape-catalogue-on-the-wire.md WI-5. The route-shape call-out for the tape
-// catalogue: /tapes and /tape exist, and both are GET — the route-shape law
-// (RouteShapeTests) covers this by construction, but the story calls it out
-// explicitly. Handler registration needs no call-out: HandlerRegistrationTests
-// resolves every mapped query's handler from DI, tape queries included.
+// /tapes and /tape exist and are both GET. Handler registration is covered
+// by HandlerRegistrationTests, which resolves every mapped query's handler.
 
 using AwesomeAssertions;
 using Microsoft.AspNetCore.Routing;

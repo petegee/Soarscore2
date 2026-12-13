@@ -1,7 +1,4 @@
-// Property tests — kanban/completed/catalogue-choice-draws-plan.md WI-3.
-// CsCheck, in PhaseDrawPropertyTests / BindParameterPropertyTests's style:
-// drives PhaseDraw.BuildGroups and Competition.DrawPhase directly, domain
-// level — no FakeEventStore, no command handler.
+// PhaseDraw.BuildGroups and Competition.DrawPhase properties for catalogue-choice draws.
 
 using System.Collections.Immutable;
 using System.Text.Json;
@@ -47,14 +44,8 @@ public class CatalogueDrawPropertyTests
         return competition;
     }
 
-    /// <summary>
-    /// A ChooseFromCatalogue-shaped fixture built off SeedF3J's single
-    /// FixedSequence task, cloned into <paramref name="taskCount"/> distinct
-    /// catalogue entries T0..T(n-1) all sharing the same literal MinPerGroup,
-    /// so properties 1/2/5 below exercise selection and distinctness in
-    /// isolation from group-shape variation — that is property 3's job,
-    /// tested directly against PhaseDraw.BuildGroups.
-    /// </summary>
+    /// <summary>F3J's task cloned into <paramref name="taskCount"/> catalogue entries T0..T(n-1)
+    /// with one MinPerGroup, isolating selection and distinctness from group shape.</summary>
     private static ClassDefinition CatalogueFixture(int taskCount, bool requireDistinct, int minPerGroup)
     {
         var baseDefinition = SeedF3J.Definition;
@@ -135,9 +126,7 @@ public class CatalogueDrawPropertyTests
         {
             var definition = CatalogueFixture(t.TaskCount, requireDistinct: true, minPerGroup: 4);
             var competition = CompetitionAdopting(definition, t.Field);
-            // Every catalogue code once, plus T0 again — a genuine repeat,
-            // not the pigeonhole case (rounds == taskCount + 1 <= catalogue
-            // size + 1, so the count/contents checks do not also fire).
+            // Every code once plus T0 again: a genuine repeat, without also tripping the count checks.
             var selection = Enumerable.Range(0, t.TaskCount).Select(i => $"T{i}").Append("T0").ToImmutableArray();
 
             var result = competition.DrawPhase(selection.Length, selection, Now);
@@ -221,10 +210,8 @@ public class CatalogueDrawPropertyTests
         });
     }
 
-    // Small-scale brute-force oracle, generalising PhaseDrawPropertyTests's
-    // single-size version to a per-round sizes array — small field/round
-    // counts only, the search space is combinatorial in both group count
-    // (per round) and round count.
+    // Small-scale brute-force oracle with per-round group sizes; the search space
+    // is combinatorial in group and round count.
     private static readonly Gen<(int Field, ImmutableArray<int> Sizes)> FairnessHeterogeneousInput =
         from field in Gen.Int[4, 6]
         from rounds in Gen.Int[1, 2]
@@ -258,9 +245,7 @@ public class CatalogueDrawPropertyTests
         {
             var definition = CatalogueFixture(t.TaskCount, requireDistinct: false, minPerGroup: 4);
 
-            // Same field ids fed to two independent draws — CompetitorId is
-            // pre-minted here (unlike CompetitionAdopting, which mints its
-            // own), which is what fixes the field identity across the two.
+            // The same pre-minted field ids feed two independent draws.
             var field = Field(t.Field);
 
             var first = DrawWithField(definition, field, t.Rounds, t.Selection);
@@ -323,11 +308,8 @@ public class CatalogueDrawPropertyTests
                         && x.Definition.Phases[0].Rounds.TasksPerRound == 1)
             .ToImmutableArray();
 
-        // A sanity floor, not a hard-coded name list: today's corpus has
-        // exactly F3K, F5K, the NZ F3K NDC, the NZ F3K GliderScore table, the NZ
-        // F5K NDC, NZ Class Q and NZ Class H (Thermal 2 Metre) in this shape. A future catalogue-choice class
-        // should be picked up here without editing this test — only this
-        // assertion would need raising.
+        // A floor on the count, not a name list: a new catalogue-choice class is picked up
+        // without editing the test, only this number.
         catalogueClasses.Length.Should().Be(7);
 
         foreach (var (fileName, definition) in catalogueClasses)
@@ -360,9 +342,7 @@ public class CatalogueDrawPropertyTests
             competition = competition.Apply(registered.Value);
         }
 
-        // Generic, not class-specific: bind every declared parameter with no
-        // default so the draw never hits drawPhase.parameterUnbound
-        // regardless of which parameter its first phase's tasks resolve.
+        // Bind every parameter with no default, so the draw never fails with parameterUnbound.
         foreach (var parameter in definition.Parameters.Where(p => p.DefaultValue is null))
         {
             var fallback = parameter.Kind == MeasuredKind.Number ? MeasuredValue.Of(5m) : MeasuredValue.Of(false);
@@ -409,13 +389,8 @@ public class CatalogueDrawPropertyTests
         return max;
     }
 
-    /// <summary>
-    /// Exhaustive search over every valid partition-per-round for each
-    /// round's own group-size shape, using PhaseDraw's own group-count/size
-    /// formula per round, returning the true minimum achievable maximum
-    /// pairwise count. Branch-and-bound: <paramref name="incumbent"/> seeds
-    /// the bound with BuildGroups's own (already-valid) result.
-    /// </summary>
+    /// <summary>Branch-and-bound search for the true minimum achievable maximum pairwise count;
+    /// <paramref name="incumbent"/> seeds the bound with BuildGroups's own result.</summary>
     private static int TrueMinimumMaxPairwise(
         ImmutableArray<CompetitorId> field, ImmutableArray<int> minPerGroupByRound, int incumbent)
     {
@@ -469,9 +444,7 @@ public class CatalogueDrawPropertyTests
                 }
             }
 
-            // Pairwise counts only ever grow across further rounds, so a
-            // partial max already at or past the incumbent can never
-            // produce a strictly better complete assignment — prune.
+            // Pairwise counts only grow, so a partial max at or past the incumbent is pruned.
             if (roundMax < best)
             {
                 best = Search(partitionsByRound, roundIndex + 1, pairCount, roundMax, best);
@@ -508,16 +481,8 @@ public class CatalogueDrawPropertyTests
         return builder.MoveToImmutable();
     }
 
-    /// <summary>
-    /// Every way to partition <paramref name="remaining"/> into ordered slots
-    /// of exactly <paramref name="sizes"/> (sizes non-increasing, as
-    /// GroupSizes produces). Canonicalised against re-deriving the same
-    /// unordered partition once per permutation of equal-size slots: within a
-    /// run of equal sizes, each slot's chosen combination must have a
-    /// strictly greater minimum field-index than the previous slot's —
-    /// <paramref name="minIndexFloor"/> carries that constraint down the
-    /// recursion.
-    /// </summary>
+    /// <summary>Every partition of <paramref name="remaining"/> into slots of <paramref name="sizes"/>;
+    /// <paramref name="minIndexFloor"/> orders equal-size slots so none is derived twice.</summary>
     private static IEnumerable<ImmutableArray<ImmutableArray<CompetitorId>>> AllPartitions(
         ImmutableArray<CompetitorId> remaining,
         ImmutableArray<int> sizes,

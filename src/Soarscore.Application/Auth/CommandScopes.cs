@@ -1,11 +1,5 @@
-// Marker interfaces carrying the coordinates the per-command policies need —
-// authentication-and-authorisation.md §Per-command policy table. Implemented
-// explicitly by the existing command and query records (no property renames):
-// where a record's own coordinate already has the marker's name (OpenEntry's
-// CompetitionRef, the entry commands' EntryRef) the interface is satisfied
-// implicitly; where it differs (the person messages' Id) a one-line explicit
-// implementation bridges the vocabulary. SelfOrOrganiserPolicy reads
-// ISelfPersonCommand; CapturePolicyPolicy reads the other two (D10).
+// Marker interfaces giving the policies their coordinates; where a record's property name
+// differs from the marker's, an explicit implementation bridges it.
 
 using Soarscore.Domain.Competitions;
 using Soarscore.Domain.Entries;

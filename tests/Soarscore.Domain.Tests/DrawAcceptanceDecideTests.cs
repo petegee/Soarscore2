@@ -8,14 +8,8 @@ using Xunit;
 
 namespace Soarscore.Domain.Tests;
 
-/// <summary>
-/// Decide-function tests for <see cref="Competition.AcceptDraw"/> and
-/// <see cref="Competition.RejectDraw"/> — kanban/completed/draw-acceptance-redraw.md
-/// WI-6. Mirrors PhaseDrawnDecideTests's style: real seed-corpus ClassDefinitions
-/// (Soarscore.SeedData) rather than hand-built fixtures — F3J throughout, whose
-/// fixed-sequence preliminary draws with a bare <c>DrawPhase(1, [])</c>. The fold
-/// half of each event is asserted too, by applying the emitted event directly.
-/// </summary>
+/// <summary>Decide tests for <see cref="Competition.AcceptDraw"/> and
+/// <see cref="Competition.RejectDraw"/> on F3J, asserting each event's fold too.</summary>
 public class DrawAcceptanceDecideTests
 {
     private static readonly DateTimeOffset Now = new(2026, 8, 24, 9, 0, 0, TimeSpan.Zero);
@@ -136,9 +130,8 @@ public class DrawAcceptanceDecideTests
     [Fact]
     public void RejectDraw_of_an_accepted_draw_is_permitted_and_removes_the_phase_from_the_fold()
     {
-        // D2 + the story's "Semantics spelled out": rejecting an accepted draw
-        // nobody has flown against is the ordinary correction path — there is
-        // deliberately no rejectDraw.alreadyAccepted.
+        // Rejecting an accepted draw nobody has flown against is the ordinary
+        // correction path, so there is deliberately no alreadyAccepted failure.
         var competition = DrawnF3J();
         competition = competition.Apply(competition.AcceptDraw(Now).Value);
 
@@ -151,10 +144,8 @@ public class DrawAcceptanceDecideTests
         rejected.Phases.Should().BeEmpty();
     }
 
-    // The core cycle — draw → reject → register latecomer → redraw. Asserts
-    // D2's ordinal-correctness claim concretely: the redraw's PhaseOrdinal is
-    // again 0, addressing phase definition 0 (the preliminary), not the flyoff,
-    // and its groups come from a field that includes the latecomer.
+    // Draw, reject, register a latecomer, redraw: the PhaseOrdinal is again 0
+    // (the preliminary, not the flyoff) and the latecomer is grouped.
 
     [Fact]
     public void A_rejected_draw_can_be_redrawn_after_a_latecomer_registers_with_the_preliminary_addressed_again()

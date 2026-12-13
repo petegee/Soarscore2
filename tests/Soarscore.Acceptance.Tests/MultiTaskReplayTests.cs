@@ -13,12 +13,8 @@ using Comparator = Soarscore.Acceptance.Tests.Support.Gliderscore.Comparator;
 namespace Soarscore.Acceptance.Tests;
 
 /// <summary>
-/// The replay harness's multi-task round self-tests, on an in-memory F3B-shaped
-/// fixture whose every expected number is computed by hand from the class's
-/// own rules: six pilots, two rounds, Duration / Distance / Speed per round,
-/// a sparse group number, a Duration make-up, a zero-time Duration row, a
-/// zero-leg Distance row, a zero-time Speed row and a same-round Distance
-/// re-flight of the whole group.
+/// Replay-harness self-tests for multi-task rounds on a hand-computed in-memory F3B-shaped fixture,
+/// including make-ups, zero rows and a whole-group re-flight.
 /// </summary>
 [Trait("Category", "gliderscore")]
 public sealed class MultiTaskReplayTests
@@ -28,21 +24,15 @@ public sealed class MultiTaskReplayTests
     private const int Distance = 2;
     private const int Speed = 3;
 
-    // Task, round, group, re-flight, pilot, SeqNo, the task's input (packed
-    // time, legs; unused for Speed, whose time is the oracle's stored raw),
-    // landing metres, OriginalRoundNo, then the hand-computed raw and
-    // normalised cells. Duration raw is seconds flown plus landing points,
-    // Distance raw is the leg count, Speed raw is the time; each group
-    // normalises against its best to 1000 (Speed: 1000 x best time / own).
+    // Inputs then hand-computed raw and normalised cells. Raw is seconds plus landing, legs, or speed
+    // time; each group normalises to 1000 (Speed: 1000 x best time / own).
     private sealed record Spec(
         int Task, int Round, int Group, int ReFlight, long Pilot, int Seq,
         decimal Input, decimal Landing, long OriginalRound, decimal Raw, decimal Norm);
 
     private static readonly Spec[] Specs =
     [
-        // Duration, round 1: groups 2 and 5 (a sparse numbering). Pilot 106 flies
-        // round 1's Duration as a make-up in round 2, so his slot here is
-        // prescription-only.
+        // Duration round 1 has a sparse group numbering; pilot 106 flies it as a make-up in round 2.
         new(Duration, 1, 2, 0, 101, 1, 640, 1, 1, 500, 1000),
         new(Duration, 1, 2, 0, 102, 2, 500, 5, 1, 380, 760),
         new(Duration, 1, 2, 0, 103, 3, 600, 3, 1, 450, 900),
@@ -94,9 +84,7 @@ public sealed class MultiTaskReplayTests
         new(Speed, 2, 1, 0, 106, 6, 0, 0, 2, 80, 250),
     ];
 
-    // The official totals: the entitled re-flyer's re-flight replaces his
-    // 800 with 500 (Replacement); the fillers keep the better of the two
-    // (BetterOf), so pilot 106 keeps his 1000.
+    // The entitled re-flyer's 500 replaces his 800; fillers keep the better, so pilot 106 keeps 1000.
     private static readonly (long Pilot, string Rank, decimal Total)[] Finals =
     [
         (101, "1", 5300m), (103, "2", 3925m), (105, "3", 3900m),
@@ -249,9 +237,7 @@ public sealed class MultiTaskReplayTests
             .And.ContainKey(new ReplayGroupKey(Duration, 1, 5, 0))
             .And.NotContainKey(new ReplayGroupKey(Duration, 1, 1, 0));
 
-        // In every task-round, membership and order are the rows by SeqNo
-        // (the prescription-only slot last in its group), and the same
-        // GroupNo in two tasks is two groups.
+        // Members follow SeqNo (prescription-only slot last); a GroupNo in two tasks is two groups.
         foreach (var taskRound in outcome.TaskRounds)
         {
             var engineTaskRound = phase.Rounds.Single(r => r.Ordinal == taskRound.RoundOrdinal)

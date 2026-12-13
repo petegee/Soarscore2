@@ -1,10 +1,5 @@
-// Hand-written fake (LADR-0003 "Doubles") for the WI-5 policy and pipeline
-// truth-table tests — the real ICurrentUser implementations are the Api
-// layer's (HttpCurrentUser, WI-9), and what every policy reads is the port.
-// The fake pins the principal shapes the truth tables walk: anonymous,
-// authenticated-unlinked, competitor, organiser (and any allow-listed person,
-// which is a competitor whose PersonId the competition's allow-list names —
-// roles beyond the list are never read by the capture policy).
+// Fake ICurrentUser for the policy truth tables: anonymous, unlinked, competitor and organiser.
+// An allow-listed person is a competitor whose PersonId the competition's list names.
 
 using Soarscore.Application.Auth;
 using Soarscore.Domain.People;
@@ -19,9 +14,7 @@ internal sealed record FakeCurrentUser(
     string? Subject = null,
     string? Email = null,
     string? Name = null,
-    // Defaults to verified (security review 2026-09-16): the shapes the
-    // truth tables walk make no email-born decision, and the sign-in tests
-    // that do opt out explicitly.
+    // Verified by default; sign-in tests that need otherwise opt out.
     bool EmailVerified = true) : ICurrentUser
 {
     // The port's property type is IReadOnlyList — the positional array is the
@@ -30,9 +23,7 @@ internal sealed record FakeCurrentUser(
 
     public bool HasRole(PersonRole role) => HeldRoles?.Contains(role) ?? false;
 
-    // A person fake: an identity with both Provider and Subject set acts as a
-    // linked/unlinked person; otherwise nobody is acting. Simple by design —
-    // the truth tables only ever need the person/anonymous distinction.
+    // A person only when both Provider and Subject are set; otherwise nobody is acting.
     public Actor Actor => Provider is not null && Subject is not null
         ? Actor.ForPerson(PersonId, Provider, Subject)
         : Actor.Anonymous;

@@ -1,18 +1,5 @@
-// NZ Class C — Premier Thermal Duration
-// Rule refs: NZMAA Flying Rules, Section 5: Soaring, October 2024 Rev 3.0
-//            (NZ.5.3; general clauses cited as NZ.3.x / NZ.4.x)
-//
-// A gliding duration class flown in groups: one 10 minute flight in a 12 minute
-// working time, one point a second to 600 s and one deducted per second over,
-// plus a landing bonus, with each group normalised to 1000.
-//
-// A flight is chosen as the last one only once its time and landing distance are
-// captured. An annulled or airborne last flight therefore needs both entered: the
-// timed seconds, and 0 m where no landing is measured. Until then the earlier
-// flight shows, as a provisional score.
-//
-// The draw matrices of NZ.5.3(d)(ii) and (m) are not modelled: NZ.5.3(m)(x)
-// allows any matrix shown to competitors before the contest.
+// NZ Class C premier thermal duration (NZ.5.3; NZ.3.x, NZ.4.x), normalised to 1000.
+// A last flight needs time and landing (0 m if none); NZ.5.3(d)(ii), (m) matrices unmodelled: NZ.5.3(m)(x) allows any.
 
 using Soarscore.Domain;
 using Soarscore.Domain.PublishedClassDefinition;

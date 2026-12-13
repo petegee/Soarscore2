@@ -9,19 +9,8 @@ using Xunit;
 
 namespace Soarscore.Domain.Tests;
 
-/// <summary>
-/// Sociable facts for WI-3's read-path fixes
-/// (kanban/completed/aggregated-scoped-zero-effects-and-entry-scoped-disqualify-no-op.md#wi-3):
-/// aggregate-scoped Zero* records route into the task-round stage through
-/// <see cref="ScoringService.ScoreGroup"/>'s taskRoundPenalties parameter
-/// (D-A1, D-A2), and a coordinate-less aggregate Zero* record is refused
-/// loudly rather than zeroing nothing (D-A3). The F3B nonConformingWinch SHAPE
-/// (ZeroFlight + DeductPoints 1000 — shape-alike, not the seed class) pins
-/// D-A4's exact two-stage behaviour so a refactor cannot silently drop either
-/// half. Fixture style mirrors ScoringServicePropertyTests: a small synthetic
-/// class, not a corpus one — what is under test is the routing, which is
-/// class-agnostic (NFR-1).
-/// </summary>
+/// <summary>Aggregate-scoped Zero* records route into <see cref="ScoringService.ScoreGroup"/>'s taskRoundPenalties;
+/// one without a coordinate is refused loudly. Synthetic class: the routing is class-agnostic (NFR-1).</summary>
 public class ScoringServiceZeroRoutingTests
 {
     private static readonly DateTimeOffset Now = new(2026, 8, 9, 9, 0, 0, TimeSpan.Zero);
@@ -31,9 +20,7 @@ public class ScoringServiceZeroRoutingTests
     private static readonly ImmutableArray<MetricDefinition> MetricDefs =
         [.. MetricNames.Select(n => new MetricDefinition { Name = n, Kind = MeasuredKind.Number })];
 
-    // One RateTerm per metric, rate 1 — the raw score is just the sum of the
-    // captured values (100 per multiplier unit), so expected numbers stay
-    // readable in the assertions below.
+    // Rate 1 per metric: raw is the sum of captured values, keeping expected numbers readable.
     private static readonly ImmutableArray<ScoreTerm> ScoreTerms =
         [.. MetricNames.Select<string, ScoreTerm>(n => new RateTerm { MetricRef = n, Rate = 1 })];
 
@@ -45,9 +32,7 @@ public class ScoringServiceZeroRoutingTests
         Flights = new LastFlight(),
         Timing = new TaskTiming { Kind = WorkingTimeKind.Fixed, WorkingTime = 600 },
         Score = ScoreTerms,
-        // Winner-finding only happens with normalisation configured
-        // (NormalisationEngine step 4) — the winner-finding-exclusion
-        // assertions below need a WinnerRef to read.
+        // Normalisation configured, so winner-finding yields a WinnerRef to read.
         Normalise = new Normalisation
         {
             Direction = NormalisationDirection.HigherIsBetter,
@@ -78,9 +63,8 @@ public class ScoringServiceZeroRoutingTests
         ],
         };
 
-    // F3B.2.2 p shape (SeedF3B.cs:164-172): the rule zeroes the flight AND
-    // deducts 1000 from the final score — two effects at two points in the
-    // pipeline. Shape-alike, not the seed class (D-A4).
+    // F3B.2.2 p shape: zeroes the flight and deducts 1000 from the final score,
+    // at two points in the pipeline.
     private static readonly ImmutableArray<PenaltyDefinition> NonConformingWinchDefs =
     [
         new()
@@ -94,9 +78,7 @@ public class ScoringServiceZeroRoutingTests
         },
     ];
 
-    // A PURE-Zero definition — no DeductPoints co-effect, so its only
-    // observable effect is the zeroing itself (keeps the routing facts free
-    // of D-A4's two-stage arithmetic).
+    // PURE-Zero: no DeductPoints co-effect, so zeroing is its only observable effect.
     private static readonly ImmutableArray<PenaltyDefinition> PureZeroDefs =
     [
         new()
@@ -130,12 +112,8 @@ public class ScoringServiceZeroRoutingTests
         return entry;
     }
 
-    /// <summary>
-    /// Two competitors in one group, the subject flying a 400 raw against the
-    /// other's 100 — the subject would WIN the group but for the zero, so a
-    /// routing failure shows up as a wrong <c>WinnerRef</c>, not just a wrong
-    /// number.
-    /// </summary>
+    /// <summary>The subject flies 400 against 100 and would win but for the zero,
+    /// so a routing failure shows as a wrong <c>WinnerRef</c>.</summary>
     private static (ImmutableDictionary<string, Entry> Entries, CompetitorId Subject, CompetitorId Other)
         BuildTwoCompetitorGroup(int subjectMultiplier = 4, int otherMultiplier = 1)
     {
@@ -150,13 +128,8 @@ public class ScoringServiceZeroRoutingTests
         return (entries, subject, other);
     }
 
-    /// <summary>
-    /// A field of <paramref name="fieldSize"/> competitors, each scoring a
-    /// clean 100 aggregate through one drawn round (0/1/1) of the normalising
-    /// synthetic task, adopting a class whose penalties are
-    /// <paramref name="penalties"/>. Mirrors ScoringServicePropertyTests'
-    /// BuildCompetitionWithPenalties.
-    /// </summary>
+    /// <summary><paramref name="fieldSize"/> competitors each scoring 100 in one drawn round of the
+    /// normalising task, adopting a class with <paramref name="penalties"/>.</summary>
     private static (Competition Competition, Dictionary<EntryId, Entry> Entries, List<CompetitorId> Competitors)
         BuildCompetition(int fieldSize, ImmutableArray<PenaltyDefinition> penalties)
     {
@@ -225,18 +198,13 @@ public class ScoringServiceZeroRoutingTests
     [Fact]
     public void An_aggregate_scoped_zero_record_zeroes_the_subjects_task_round_through_score_group()
     {
-        // D-A1: a TaskRound/Competition-scoped record of a Zero*-carrying
-        // definition acts at the task-round stage via the SAME raw-stage engine
-        // path an entry-scoped one takes — ScoreGroup's taskRoundPenalties
-        // parameter, not a third apply function. Identical semantics pinned:
-        // NoResult, Selection null, RawScore 0, excluded from winner-finding.
+        // An aggregate-scoped Zero* acts at the raw stage like an entry-scoped one:
+        // NoResult, no Selection, RawScore 0, no winner-finding.
         var task = MakeTask();
         var classDef = MakeClassDefinition(task, PureZeroDefs);
         var (entries, subject, other) = BuildTwoCompetitorGroup();
 
-        // The map the ScoreCompetition walk builds per D-A2, keyed by
-        // stringified CompetitorRef (here built directly — ScoreGroup's
-        // parameter is the surface under test).
+        // Built directly, keyed by stringified CompetitorRef: ScoreGroup's parameter is under test.
         var taskRoundPenalties = ImmutableDictionary<string, ImmutableArray<RecordedPenalty>>.Empty
             .Add(subject.ToString(), [new RecordedPenalty("motorRestart", null, 1)]);
 
@@ -265,12 +233,8 @@ public class ScoringServiceZeroRoutingTests
     [Fact]
     public void NonConformingWinch_shape_zeroes_the_task_round_and_deducts_1000_at_the_aggregate_stage()
     {
-        // D-A4: both halves of one recorded aggregate-scoped infraction act,
-        // each exactly once — the ZeroFlight half zeroes the named task-round
-        // at the raw stage (part 1), the DeductPoints half deducts flat at the
-        // aggregate stage (part 2). The final score of a zeroed round is 0, so
-        // final == −1000 pins "deducted exactly once, flat": a dropped
-        // deduction would read 0 and a double-counted one −2000.
+        // The ZeroFlight half zeroes the task-round, the DeductPoints half deducts flat: final -1000
+        // means deducted exactly once (0 would be dropped, -2000 doubled).
         var task = MakeTask();
         var classDef = MakeClassDefinition(task, NonConformingWinchDefs);
         var coordinate = new TaskRoundCoordinate(0, 1, 1);
@@ -301,9 +265,8 @@ public class ScoringServiceZeroRoutingTests
         // down — D-A4's exact shape, not just its zeroing half.
         subjectResult.Disqualified.Should().BeFalse();
 
-        // Part 2 — the full walk: the zeroed round contributes 0 to the
-        // aggregate, and the same record's DeductPoints half deducts exactly
-        // 1000 flat at the aggregate stage.
+        // Part 2, the full walk: the zeroed round adds 0 and the DeductPoints half
+        // deducts exactly 1000 flat at the aggregate stage.
         var (competition, walkedEntries, competitors) = BuildCompetition(2, NonConformingWinchDefs);
         competition = competition with
         {
@@ -340,11 +303,8 @@ public class ScoringServiceZeroRoutingTests
     [Fact]
     public void A_coordinate_less_aggregate_zero_record_fails_scoring_loudly()
     {
-        // D-A3 read side: every zeroing clause in the corpus names its round,
-        // so a coordinate-less aggregate Zero* record is incomplete data. The
-        // write side now rejects it (recordPenalty.zeroEffectRequiresTaskRound);
-        // for events already in a log the walk refuses loudly in the D7 house
-        // style — never silence, never a silent zero-nothing.
+        // A coordinate-less aggregate Zero* record is refused at record time; one already in a log
+        // makes the walk refuse loudly rather than zero nothing.
         var (competition, walkedEntries, competitors) = BuildCompetition(2, NonConformingWinchDefs);
         competition = competition with
         {

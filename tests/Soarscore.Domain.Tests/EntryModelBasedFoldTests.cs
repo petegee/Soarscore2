@@ -6,27 +6,8 @@ using Xunit;
 
 namespace Soarscore.Domain.Tests;
 
-/// <summary>
-/// <para>Model-based property test for Entry's fold (LADR-0003: CsCheck's
-/// SampleModelBased) — complements EntryFoldTests's single, hand-written
-/// event stream by driving long, randomly-interleaved sequences of
-/// FlightOpened / MeasurementCaptured / MeasurementAmended /
-/// PenaltyRecorded / EntryAnnulled against the real <see cref="Entry"/>
-/// fold and a plain mutable reference model in lockstep, failing (and
-/// shrinking to a minimal repro) the moment the two disagree.</para>
-/// <para>The reference model tracks shape only — which flights exist, how many
-/// measurements each has and how many amendments each measurement has —
-/// not the captured values themselves, because the fold's only interesting
-/// behaviour is which node an event's Sequence/Metric addressing reaches,
-/// not what MeasuredValue it carries.</para>
-/// <para>Since out-of-order opens are legal (kanban/in-progress/
-/// out-of-order-flight-entry.md WI-4), the OpenFlight operation generates
-/// unused positive sequences from a bounded range rather than Length+1, so
-/// gaps arise; the model mirrors the fold by inserting each flight into its
-/// Sequence-sorted position (WI-4), keeping StructurallyEqual's positional
-/// walk valid because both sides ascend by Sequence. Measurement addressing
-/// therefore indexes into the sorted list instead of assuming 1..n.</para>
-/// </summary>
+/// <summary>Entry's fold against a reference model of shape only: flights, measurements and
+/// amendment counts, with flights inserted in Sequence order.</summary>
 public class EntryModelBasedFoldTests
 {
     private sealed class MeasurementModel
@@ -57,14 +38,12 @@ public class EntryModelBasedFoldTests
         public required Entry Value { get; set; }
     }
 
-    // A wide raw index, reduced modulo the *current* live flight count inside
-    // each operation — the count isn't known when the Gen is built, only when
-    // the operation actually runs against whatever state came before it.
+    // Reduced modulo the live flight count when the operation runs,
+    // since the count isn't known when the Gen is built.
     private static readonly Gen<int> Pick = Gen.Int[0, 999];
 
-    // The bounded positive range open sequences are drawn from (WI-4): wide
-    // enough that a walk produces gaps and out-of-order inserts. When every
-    // value is taken the operation becomes a no-op on both sides, in lockstep.
+    // Wide enough to produce gaps and out-of-order inserts; once every
+    // value is taken the operation is a no-op on both sides.
     private const int GeneratedSequenceRange = 8;
 
     private static readonly Gen<int> SequenceAttempt = Gen.Int[1, GeneratedSequenceRange];
@@ -99,11 +78,8 @@ public class EntryModelBasedFoldTests
                 InsertFlight(model, NextUnused(pick, model.Flights.Select(f => f.Sequence)));
             });
 
-    /// <summary>
-    /// The first unused sequence at or (wrapping) after <paramref name="start"/>
-    /// within <see cref="GeneratedSequenceRange"/>; callers guarantee fewer
-    /// than that many flights exist, so this terminates.
-    /// </summary>
+    /// <summary>The first unused sequence at or (wrapping) after <paramref name="start"/>;
+    /// callers guarantee a free value, so this terminates.</summary>
     private static int NextUnused(int start, IEnumerable<int> taken)
     {
         var seen = taken.ToHashSet();
@@ -135,9 +111,7 @@ public class EntryModelBasedFoldTests
                     return;
                 }
 
-                // Position INTO the sorted flight list, then take that
-                // flight's sequence: with gaps legal, count arithmetic no
-                // longer names a flight (out-of-order-flight-entry.md WI-4).
+                // Pick by position in the sorted list: with gaps, a count no longer names a flight.
                 var sequence = actual.Value.Flights[p.pick % actual.Value.Flights.Length].Sequence;
                 actual.Value = actual.Value.Apply(new MeasurementCaptured(
                     sequence,

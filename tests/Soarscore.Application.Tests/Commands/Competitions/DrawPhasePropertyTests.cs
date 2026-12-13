@@ -1,17 +1,5 @@
-// kanban/completed/phase-drawn-steel-thread-plan.md WI-4. The handler-level
-// companion to Soarscore.Domain.Tests's PhaseDrawPropertyTests (WI-2,
-// invariant 1): this drives the real async DrawPhaseHandler.HandleAsync
-// against a FakeEventStore, not just Competition.DrawPhase directly, so it
-// proves the field-size correctness of a real draw survives the
-// load->decide->append handler plumbing, end to end.
-//
-// Exercises F3J only (Soarscore.SeedData.SeedF3J.Definition), because F3J
-// has a literal, non-parameterised MinPerGroup (6 — see F3J.6.1). This test
-// deliberately does NOT assert anything about F5K, F5L or NZ Class M, whose
-// MinPerGroup is a Parameter (NumberOrParam.Param), not a literal — those
-// classes cannot succeed a draw until a future BindParameter thread exists
-// to resolve the parameter first (drawPhase.parameterUnbound otherwise). Do
-// not "fix" this test into asserting those classes succeed.
+// The real DrawPhaseHandler end to end, on F3J only: its MinPerGroup is a literal (F3J.6.1).
+// Classes with a parameterised minimum fail drawPhase.parameterUnbound unbound; do not add them.
 
 using System.Collections.Immutable;
 using AwesomeAssertions;
@@ -51,9 +39,7 @@ public class DrawPhasePropertyTests
         return id;
     }
 
-    // Starts at version 1, not 0: the stream already carries one event
-    // (CompetitionCreated) by the time this runs — same starting point
-    // DrawPhaseHandlerTests.SeedRegisteredCompetitors uses explicitly.
+    // Version 1, not 0: the stream already holds CompetitionCreated.
     private static ImmutableArray<CompetitorId> SeedRegisteredCompetitors(FakeEventStore store, CompetitionId competitionId, int count)
     {
         var ids = ImmutableArray.CreateBuilder<CompetitorId>(count);
@@ -97,10 +83,7 @@ public class DrawPhasePropertyTests
 
             result.IsSuccess.Should().BeTrue();
 
-            // No minimum breached, so no minimum warning anywhere — the only
-            // warnings possible are unavoidable back-to-backs (e.g. small
-            // single-group fields): neither on the recorded event nor on the
-            // synchronous channel.
+            // No minimum is breached, so only unavoidable back-to-back warnings are possible.
             result.Advisories.Should().OnlyContain(w => w.Code == "drawPhase.backToBackUnavoidable");
 
             var stream = store.Streams[competitionId.Value];
@@ -124,9 +107,7 @@ public class DrawPhasePropertyTests
     [Fact]
     public void DrawPhaseHandler_field_below_the_SHOULD_MinPerGroup_succeeds_with_a_recorded_warning_and_forwarded_advisories()
     {
-        // F3J.6.1 a)'s minimum is SHOULD-level (should-level-minima story
-        // WI-2): the draw prescribes through with a recorded warning rather
-        // than refusing with drawPhase.fieldTooSmall.
+        // F3J.6.1 a)'s minimum is SHOULD-level: the draw proceeds with a recorded warning.
         (from fieldSize in Gen.Int[1, MinPerGroup - 1]
          from rounds in RoundCount
          select (fieldSize, rounds))
@@ -148,9 +129,7 @@ public class DrawPhasePropertyTests
             var drawn = stream[^1].Should().BeOfType<PhaseDrawn>().Subject;
             drawn.Warnings.Should().NotBeNull();
             var warnings = drawn.Warnings!;
-            // One SHOULD-minimum entry per round, plus one unavoidable
-            // back-to-back entry per boundary — a below-minimum field draws
-            // one whole-field group per round, so every boundary overlaps.
+            // One minimum warning per round: a below-minimum field draws one whole-field group each round.
             warnings.Where(w => w.Code == "drawPhase.fieldTooSmall").Should().HaveCount(t.rounds);
             warnings.Where(w => w.Code == "drawPhase.backToBackUnavoidable").Should().HaveCount(Math.Max(0, t.rounds - 1));
             warnings.Should().OnlyContain(w =>
@@ -180,9 +159,7 @@ public class DrawPhasePropertyTests
                 .GetAwaiter()
                 .GetResult();
 
-            // F3J's minimum is SHOULD-level (should-level-minima story WI-2),
-            // so every field of at least one draws — below-minimum fields
-            // with a recorded warning, covered by the dedicated test above.
+            // F3J's minimum is SHOULD-level, so any field of at least one draws.
             result.IsSuccess.Should().BeTrue(result.Code ?? "draw succeeded");
 
             var events = store.Streams[competitionId.Value];
@@ -190,15 +167,8 @@ public class DrawPhasePropertyTests
             var priorState = priorEvents.Aggregate((Competition?)null, (current, e) => Competition.Apply(current, (CompetitionEvent)e))!;
             var phaseDrawn = (PhaseDrawn)events[^1];
 
-            // Idempotent replay (LADR-0001 §4.10): applying the same
-            // PhaseDrawn event to the same prior Competition state twice,
-            // independently, must reproduce an equal Phases[0] both times —
-            // the fold is a pure function of (current, event), not something
-            // that mutates hidden state or re-derives the draw differently
-            // on a second pass. BeEquivalentTo, not Be: record/ImmutableArray
-            // equality is backing-array identity, so Be would pass only
-            // because both folds share the event's arrays — BeEquivalentTo
-            // asserts the value idempotence the ADR actually promises.
+            // Idempotent replay: the fold is a pure function of state and event. BeEquivalentTo, because
+            // ImmutableArray equality is by backing array.
             var first = priorState.Apply(phaseDrawn);
             var second = priorState.Apply(phaseDrawn);
 

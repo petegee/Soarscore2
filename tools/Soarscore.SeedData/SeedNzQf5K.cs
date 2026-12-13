@@ -1,13 +1,5 @@
-// NZ F5K (NZ Class Q) — RC Hand Launch Electric Glider, standard contest format
-// Rule refs: NZMAA Flying Rules, Section 5: Soaring, October 2024 Rev 3.0 —
-//            NZ.7.8 (Class Q, hand-launch electric)
-//
-// The standard format over the rule content SeedF5KNdc shares: the launch
-// adjustment, flight validity, penalties and tasks A, B, C and E. What differs
-// is the scoring frame: whole-second flight times and task results, groups
-// normalised to 1000 and truncated to one decimal (NZ.7.8(cc)), the lowest
-// round dropped from six rounds (dd)(ii), a tie-break ladder (ee)(i), the
-// optional fly-off (ff), and Task D (ll)(iv).
+// NZ F5K (NZ Class Q) standard format (NZ.7.8): the NDC's rules, but normalised to
+// 1000 (NZ.7.8(cc)), drop (dd)(ii), ties (ee)(i), fly-off (ff) and Task D (ll)(iv).
 
 using System.Collections.Immutable;
 using Soarscore.Domain;
@@ -66,9 +58,8 @@ internal static class SeedNzQf5K
     private static ImmutableArray<TaskDefinition> Catalogue =>
         [Standard(SeedF5KNdc.TaskA), Standard(SeedF5KNdc.TaskB), Standard(SeedF5KNdc.TaskC), Standard(TaskD), TaskE];
 
-    // NZ.7.8(p), (dd)(iii)–(iv): safety deductions come off the final score and
-    // stay when a round is dropped, so they are recorded against a round or the
-    // competition, never a flight.
+    // NZ.7.8(p), (dd)(iii)–(iv): safety deductions come off the final score and survive
+    // a dropped round, so they are recorded against a round or competition.
     private static readonly string[] SafetyDeductions =
         ["safetyAreaObjectContact", "safetyAreaPersonContact", "personContactOutsideSafetyArea"];
 

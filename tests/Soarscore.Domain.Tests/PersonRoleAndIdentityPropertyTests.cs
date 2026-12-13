@@ -1,18 +1,5 @@
-// authentication-and-authorisation.md WI-3, fold invariants, stated here
-// verbatim as:
-//
-//   **Fold tolerance and set semantics for Person roles and identity links.**
-//   For any generated sequence of RoleGranted / RoleRevoked / IdentityLinked
-//   events folded onto a registered Person through the generic Apply switch:
-//   (a) Roles is exactly the abstract set model — each RoleGranted adds, each
-//   RoleRevoked removes, and grant-of-a-held / revoke-of-an-absent role folds
-//   to no change (a set, not a bag); (b) duplicating every event in the
-//   sequence yields exactly the state folding the sequence once yields — a
-//   replayed IdentityLinked appends no second identical link and duplicated
-//   role events are idempotent. The duplication half is the fold tolerance
-//   WI-3 asks for; the decide refusals (person.roleAlreadyHeld,
-//   person.identityAlreadyLinked) are the decide layer's stricter guarantee —
-//   the fold tolerates what the decide forbids.
+// Folding roles and identity links is set-like: grant/revoke repeats change nothing and
+// duplicated events leave the same state, though the decides refuse the duplicates.
 
 using System.Collections.Immutable;
 using AwesomeAssertions;

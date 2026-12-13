@@ -1,34 +1,5 @@
-// authentication-and-authorisation.md WI-5 — the capture path's policy (the
-// §Per-command policy table's C kind): OpenEntry and the three entry-scoped
-// capture commands. The evaluation is D10's seven steps, IN ORDER (first match
-// wins) — the order is load-bearing: the organiser pass precedes every
-// read-model read, so an organiser never pays for one; the unlinked deny
-// precedes the competitor lookup, so a nobody never pays for one either.
-//
-// NFR-4 is why this policy is shaped the way it is: it reads ONLY competition
-// configuration (the policy itself plus competitor membership — a withdrawal
-// flipping auth is the accepted configuration change, recorded in D10) and
-// coordinates (the EntrySummary row's CompetitorRef, already loaded to
-// resolve the entry-scoped competition and reused, never re-read) — never
-// task-round state, never what has been captured — so a capture's
-// authorisation is invariant under the order captures arrive. WI-10 pins that
-// as a property.
-//
-// Two deliberate non-denials:
-//   • entry not found ⇒ ALLOW THROUGH. The handler's stream load produces the
-//     authoritative *.notFound; the policy must never invent a 404 for an
-//     EntryRef it resolved through the index (IEntryQuery.cs's single-key
-//     note: when entryRef is supplied, competitionRef is not applied — the
-//     pipeline, which does not yet know the entry's competition, passes
-//     default and reads CompetitionRef off the returned row).
-//   • competition with no configured policy ⇒ evaluates as OrganisersOnly
-//     (D10: the safe default, today's single-operator behaviour). A missing
-//     competition row reads the same way and denies; the handler's
-//     competition.notFound is still reachable for the Organiser half.
-//
-// Fail-closed (same stance as the pipeline's table miss): a capture command
-// implementing neither scope marker, or a missing read-model port, is a
-// wiring bug and denies with auth.policyMissing rather than guessing.
+// First match wins; organiser and unlinked denials come before any read-model read so neither pays for one.
+// Reads only configuration, never captured scores, so authorisation is invariant under capture order.
 
 using Soarscore.Application.Queries.Competitions;
 using Soarscore.Domain.Competitions;
@@ -57,9 +28,8 @@ public sealed partial class CapturePolicyPolicy : ICommandPolicy
             return AuthzOutcome.Allow();
         }
 
-        // Resolve the competition the capture addresses: competition-scoped
-        // commands carry it; entry-scoped commands resolve it through the entry
-        // index, retaining the row so OwnEntryOnly reuses its CompetitorRef.
+        // Competition-scoped commands carry the competition; entry-scoped ones resolve it via the entry index,
+        // keeping the row so OwnEntryOnly reuses its CompetitorRef.
         var (scopeDenied, competitionRef, entryRow) = await ResolveCaptureScopeAsync(command, services, ct);
         if (scopeDenied is { } denied)
         {
@@ -85,9 +55,7 @@ public sealed partial class CapturePolicyPolicy : ICommandPolicy
             return AuthzOutcome.Deny("auth.capturePolicy.denied", "This competition's capture policy reserves score entry for organisers.");
         }
 
-        // D10 step 4 — an unlinked identity is nobody: authenticated at the
-        // IdP but linked to no person, so no mode beyond OrganisersOnly can
-        // speak for it.
+        // An unlinked identity is authenticated but linked to no person, so no mode beyond OrganisersOnly can allow it.
         if (user.PersonId is not { } personId)
         {
             return AuthzOutcome.Deny(

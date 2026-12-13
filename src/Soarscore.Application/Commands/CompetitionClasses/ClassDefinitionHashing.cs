@@ -1,13 +1,5 @@
-// Content-hash computation — ADR-0002 §5.
-//
-// MUST agree byte-for-byte with tools/Soarscore.SeedData/Json.cs's
-// `SoarscoreJson.Hashable` options (unindented canonical form) — the same
-// definition must hash identically whether it is being authored as seed data
-// or published through this application's ingestion path, or drift detection
-// (ADR-0002 §5) is broken on day one. Kept as a small, separate duplicate
-// rather than a shared reference: the seed tool's options additionally carry
-// Ingestion/SourceGenerated variants specific to the authoring pipeline that
-// have no reason to be visible from Application.
+// Must match the seed tool's Hashable options byte for byte, or the same definition hashes
+// differently and drift detection breaks. Duplicated so the seed tool stays out.
 
 using System.Security.Cryptography;
 using System.Text;
@@ -20,19 +12,13 @@ namespace Soarscore.Application.Commands.CompetitionClasses;
 public static class ClassDefinitionHashing
 {
     /// <summary>
-    /// Canonical, unindented, camelCase, null-omitting — the exact form ADR-0002
-    /// §5's hash is taken over. Deliberately NOT SoarscoreEventJson.Options: that
-    /// adds a decimal-as-string converter for event-log safety (LADR-0001 §4.6)
-    /// which would change the hash of otherwise-identical content and break
-    /// drift detection against the seed corpus's published hashes.
+    /// Unindented, camelCase, nulls omitted: the form the content hash is taken over. Not the
+    /// event options, whose decimal-as-string converter would change the hash.
     /// </summary>
     public static readonly JsonSerializerOptions HashableOptions = Build();
 
     /// <summary>
-    /// The full SHA-256 hex digest, lowercase. ADR-0002 §5 asks for a content
-    /// hash and does not ask for a shortened one; tools/Soarscore.SeedData's
-    /// console report truncates to 16 characters for human readability only —
-    /// that truncation stays local to the report, not the identity.
+    /// The full lowercase SHA-256 hex digest, the definition's identity.
     /// </summary>
     public static string ComputeContentHash(ClassDefinition definition)
     {

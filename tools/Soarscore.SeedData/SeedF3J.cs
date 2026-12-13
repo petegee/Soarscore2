@@ -1,11 +1,5 @@
-// F3J — RC Thermal Duration Gliders
-// Rule refs: FAI Sporting Code Volume F3 Soaring 2025 ed.2 (F3J.x)
-//
-// Penalty application point: F3J contradicts itself. Each penalty clause says
-// "deduction from the competitor's final score" (F3J.2.4 d, F3J.7 d, F3J.8.3),
-// while F3J.10.10's group-winner formula puts penalties inside the group total.
-// Ruled: the specific clauses govern, and F3J.10.10's "minus penalty points"
-// means the DERIVED −30 overfly deduction (F3J.10.3), which is a score term.
+// F3J, RC thermal duration (FAI Sporting Code F3J.x). Ruled: F3J.2.4 d, F3J.7 d, F3J.8.3
+// "final score" governs; F3J.10.10's penalties are the F3J.10.3 −30 overfly score term.
 
 using System.Collections.Immutable;
 using Soarscore.Domain.PublishedClassDefinition;
@@ -18,13 +12,10 @@ internal static class SeedF3J
 
     private static ImmutableArray<MetricDefinition> FlightMetrics =>
     [
-        // flightTime and landingDistance are the demanded observations (F3J.10.2,
-        // F3J.10.6) — no assumption; a flight without them is a genuine await.
-        // The other three are the rulebook's recorded EXCEPTIONS, so absence is
-        // informative and resolves to compliance.
+        // flightTime and landingDistance are demanded (F3J.10.2, F3J.10.6); the other three
+        // are recorded exceptions, so absence means compliance.
         Metric.Number("flightTime", "s", RoundingMode.HalfUp, 0.1m, duration: true),                // F3J.10.2 "recorded to one decimal place" — the MODE is not
-                                                                                //   stated. F3K states truncation explicitly, which suggests
-                                                                                //   F3J is not truncated. Chosen, not cited.
+                                                                                //   stated; HalfUp is chosen, not cited.
         Metric.Number("landingDistance", "m", RoundingMode.Truncate, 0.1m),         // F3J.10.6 — no capture precision stated (chosen, not cited)
         Metric.Number("overflySeconds", "s", RoundingMode.Truncate, 1, whenNotRecorded: 0),  // F3J.10.3, 10.4 — seconds past working time are what the
                                                                                 //   timekeeper records; a flight landing within time has none
@@ -33,9 +24,8 @@ internal static class SeedF3J
                                                                                 //   absence ⇒ came to rest within 75 m
     ];
 
-    // The landing table of F3J.10.5, declared once: a second copy that drifted by a
-    // row would still adopt, run and score plausibly. NZ.4.12, the NZ gliding
-    // landing table, is the same table row for row.
+    // The F3J.10.5 landing table, declared once so copies cannot drift. NZ.4.12's NZ
+    // gliding landing table is the same, row for row.
     internal static ImmutableArray<LookupRow> LandingRows => // F3J.10.5
                                                              // exact 0 = paper "beyond the tape" → zero landing points (physically impossible reading, reserved)
         Rows.UpTo(0, 0)
@@ -80,28 +70,17 @@ internal static class SeedF3J
             WinnerScore = 1000,
             Round = new(RoundingMode.Truncate, 0.1m),                          // F3J.10.11 "recorded (truncated) to one place after the decimal point"
         },
-        // F3J.10.4 zeroes THE FLIGHT, not the flight-points term. As a term
-        // wrapper it left the −30 of F3J.10.3 standing, so a 90 s overfly scored
-        // −30 rather than the zero the rule states. The gate is explicit here and
-        // the −30 can only apply within 0 < overfly <= 60.
-        // Two flight voids, and the second sat unwritten until the ADR-0002 §6
-        // review. F3B and F3F both carry their landing-area gate; F3J's lives in
-        // F3J.5.1 rather than in the F3J.10 scoring clause, which is why it was
-        // missed. FlightValidWhen and not ValidWhen: F3J is HigherIsBetter, so a
-        // zero is a truthful worst score, and `Flights = LastFlight` means the
-        // flight must stay selected rather than promote its predecessor.
+        // F3J.10.4 and F3J.5.1 zero the flight, not just flight points, so F3J.10.3's −30
+        // cannot survive. FlightValidWhen keeps the voided flight selected.
         FlightValidWhen = Predicate.All(
             Predicate.LessThanOrEqual("overflySeconds", 60),                                        // F3J.10.4 "a zero score will be recorded for overflying … by more than one (1) minute"
-            Predicate.Is("restedWithin75m", true)),                                    // F3J.5.1 e "the flight is cancelled and recorded as a zero score if,
-                                                                                       //   during landing, some part of the model aircraft does not come to
-                                                                                       //   rest within 75 metres of the centre of the competitor's
-                                                                                       //   designated landing circle"
+            Predicate.Is("restedWithin75m", true)),                                    // F3J.5.1 e: zero if part of the model comes to rest
+                                                                                       //   more than 75 metres from the landing circle centre
         Score =
         [
-            ScoreTerm.Rate("flightTime", 1, cap: 599),                                 // F3J.10 1 pt/s, cap at 9:59: a 600 reading is a flyaway, never out-scores a landed 9:59; timed to the end of working time (F3J.10.1 c)
+            ScoreTerm.Rate("flightTime", 1, cap: 599),                                 // F3J.10 1 pt/s, cap 9:59: a 600 reading is a flyaway; timed to end of working time (F3J.10.1 c)
 
-            // A DERIVED deduction, not a Penalty: nobody records an infraction, it
-            // falls out of the measured overfly.
+            // A derived deduction, not a Penalty: it falls out of the measured overfly.
             ScoreTerm.When(Predicate.GreaterThan("overflySeconds", 0), ScoreTerm.Constant(-30)),                // F3J.10.3
 
             ScoreTerm.When(Predicate.All(Predicate.Equal("overflySeconds", 0),                            // F3J.10.9
@@ -111,12 +90,8 @@ internal static class SeedF3J
         ],
     };
 
-    // Two numbers change, the working time and the flight-points cap;
-    // `flightValidWhen` and everything else comes with `like`. The `score` block
-    // is restated whole because a restated block replaces the parent's entirely —
-    // but the twenty-four measured bands (plus the exact-zero convention row)
-    // are declared once above, so restating the
-    // block no longer re-transcribes them.
+    // Only working time and flight-points cap differ; the restated score block shares
+    // the landing table declared above.
     private static TaskDefinition FlyoffTaskD => TaskD with
     {
         Name = "Duration (fly-off)",
@@ -167,22 +142,14 @@ internal static class SeedF3J
             Deduct("nonConformingWinch", 1000),                                 // F3J.8.2 p
             Deduct("unauthorisedTransmission", 300),                            // F3J.7 d
 
-            // F3J.2.4 c "for each attempt only one penalty can be given, if a
-            // person and at the same attempt an object is touched the 1000 points
-            // penalty is applied" — one exclusion group, largest wins.
-            // READING: c) is written inside F3J.2.4 Safety Rules and is taken to
-            // govern the whole clause, so d) joins the group. The rule does not say
-            // so in as many words; nothing else in F3J.2.4 suggests d) stands apart.
+            // F3J.2.4 c: one penalty per attempt. Reading: governs all of F3J.2.4, so d) joins.
             Excluded("safetyAreaObjectContact", 300),                           // F3J.2.4 a
             Excluded("safetyAreaPersonContact", 1000),                          // F3J.2.4 b
             Excluded("safetySpaceNotLeft", 300),                                // F3J.2.4 d
         ],
 
-        // Competition-total floor: docs/rules/00-general-rules.md sec 6 (common:
-        //   "A score that would go negative is recorded as zero (penalties still
-        //   stand)"). F3J.11 checked-silent — the seed rides on the common §6 +
-        //   owner decision 2026-09-30 (universal corpus-wide application), not an
-        //   own clause.
+        // F3J.11 is silent on a total floor; the general rule ("A score that would go
+        // negative is recorded as zero", penalties still stand) applies.
         FloorTotalAtZero = true,
 
         Phases =
@@ -192,8 +159,7 @@ internal static class SeedF3J
                 Ordinal = 1,
                 Type = PhaseType.Preliminary,
                 Validity = new() { MinRounds = 4 },                             // F3J.3.1 a
-                // no tie-breaks: F3J.11 covers fly-off placing only — the
-                //   qualifying aggregate is silence
+                // no tie-breaks: F3J.11 covers fly-off placing only
                 Drops =
                 [
                     new()
@@ -219,12 +185,8 @@ internal static class SeedF3J
                     CarryPenalties = FlagOrParam.Param("carryPenalties"),       // F3J states nothing about carry-over, so the CD decides
                 },                                                              //   at setup and the choice is logged
                 Validity = new() { MinRounds = NumberOrParam.Param("flyoffMinRounds") },  // not stated for F3J
-                // no drop: F3J.3.1 a's discard applies to the qualifying aggregate
-                // Tie-breaks: F3J.11.4 — the competitor's position in the ranking
-                //   of the qualifying rounds. SourcePhaseOrdinal 1 is the
-                //   preliminary's PhaseDefinition.Ordinal (check 17).
+                // No drop (F3J.3.1 a). Tie-break F3J.11.4: qualifying ranking, phase ordinal 1.
                 TieBreaks = [new QualifyingPosition { SourcePhaseOrdinal = 1 }],  // F3J.11.4
-                                                                                  //   encoding: kanban/completed/tie-break-policy-in-class-definition.md
                 Tasks = [FlyoffTaskD],
             },
         ],

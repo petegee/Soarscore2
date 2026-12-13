@@ -1,8 +1,5 @@
-// kanban/completed/pilot-groups.md WI-4. Handler tests for the two picker
-// queries: FindMyPilotGroups returns the caller's groups only (anonymous
-// denial owned by the pipeline, asserted in the policy-table tests, not
-// here); GetPilotGroup folds the stream, maps deleted to notFound, and denies
-// non-owners with auth.forbidden.
+// The two picker queries: FindMyPilotGroups returns only the caller's groups; GetPilotGroup
+// maps deleted to notFound and denies non-owners with auth.forbidden.
 
 using AwesomeAssertions;
 using Soarscore.Application.Queries.People;

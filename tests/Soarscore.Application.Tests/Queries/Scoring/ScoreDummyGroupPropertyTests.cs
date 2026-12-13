@@ -15,12 +15,8 @@ using FakeEventStore = Soarscore.Application.Tests.Common.Entries.FakeEventStore
 
 namespace Soarscore.Application.Tests.Queries.Scoring;
 
-/// <summary>
-/// Scoring a group that holds dummies, through the real query pipeline. Group 2 holds the
-/// real competitors and the dummy slots; group 1 holds the pilots who fly the dummies and one
-/// other pilot. The draw is written straight into the stream so the tests do not depend on the
-/// draw or on the open-entry guards; dummy entries are opened with the flyer as competitor.
-/// </summary>
+/// <summary>Scores a dummy-holding group through the real query pipeline. The draw is written
+/// straight into the stream; dummy entries are opened with the flyer as competitor.</summary>
 public class ScoreDummyGroupPropertyTests
 {
     private static readonly DateTimeOffset Now = new(2026, 8, 27, 9, 0, 0, TimeSpan.Zero);
@@ -33,9 +29,8 @@ public class ScoreDummyGroupPropertyTests
         public int DummyCount => DummyTimes.Length;
     }
 
-    // Built to produce: a lone real pilot (1) up to four; one to three dummies; flight times
-    // from 0 to 600 so ties, zeros and a dummy that outflies every real pilot all occur; every
-    // mix of scored and unscored dummy slots.
+    // One to four real pilots and one to three dummies; flight times 0 to 600 give ties, zeros
+    // and a dummy outflying every real pilot, with every mix of scored and unscored slots.
     private static Gen<Spec> Specs(int minTime) =>
         from realCount in Gen.Int[1, 4]
         from dummyCount in Gen.Int[1, 3]

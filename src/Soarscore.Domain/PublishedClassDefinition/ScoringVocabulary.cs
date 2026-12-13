@@ -1,17 +1,5 @@
-// The scoring vocabulary — docs/soaring-domain-class-diagram.md §3.
-//
-// This is the closed vocabulary NFR-2 refers to. No subtype is named for a
-// discipline concept: a landing table is a LookupTerm over a distance metric, a
-// launch-height penalty a PiecewiseTerm over a height metric. Grep this file for
-// `landing`, `height`, `motor` or `lap` and there is nothing to find.
-//
-// The three hierarchies are closed with a `private protected` constructor, which
-// keeps them un-extendable outside this assembly and makes a `switch` over the
-// subtypes give a missing-arm warning. Discriminators are hand-written and the
-// discriminator property is `$kind`, not `kind` (LADR-0003 / spike finding 3):
-// a discriminator that shadows a real property emits BOTH keys with no error,
-// no warning and no build failure, and fails only on read back — after the
-// definition has been hashed and stored.
+// Closed scoring vocabulary: no subtype names a discipline concept (a landing table is a LookupTerm over a distance metric).
+// The `$kind` discriminator is hand-written: one that shadows a real property emits both keys and fails only on read back.
 
 using System.Collections.Immutable;
 using System.Text.Json.Serialization;
@@ -51,19 +39,8 @@ public sealed record MetricDefinition
     public Rounding? Precision { get; init; }
 
     /// <summary>
-    /// The value this metric's measurement resolves to when the flight records
-    /// none (and no amendment overrides it) — the class-declared absence
-    /// semantics, kanban/completed/metric-absence-semantics.md WI-1. Absence
-    /// is informative: contest officials record exceptions, not compliance, so
-    /// a clean flight carries only its observed quantities and a metric the
-    /// class marks assumed resolves to the assumption. Explicit capture always
-    /// wins — a recorded value (or amendment) is an observation and displaces
-    /// the assumption; ABSENCE is the only trigger. Null means the task
-    /// declares no assumption: an uncaptured declared metric then yields a
-    /// <c>FlightResultState.Pending</c> flight result, never an error —
-    /// missing measurements are never tier 3.
-    /// Serialises as the same MeasuredValue shape the predicates' rightValue
-    /// uses (a plain record — nothing polymorphic, no $kind of its own).
+    /// The value the metric resolves to when the flight records none and no amendment overrides it; a recorded value wins.
+    /// Null means no assumption: an uncaptured declared metric yields a Pending flight result, never an error.
     /// </summary>
     public MeasuredValue? WhenNotRecorded { get; init; }
 
@@ -78,11 +55,8 @@ public sealed record MetricDefinition
 // ------------------------------------------------------------ flight selection
 
 /// <summary>
-/// Seven kinds, and the kind IS the type. `last` and `all` carry no operand
-/// at all; `single`
-/// is for the task the rules allow exactly one attempt at — one flight per
-/// round, period (as against `last`, which selects the final flight of many);
-/// `ladder` is for a task whose target rises only when reached.
+/// `single` is exactly one attempt per round (unlike `last`, the final flight of many); `ladder` has a target that rises
+/// only when reached. `last` and `all` carry no operand.
 /// </summary>
 [JsonPolymorphic(TypeDiscriminatorPropertyName = "$kind")]
 [JsonDerivedType(typeof(LastFlight), "last")]
@@ -100,13 +74,8 @@ public abstract record FlightSelection
 public sealed record LastFlight : FlightSelection;
 
 /// <summary>
-/// Exactly one scoring flight: the task's rules allow a single attempt per
-/// round (F5J 5.5.11.5 b "only one attempt at each flight", F3F.1.5 "one (1)
-/// attempt on each flight", NZ.3.6(a) "only one official flight per round",
-/// F3K.11.12 one launch). Singularity is enforced at capture by
-/// <c>TaskTiming.MaxLaunches = 1</c> and at adoption by check 25, so scoring
-/// sees one complete flight; the distinction from <see cref="LastFlight"/>
-/// is declarative — which rule the class states — not a different number.
+/// One attempt per round (F5J 5.5.11.5 b "only one attempt at each flight", F3F.1.5, NZ.3.6(a), F3K.11.12 one launch).
+/// Capture enforces one launch, so it differs from <see cref="LastFlight"/> only in which rule the class states.
 /// </summary>
 public sealed record SingleFlight : FlightSelection;
 
@@ -119,28 +88,16 @@ public sealed record BestNFlights : FlightSelection
     public required int Count { get; init; }
 
     /// <summary>
-    /// Null ranks the candidates by SCORE (F3K.11.5, Poker: an achieved target
-    /// credits the target, so score is the only ordering that means anything).
-    /// Set, it ranks by that metric's raw value — F3K.11.8 assigns targets to
-    /// the four longest FLIGHTS, and no flight has a score until a target has
-    /// been assigned to it, so ranking by score there is circular.
+    /// Null ranks by SCORE (F3K.11.5, Poker: an achieved target credits the target). Set, it ranks by that metric's raw value:
+    /// F3K.11.8 assigns targets to the four longest flights, so ranking those by score would be circular.
     /// </summary>
     public string? RankByMetric { get; init; }
 
     public TargetAssignment Targets { get; init; } = TargetAssignment.None;
 
     /// <summary>
-    /// In the UNITS OF THE METRIC the score term consumes, not points. Each
-    /// selected flight's metric is clamped to its assigned target.
-    /// <para>
-    /// Under <see cref="TargetAssignment.AnyOrder"/> the pairing is by RANK, not
-    /// by index: the longest flight takes the LARGEST target and so down.
-    /// The list is written ascending while the ranking descends,
-    /// so pairing rank <c>i</c> with <c>TargetValues[i]</c> — which is what
-    /// <see cref="ExactlyNInOrder"/> does, and the natural reading of an
-    /// index-aligned array — scores F3K Task H's worked example at 333 where
-    /// `F3K.11.8` states 569.
-    /// </para>
+    /// In the units of the metric the score term consumes, not points; each flight's metric is clamped to its target.
+    /// Under AnyOrder the longest scoring flight takes the largest target; index pairing would give 333 where F3K.11.8 states 569.
     /// </summary>
     public ImmutableArray<decimal> TargetValues { get; init; } = [];
 }
@@ -159,11 +116,8 @@ public sealed record ExactlyNInOrder : FlightSelection
 }
 
 /// <summary>
-/// Flights read in capture order against a target that starts at
-/// <see cref="StartTarget"/> and rises by <see cref="Step"/> only when a flight
-/// reaches it; a reaching flight is selected and scores the target, a miss is
-/// not selected, and selection stops after <see cref="Count"/> flights. Targets
-/// are in the units of the scored metric.
+/// Flights are read in capture order against a target from <see cref="StartTarget"/> that rises by <see cref="Step"/> only
+/// when reached: a reaching flight is selected and scores the target, a miss is not; selection stops after Count flights.
 /// </summary>
 public sealed record LadderFlights : FlightSelection
 {
@@ -177,10 +131,8 @@ public sealed record LadderFlights : FlightSelection
 // ------------------------------------------------------------------ predicates
 
 /// <summary>
-/// Three subtypes, so "exactly one of {leaf comparison, recordedness, allOf}
-/// is populated" is unrepresentable rather than checked at adoption. There is
-/// still no anyOf: every multi-condition site in the eleven definitions is a
-/// conjunction, and disjunction is readmitted with the first rule that cites it.
+/// Three subtypes make "exactly one of leaf comparison, recordedness, allOf" unrepresentable rather than checked.
+/// There is no anyOf: every multi-condition site is a conjunction.
 /// </summary>
 [JsonPolymorphic(TypeDiscriminatorPropertyName = "$kind")]
 [JsonDerivedType(typeof(Comparison), "comparison")]
@@ -209,7 +161,10 @@ public sealed record AllOf : Predicate
     public required ImmutableArray<Predicate> Children { get; init; }
 }
 
-/// <summary>Presence-gated validity (kanban/completed/add-recorded-predicate.md): true iff the flight's measurements carry the named metric — the rule's subject is the RECORDEDNESS of an observation, not a value (5.5.11.7 e "the AMRT does not record any Start Height data"). Wire shape: { "$kind": "isRecorded", "metricRef": "startHeight" }. Legal only inside flightValidWhen (adoption check 23).</summary>
+/// <summary>
+/// True iff the flight's measurements carry the named metric (5.5.11.7 e "the AMRT does not record any Start Height data").
+/// Legal only inside flightValidWhen.
+/// </summary>
 public sealed record IsRecorded : Predicate
 {
     public required string MetricRef { get; init; }
@@ -218,9 +173,8 @@ public sealed record IsRecorded : Predicate
 // ---------------------------------------------------------------- score terms
 
 /// <summary>
-/// Bands are CUMULATIVE and are evaluated over (metric − PiecewiseTerm.origin):
-/// 1 pt/s to 600 s then −1 pt/s scores 599 at 601 s. From/To null are
-/// unbounded below / above. Both accept a ParameterRef.
+/// Bands are CUMULATIVE over (metric − PiecewiseTerm.origin): 1 pt/s to 600 s then −1 pt/s scores 599 at 601 s.
+/// From/To null are unbounded below/above; both accept a ParameterRef.
 /// </summary>
 public sealed record Band(NumberOrParam? From, NumberOrParam? To, decimal RatePerUnit);
 
@@ -228,11 +182,8 @@ public sealed record Band(NumberOrParam? From, NumberOrParam? To, decimal RatePe
 public sealed record LookupRow(decimal? UpTo, decimal Points);
 
 /// <summary>
-/// Five kinds with disjoint payloads. The base is ATTRIBUTE-FREE: the stage a
-/// term lands at is a property of the LIST that holds it, not of the term — see
-/// TaskDefinition's two term lists. It was an `applyAt` on this class, and a
-/// nested then/else branch then carried a stage it could not vary independently
-/// of its parent (40 of F5K's 84 sites).
+/// Five kinds with disjoint payloads. The base is attribute-free: the stage a term lands at belongs to the list holding it,
+/// so a nested then/else branch can vary it independently of its parent.
 /// </summary>
 [JsonPolymorphic(TypeDiscriminatorPropertyName = "$kind")]
 [JsonDerivedType(typeof(RateTerm), "rate")]
@@ -300,9 +251,7 @@ public sealed record TaskTiming
     public required WorkingTimeKind Kind { get; init; }
 
     /// <summary>
-    /// Populated if and only if Kind is Fixed. Under UntilAllFlightsComplete the
-    /// working time is not a class datum at all — the round ends when the last
-    /// flight does. Seconds.
+    /// Populated iff Kind is Fixed; under UntilAllFlightsComplete the round ends when the last flight does. Seconds.
     /// </summary>
     public NumberOrParam? WorkingTime { get; init; }
 
@@ -314,10 +263,8 @@ public sealed record TaskTiming
 }
 
 /// <summary>
-/// Optional on a Task, and ABSENT IS NOT THE SAME STATEMENT AS a parameterised
-/// minPerGroup: absent says the class does not GROUP-SCORE at all, where a
-/// ParameterRef says it does and only the size is open. `minPerGroup 1` is a
-/// fabricated rule and also tells the draw a group of one is an acceptable split.
+/// Optional: absent says the class does not group-score at all, where a parameterised minPerGroup leaves only the size open.
+/// `minPerGroup 1` would be a fabricated rule and would tell the draw a group of one is acceptable.
 /// </summary>
 public sealed record GroupConstraint
 {
@@ -327,25 +274,15 @@ public sealed record GroupConstraint
     public int? MinValidResults { get; init; }
 
     /// <summary>
-    /// The rulebook modal verb behind <see cref="MinPerGroup"/> —
-    /// kanban/completed/should-level-minima-warn-dont-refuse.md WI-1. Null
-    /// (absent) is <see cref="MinEnforcement.Shall"/>: today's hard refusal,
-    /// so every existing payload and seed behaves exactly as before (NFR-2
-    /// additive-only; WhenWritingNull omits it from canonical JSON). A class
-    /// author states <see cref="MinEnforcement.Should"/> beside the number
-    /// with the rulebook citation (e.g. F5J 5.5.11.8.1 a) "should"), which WI-2
-    /// honours as prescribe-with-warning via the resolved hardness. The datum
-    /// lives on the constraint, never on the parameter: a ParameterRef minimum
-    /// inherits the class's hardness when resolved.
+    /// The rulebook modal verb behind <see cref="MinPerGroup"/>; null is Shall (hard refusal), Should warns (F5J 5.5.11.8.1 a "should").
+    /// Held on the constraint, not the parameter: a ParameterRef minimum inherits the class's hardness when resolved.
     /// </summary>
     public MinEnforcement? MinEnforcement { get; init; }
 }
 
 /// <summary>
-/// Optional on a Task. Absent means the task does not normalise at all:
-/// the raw score IS the task result and rounds aggregate raw points. There is no
-/// normalisation that leaves scores unchanged, so absence is the only truthful
-/// encoding of a class that does not normalise.
+/// Optional: absent means the task does not normalise and rounds aggregate raw points.
+/// No normalisation leaves scores unchanged, so absence is the only truthful encoding.
 /// </summary>
 public sealed record Normalisation
 {

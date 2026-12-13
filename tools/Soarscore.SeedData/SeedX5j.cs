@@ -1,14 +1,5 @@
-// NZ Class X5J — Unlimited electric-powered sailplane
-// Rule refs: NZMAA Flying Rules, Section 5: Soaring, October 2024 Rev 3.0
-//            (NZ.7.6, plus NZ.4.13 and its 75 m flight cancellation at
-//            NZ.4.13(c), NZ.3.6)
-//
-// Four flights, each a 10-minute working time flown as motor run then glide,
-// scored one point per glide second plus an Electric Precision landing bonus,
-// all four summed raw. The class is always flown in decentralised (NDC) style —
-// the rulebook class as written IS that format — so there is no separate NDC
-// twin here (contrast Class M's NZ.7.4 / NZ.7.4(h) pair, two definitions for
-// one rulebook class). This is the one definition.
+// NZ Class X5J (NZ.7.6, NZ.4.13, NZ.4.13(c), NZ.3.6): four 10-minute flights,
+// glide seconds plus landing bonus, summed raw. The NDC format itself, unlike NZ.7.4 / NZ.7.4(h).
 
 using Soarscore.Domain.PublishedClassDefinition;
 
@@ -22,22 +13,17 @@ internal static class SeedX5J
         Name = "Glide Duration",
         Metrics =
         [
-            // glideTime and landingDistance are the demanded observations
-            // (NZ.7.6(c)(iii)/(iv), NZ.4.13) — no assumption. motorRestartRunTime's
-            // content exists ONLY when the NZ.7.6(c)(vii) restart exception occurred
-            // (no restart ⇒ no run times to record), so its absence resolves to 0;
-            // the other flags are that clause's and NZ.4.13(c)'s recorded EXCEPTIONS.
+            // glideTime and landingDistance are demanded (NZ.7.6(c)(iii)/(iv), NZ.4.13). A
+            // restart (NZ.7.6(c)(vii)) alone records run time, so absent is 0; flags are exceptions.
             Metric.Number("glideTime", "s", RoundingMode.Truncate, 1, duration: true),              // NZ.7.6(c)(iii)/(iv) — glide only, motor run excluded;
-                                                                                //   no precision stated (chosen, not cited): Truncate/1 s
-                                                                                //   is CHOSEN here, not cited
+                                                                                //   precision unstated: Truncate/1 s is chosen
             Metric.Number("motorRestartRunTime", "s", RoundingMode.Truncate, 1,
                 whenNotRecorded: 0),                                           // NZ.7.6(c)(vii) "subsequent run times" — only a restart creates
                                                                                 //   any; absence ⇒ no restart ⇒ nothing to deduct
             Metric.Flag("motorRestarted", whenNotRecorded: false),                  // NZ.7.6(c)(vii) — the restart (and its landing-points forfeit) is
                                                                                 //   what is recorded; absence ⇒ no restart
-            Metric.Flag("airborneAtRoundEnd", whenNotRecorded: false),              // NZ.7.6(c)(vi) — the still-airborne-at-round-end ruling
-                                                                                //   (watch stops, no landing points) is what is recorded;
-                                                                                //   absence ⇒ landed within the round. Name matches Class P's idiom
+            Metric.Flag("airborneAtRoundEnd", whenNotRecorded: false),              // NZ.7.6(c)(vi) — still airborne at round end
+                                                                                //   (watch stops, no landing points); absence means landed within the round
             Metric.Flag("landedWithin75m", whenNotRecorded: true),                  // NZ.4.13(c) — the outside-75m cancellation is what is recorded;
                                                                                 //   absence ⇒ within
             Metric.Number("landingDistance", "m", RoundingMode.Ceiling, 1),         // NZ.4.13 "rounded to the next full metre"
@@ -50,28 +36,17 @@ internal static class SeedX5J
                                                                                //   the 4 flights are the 4 rounds (NZ.7.6(c)(i))
             MaxLaunches = 1,
         },
-        // no preparationTime: NZ.7.6 states none
-
-        // no group: NZ.7.6 states no groups, so nothing in this task reads the
-        //   group — an absent Group says the class does not group-score.
-        // NO normalise. NZ.7.6(c)(i): the 4 flights "are summed to get the
-        //   contest score" — raw, no normalisation anywhere, so the landing
-        //   bonus belongs in the raw score (contrast Class M's normalised parent).
+        // no preparationTime, group or normalise: NZ.7.6 states none, and NZ.7.6(c)(i)'s
+        // 4 flights "are summed", so the landing bonus is in the raw score.
 
         FlightValidWhen = Predicate.Is("landedWithin75m", true),                       // NZ.4.13(c)
         Score =
         [
-            // No cap and no over-time rest band: NZ.7.6(c)(vi) stops the
-            //   flight watch at the end of working time, so glideTime can never
-            //   exceed the window procedurally. Contrast Class M's Rest(-1) —
-            //   NZ.7.4(b)(xiv) states that deduction; NZ.7.6 states nothing
-            //   beyond the watch stop.
-            ScoreTerm.Rate("glideTime", 1),                                            // NZ.7.6(c)(iv) "one point for each second flown on
-                                                                               //   the glide … up to the end of the 10 minute
-                                                                               //   working time"
+            // No cap or over-time band: NZ.7.6(c)(vi) stops the watch at the end of working
+            // time. NZ.7.4(b)(xiv) states a deduction for Class M; NZ.7.6 states none.
+            ScoreTerm.Rate("glideTime", 1),                                            // NZ.7.6(c)(iv) "one point for each second flown on the glide"
 
-            // Unconditional: the metric is 0 when the motor was never
-            //   restarted, so this term only bites on a restart.
+            // Unconditional: the metric is 0 without a motor restart.
             ScoreTerm.Rate("motorRestartRunTime", -1),                                 // NZ.7.6(c)(vii) "deducted from the glide score at
                                                                                //   1 point per second"
 
@@ -108,12 +83,7 @@ internal static class SeedX5J
                 label: "Re-flight group minimum",
                 description: "Minimum pilots for a re-flight group (NZ.7.6 states no minimum; CD decides)."),                                      // NZ.7.6 states no minimum for a re-flight group,
         ],                                                                     //   as Class M
-
-        // NZ.7.6 is SILENT on re-flights — neither entitlement nor prohibition.
-        //   That is the silence case, distinct from Class M's stated
-        //   entitlement (NZ.7.4(f)(xii)) and Classes N/P's stated prohibition
-        //   (NZ.7.5(i) / NZ.7.7(e)(viii)). The ruling fields stay Undefined —
-        //   a ruling is required before a re-flight can be scored.
+        // Silent on re-flights (cf. NZ.7.4(f)(xii), NZ.7.5(i), NZ.7.7(e)(viii)): needs a ruling.
         Reflight = new()
         {
             EntitledScores = ReflightSelection.UndefinedRequiresRuling,         // NZ.7.6 silence
@@ -121,9 +91,8 @@ internal static class SeedX5J
             MinNewGroupSize = NumberOrParam.Param("minNewGroup"),               // as Class M
         },
 
-        // every consequence NZ.7.6(c) itself states is derived from something
-        //   measured (a motor restart is a score term above), so the only
-        //   penalty is the general one
+        // A motor restart under NZ.7.6(c) is scored as a term, so the only penalty is the
+        // general one.
         Penalties =
         [
             new() { InfractionType = "lostPart", Effects = [new(PenaltyEffect.ZeroFlight)] },   // NZ.3.7(a)(ii) a part lost in launch or flight annuls the flight
@@ -146,29 +115,13 @@ internal static class SeedX5J
                     MaxRounds = 4,                                              // NZ.7.6(c)(i) "A Contest consists of 4 flights"
                 },
                 Validity = new() { MinRounds = 4 },                             // NZ.7.6(c)(i)
-                // no drop: NZ.7.6(c)(i) "all count"
-                // no tie-breaking: the NZ rules state none anywhere
-                //   (docs/rules/nz/00-nz-general-rules.md:117), and Pete's
-                //   2026-09-04 ruling fixes what that silence left open:
-                //   ties are never broken — equal places ("1st equal") at
-                //   every placing
+                // no drop ("all count"); no tie-break stated, owner ruling: ties stand equal
                 TieBreaks = [new EqualPlaces()],                               // Pete 2026-09-04: ties stand equal, every placing
-                                                                               //   encoding: kanban/completed/tie-break-policy-in-class-definition.md
                 Tasks = [TaskD],
             },
         ],
     };
 
     // ---- arithmetic check --------------------------------------------------
-    // NZ.7.6(d) states the per-flight maximum: "could be 600 seconds, less run
-    //   time, plus 50 landing points" — e.g. 635 with a 15 s motor run. With a
-    //   zero run that is 600 + 50 = 650 per flight, per the score block above.
-    //   The bound is procedural, not encoded: NZ.7.6(c)(vi) stops the
-    //   flight watch at the end of working time, so glideTime can never exceed
-    //   600 less the run time already elapsed off the same watch.
-    // Contest max: 4 x 650 = 2600 (NZ.7.6(c)(i) — all four flights count, no
-    //   discard, no normalisation to rescale it).
-    // Any evaluator that does not produce 2600 for four perfect flights has
-    // either normalised something, applied a discard, or awarded a landing the
-    //   rules forfeit.
+    // NZ.7.6(d) "600 seconds, less run time, plus 50 landing points": 4 x 650 = 2600.
 }

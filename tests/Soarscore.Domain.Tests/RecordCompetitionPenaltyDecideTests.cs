@@ -9,15 +9,8 @@ using Xunit;
 
 namespace Soarscore.Domain.Tests;
 
-/// <summary>
-/// <para>Decide-function tests for <see cref="Competition.RecordPenalty"/> —
-/// kanban/completed/annul-and-penalise-the-second-entry-thread.md WI-4. One
-/// example per defect code plus the happy path, seeded by folding
-/// CompetitionCreated → CompetitorRegistered → PhaseDrawn (the same pattern
-/// CompetitionDecideTests.cs uses). The adopted F5K definition declares
-/// safetyZone (DeductPoints 300) — the canonical Competition-scoped penalty.</para>
-/// <para>Home to the penalty append-only invariant P3 (Competition half).</para>
-/// </summary>
+/// <summary>Decide tests for <see cref="Competition.RecordPenalty"/>: each defect code and the happy path,
+/// plus the Competition half of the penalty append-only invariant P3.</summary>
 public class RecordCompetitionPenaltyDecideTests
 {
     private static readonly DateTimeOffset Now = new(2026, 8, 9, 9, 0, 0, TimeSpan.Zero);
@@ -99,15 +92,8 @@ public class RecordCompetitionPenaltyDecideTests
         return (competition, competitor.Id);
     }
 
-    // ------------------------------------------------- WI-3, D-A3 (write side)
-    // Zero*-anchoring: every zeroing clause in the rule corpus names its round
-    // (F3K.1.2, F3K.4.1, F3B.2.2 p), so a Zero*-carrying record without a
-    // task-round coordinate is incomplete data — refused at record time with
-    // recordPenalty.zeroEffectRequiresTaskRound, completing the payload rather
-    // than refusing the scope (D-A3:
-    // kanban/completed/aggregated-scoped-zero-effects-and-entry-scoped-disqualify-no-op.md#wi-3).
-    // nonConformingWinch (F3B.2.2 p, ZeroFlight + DeductPoints 1000) is the
-    // corpus's own Zero*-carrying definition.
+    // Zeroing rules name their round (F3K.1.2, F3K.4.1, F3B.2.2 p), so a Zero* record without a
+    // task-round is refused: recordPenalty.zeroEffectRequiresTaskRound.
 
     [Fact]
     public void RecordPenalty_with_a_zero_carrying_definition_and_no_task_round_fails_with_a_stable_code()
@@ -292,14 +278,10 @@ public class RecordCompetitionPenaltyDecideTests
         });
     }
 
-    // =============================================== WI-1 scope gate (permitted-scopes-on-penalty-definitions.md#wi-1)
-    // A definition may declare PermittedScopes; a record outside them is refused
-    // with recordPenalty.scopeNotAllowed. Only the aggregate-legal scopes
-    // (TaskRound/Competition) are reachable here — a Flight/Entry-scoped record
-    // against a Competition reports recordPenalty.wrongScope first (D-2).
+    // =============================================== scope gate
+    // Outside PermittedScopes is refused (scopeNotAllowed); wrongScope is checked first.
 
-    /// <summary>A minimal one-penalty definition (ReflightScoringTests' fixture shape)
-    /// carrying <paramref name="permittedScopes"/> and optional Zero effect.</summary>
+    /// <summary>A one-penalty definition with <paramref name="permittedScopes"/> and an optional Zero effect.</summary>
     private static ClassDefinition MakeDefinition(
         ImmutableArray<PenaltyScope>? permittedScopes, bool withZeroEffect = false) =>
         new()
@@ -386,10 +368,8 @@ public class RecordCompetitionPenaltyDecideTests
         result.Code.Should().Be("recordPenalty.scopeNotAllowed");
     }
 
-    // P-ScopeGate (Competition half): over the two aggregate-legal scopes and
-    // permitted sets {null, [TaskRound], [Competition], [TaskRound, Competition]},
-    // a record succeeds IFF the definition's PermittedScopes is null or contains
-    // the recorded scope.
+    // P-ScopeGate (Competition half): a record succeeds iff PermittedScopes is null
+    // or contains its scope.
     [Fact]
     public void P_ScopeGate_success_iff_permitted_scopes_is_null_or_contains_the_recorded_scope()
     {

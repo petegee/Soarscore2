@@ -8,27 +8,14 @@ using Xunit;
 
 namespace Soarscore.Domain.Tests;
 
-/// <summary>
-/// Decide-function tests for <see cref="Competition.AssignGroupSpots"/> —
-/// kanban/completed/lane-assignment.md WI-6 (Stage 1). One fact per defect
-/// code (all nine, asserted by stable code) plus the happy paths, mirroring
-/// AppendReflightGroupDecideTests's style. The draw itself is bypassed — F3K
-/// is ChooseFromCatalogue and DrawPhase is not needed for the decide checks —
-/// so the Phase/Round/TaskRound/Group shape is hand-built directly; the
-/// reject-draw lifecycle test uses the real DrawPhase/RejectDraw decide
-/// functions for the redraw half. The class is the real F3K corpus one; the
-/// rules check (fai-rules, 2026-08-31) found no per-class variation in spot
-/// data shape, so the class under the rules is irrelevant to these checks.
-/// </summary>
+/// <summary>Decide tests for <see cref="Competition.AssignGroupSpots"/>: one per defect code
+/// plus happy paths, on hand-built F3K shapes; redraw uses the real decides.</summary>
 public class GroupSpotsDecideTests
 {
     private static readonly DateTimeOffset At = new(2026, 3, 14, 9, 0, 0, TimeSpan.Zero);
 
-    /// <summary>
-    /// F3K, <paramref name="competitorCount"/> registered competitors, one
-    /// hand-built task-round (ordinal 1, task A) in the requested state, whose
-    /// first group holds the first <paramref name="groupSize"/> competitors.
-    /// </summary>
+    /// <summary>F3K with one hand-built task-round (task A) in the given state, whose first group
+    /// holds the first <paramref name="groupSize"/> of <paramref name="competitorCount"/>.</summary>
     private static (Competition Competition, ImmutableArray<CompetitorId> Competitors, GroupId GroupRef)
         BuildDrawnCompetition(
             int competitorCount = 8,
@@ -102,9 +89,8 @@ public class GroupSpotsDecideTests
     [Fact]
     public void Complete_InProgress_and_Drawn_task_rounds_all_accept_assignments()
     {
-        // The AppendReflightGroup precedent — annulment is the only state gate
-        // (D3): spots are operational configuration, assignable while the
-        // round lives.
+        // Annulment is the only state gate: spots are operational
+        // configuration, assignable while the round lives.
         foreach (var state in new[]
                  {
                      TaskRoundState.Drawn,
@@ -161,9 +147,8 @@ public class GroupSpotsDecideTests
         var (competition, competitors, groupRef) = BuildDrawnCompetition();
         competition = competition.Apply(competition.WithdrawCompetitor(competitors[0], At).Value);
 
-        // The withdrawn id is still drawn into the group — live membership is
-        // the decide function's derivation (drawn ∧ ¬withdrawn), not the
-        // caller's.
+        // The withdrawn id is still drawn into the group: the decide derives
+        // live membership as drawn and not withdrawn.
         var result = competition.AssignGroupSpots(
             0, 1, 1, groupRef, Coverage(competitors), At);
 
@@ -239,9 +224,8 @@ public class GroupSpotsDecideTests
     {
         var (competition, competitors, groupRef) = BuildDrawnCompetition();
 
-        // Distinct positive integers, deliberately non-contiguous (D1: a
-        // broken lane skipped is the ordinary case), in a scrambled order —
-        // the fold must store them as given, no reordering.
+        // Distinct but non-contiguous and scrambled (a broken lane skipped is
+        // ordinary): the fold stores them as given.
         var commanded = new List<GroupSpot>
         {
             new(competitors[0], 3),
@@ -332,9 +316,8 @@ public class GroupSpotsDecideTests
 
         competition.Phases.Should().BeEmpty();
 
-        // Redraw: eligible field still ≥ F3K's minPerGroup (5), so the draw
-        // succeeds and mints fresh groups — which start unassigned (D3's
-        // dies-with-the-draw claim, asserted concretely).
+        // The field stays at or above F3K's minPerGroup (5), so the redraw
+        // succeeds and its fresh groups start unassigned.
         var redrawn = competition.DrawPhase(1, ["A"], At);
         redrawn.IsSuccess.Should().BeTrue(redrawn.Code ?? "redraw succeeded");
         competition = competition.Apply(redrawn.Value);

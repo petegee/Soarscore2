@@ -3,21 +3,12 @@ using AwesomeAssertions;
 
 namespace Soarscore.Acceptance.Tests.Support.Gliderscore;
 
-/// <summary>
-/// The assertions every registry-driven replay makes, one set per mode. Each
-/// failure message leads with <c>&lt;slug&gt; / &lt;mode&gt;[ / &lt;seed&gt;]</c>
-/// so a red run names its fixture; the comparator's diff table names grain and
-/// cell. What a mode asserts is read from its registry entry, never from the
-/// fixture's identity.
-/// </summary>
+/// <summary>The assertions every registry-driven replay makes, per mode. What a mode asserts comes
+/// from its registry entry, never the fixture's identity; failures lead with slug and mode.</summary>
 public static partial class ReplayVerdict
 {
-    // The ledger citation tokens: D1-D6 (arithmetic divergences), trap 3
-    // (GS's secondary ladder key), R1 (binary64 double-sum artefacts in GS's
-    // persisted raw), T1 (a team method the MVP does not have) and A1 (a
-    // persisted GS cell that GS's own arithmetic over the same inputs does not
-    // reproduce: a stale rounding grid, an un-normalised cell). A ledgered
-    // reason must cite one.
+    // Citation tokens: D1-D6 arithmetic, trap 3 ladder key, R1 binary64 artefact, T1 team method
+    // the MVP lacks, A1 a GS cell its own arithmetic cannot reproduce. A reason must cite one.
     [GeneratedRegex(@"\bD[1-6]\b|\btrap\s*3\b|\bR1\b|\bT1\b|\bA1\b", RegexOptions.IgnoreCase)]
     private static partial Regex TriageCitationPattern { get; }
 
@@ -144,10 +135,8 @@ public static partial class ReplayVerdict
             $"{who}: {LedgerGate.ScopeBreakExplanation(fixture, report.LedgerScopeBreaks)}");
     }
 
-    // Every fixture declares its snapshot scope and every result field's
-    // availability, populates every available field over the full ranked
-    // population, and the complete-result grains (total, pre-drop, penalty,
-    // discards — riding the ranking remainder) are empty.
+    // Complete result: scope and availability declared, every available field populated for all
+    // ranked pilots, and no total, pre-drop, penalty or discard differences.
     private static void AssertCompleteResultOracle(GliderscoreFixture fixture, ComparisonReport report, string who)
     {
         var oracle = fixture.ExpectedResult;
@@ -247,9 +236,7 @@ public static partial class ReplayVerdict
             ledger.TriagedDifferences.Should().NotBeEmpty($"{who}: a pair's ledger carries its triaged set.");
         }
 
-        // Triage kinds 1 (local variation) and 2 (seed-class authoring gap)
-        // are the differences a ledger may hold; kind 3 (engine divergence)
-        // is a defect that escalates.
+        // A ledger may hold local variation or seed-class gaps; an engine divergence is a defect.
         var uncited = ledger.TriagedDifferences
             .Where(e => e.TriageKind is not (1 or 2) || string.IsNullOrWhiteSpace(e.Citation))
             .ToList();

@@ -1,15 +1,5 @@
-// NZ F3K — RC Hand-Launch Gliders, GliderScore task table
-// Rule refs: FAI Sporting Code Volume F3 Soaring 2025 ed.2 (F3K.x) for every
-//            task whose arithmetic is FAI's.
-//
-// NZ club practice as GliderScore implements it, not a rulebook class: its task
-// codes are GliderScore's (A(1), B(2), C(3) ...). Each task is the FAI F3K task of
-// that letter with the window, cap or launch count GliderScore states, written as
-// a literal. Two tasks are GliderScore's own: the ladder D and the five-flight
-// poker E. Everything else (metrics, penalties, reflight, normalisation, drop,
-// tie-breaks) is carried from the FAI F3K class; GliderScore's own settings for
-// these are per-competition and may differ.
-// Not carried: the user tasks U10 and U15, and the no-task placeholder X.
+// NZ F3K, GliderScore's task table (club practice): FAI F3K tasks (F3K.x) with its
+// windows and caps, its own D ladder and E poker; U10, U15 and X are not carried.
 
 using System.Collections.Immutable;
 using Soarscore.Domain.PublishedClassDefinition;

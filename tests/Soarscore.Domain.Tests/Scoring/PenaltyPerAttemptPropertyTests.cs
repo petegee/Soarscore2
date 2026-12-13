@@ -7,16 +7,7 @@ using Xunit;
 
 namespace Soarscore.Domain.Tests.Scoring;
 
-/// <summary>
-/// Property tests for the per-attempt penalty invariants (WI-8).
-/// These tests express the seven named invariants from the Test Plan:
-/// kanban/completed/rem_penalty-exclusion-is-per-entry-not-per-attempt.md
-/// <para>
-/// NOTE: These tests require the contract commit (WI-1..WI-5) which adds
-/// FlightSequence to Penalty and RecordedPenalty. They will fail to compile
-/// until that commit is applied.
-/// </para>
-/// </summary>
+/// <summary>Property tests for the per-attempt penalty invariants.</summary>
 public class PenaltyPerAttemptPropertyTests
 {
     // ============================================================ Test vocabulary
@@ -45,11 +36,8 @@ public class PenaltyPerAttemptPropertyTests
             Effects = [new PenaltyEffectSpec(PenaltyEffect.DeductPoints, points)],
         };
 
-    // Base definitions for the generators:
-    // - "obj": safetyAreaObjectContact, 100 pts, OncePerAttempt, group "safety"
-    // - "person": safetyAreaPersonContact, 300 pts, OncePerAttempt, group "safety"
-    // - "launch": launchHeightExceeded, 50 pts, PerOccurrence, no group
-    // - "card": unsignedScoreCard, ZeroRound, OncePerAttempt, group "admin" (Entry-scoped)
+    // obj 100 and person 300 (OncePerAttempt, "safety"), launch 50 (PerOccurrence),
+    // card ZeroRound (OncePerAttempt, "admin", Entry-scoped).
     private static readonly ImmutableArray<PenaltyDefinition> PerAttemptDefinitions =
     [
         DeductWithGroups("obj", 100m, PenaltyAccrual.OncePerAttempt, "safety"),
@@ -89,15 +77,10 @@ public class PenaltyPerAttemptPropertyTests
 
 
     // ============================================================ Invariant 1: OncePerAttemptPerFlightAttempt
-    // A OncePerAttempt definition with points P charged on N distinct flight attempts
-    // yields total deduction N × P. (F3K.4.3, F3J.2.4(c), F3B.1.10(b), NZ.7.8(q))
+    // F3K.4.3, F3J.2.4(c), F3B.1.10(b), NZ.7.8(q): a OncePerAttempt definition charges points once per distinct flight attempt.
 
-    /// <summary>
-    /// P-OncePerAttemptPerFlightAttempt:
-    /// For any set of penalties, the total OncePerAttempt deduction equals
-    /// points × (number of distinct FlightSequences with that infraction type).
-    /// Entry-scoped (null FlightSequence) counts as one distinct "attempt".
-    /// </summary>
+    /// <summary>P-OncePerAttemptPerFlightAttempt: total is points times distinct FlightSequences;
+    /// Entry-scoped (null) counts as one attempt.</summary>
     [Fact]
     public void P_OncePerAttemptPerFlightAttempt_deduction_equals_points_times_distinct_flight_sequences()
     {
@@ -131,11 +114,7 @@ public class PenaltyPerAttemptPropertyTests
             var expectedDistinctSequences = sequences.Length + (entryScoped ? 1 : 0);
             var expectedDeduction = points * expectedDistinctSequences;
 
-            // Coverage visibility (CsCheck.Classify not available; using comments)
-            // if (sequences.Length == 1 && !entryScoped) "single-flight-no-entry"
-            // else if (sequences.Length == 1 && entryScoped) "single-flight-with-entry"
-            // else if (sequences.Length > 1 && !entryScoped) "multi-flight-no-entry"
-            // else "multi-flight-with-entry"
+            // CsCheck has no Classify, so single/multi-flight and with/without entry coverage is not counted.
 
             result.Deduction.Should().Be(expectedDeduction,
                 $"OncePerAttempt {type} on {expectedDistinctSequences} distinct sequences × {points} = {expectedDeduction}");
@@ -143,15 +122,9 @@ public class PenaltyPerAttemptPropertyTests
     }
 
     // ============================================================ Invariant 2: PerOccurrenceAcrossAllFlights
-    // A PerOccurrence definition with points P charged on N total occurrences
-    // (across any flights) yields total deduction N × P.
 
-    /// <summary>
-    /// P-PerOccurrenceAcrossAllFlights:
-    /// For PerOccurrence definitions, the total deduction equals points × total OccurrenceCount
-    /// summed across ALL flight sequences (and entry-scoped). FlightSequence is irrelevant
-    /// for PerOccurrence — it's a simple multiplier.
-    /// </summary>
+    /// <summary>P-PerOccurrenceAcrossAllFlights: the total is points times OccurrenceCount summed
+    /// over all flights and the entry; FlightSequence is irrelevant.</summary>
     [Fact]
     public void P_PerOccurrenceAcrossAllFlights_deduction_equals_points_times_total_occurrences()
     {
@@ -180,17 +153,9 @@ public class PenaltyPerAttemptPropertyTests
     }
 
     // ============================================================ Invariant 3: ExclusionGroupPerAttempt
-    // Within a single flight attempt, only the infraction type with the highest
-    // accrued deduction in each exclusion group survives; other types in that
-    // group are suppressed. A different attempt re-evaluates independently.
 
-    /// <summary>
-    /// P-ExclusionGroupPerAttempt:
-    /// Exclusion groups are resolved PER FLIGHT SEQUENCE. For each distinct
-    /// FlightSequence (including null for Entry-scoped), the highest-deduction
-    /// infraction in each group survives. Different flight sequences are
-    /// independent — obj on flight 1 and person on flight 2 both survive.
-    /// </summary>
+    /// <summary>P-ExclusionGroupPerAttempt: groups resolve per flight sequence (null for Entry scope), so
+    /// obj on flight 1 and person on flight 2 both survive.</summary>
     [Fact]
     public void P_ExclusionGroupPerAttempt_resolved_independently_per_flight_sequence()
     {
@@ -255,19 +220,9 @@ public class PenaltyPerAttemptPropertyTests
     }
 
     // ============================================================ Invariant 4: EntryScopedPenaltyUnaffected
-    // Entry-scoped penalties continue to accrue once per Entry (OncePerAttempt)
-    // or per occurrence (PerOccurrence), and participate in exclusion groups
-    // at the Entry level. Flight-scoped and Entry-scoped form independent
-    // exclusion-group scopes.
 
-    /// <summary>
-    /// P-EntryScopedPenaltyUnaffected:
-    /// Flight-scoped and Entry-scoped penalties of types in the same exclusion
-    /// group are evaluated INDEPENDENTLY. An Entry-scoped "card" (ZeroRound)
-    /// in group "admin" does not suppress or get suppressed by a Flight-scoped
-    /// penalty in group "admin" (if one existed). Currently no Flight-scoped
-    /// in "admin", but the independence principle holds.
-    /// </summary>
+    /// <summary>P-EntryScopedPenaltyUnaffected: Flight-scoped and Entry-scoped penalties
+    /// in one exclusion group are evaluated independently.</summary>
     [Fact]
     public void P_EntryScopedPenaltyUnaffected_flight_and_entry_scopes_independent_in_exclusion_groups()
     {
@@ -303,11 +258,8 @@ public class PenaltyPerAttemptPropertyTests
 
             var result = PenaltyEngine.ApplyAggregatePenalties(10000m, [.. penalties], mixedScopeDefinitions);
 
-            // Both should apply because they're in different scope buckets
-            // flightAdmin on flight X (group admin) → 200
-            // entryAdmin on Entry (group admin) → ZeroRound (no deduction, but flagged)
-            // Since ApplyAggregatePenalties only sums DeductPoints, ZeroRound doesn't add to deduction
-            // But the key invariant: flightAdmin is NOT suppressed by entryAdmin and vice versa
+            // Different scope buckets: flightAdmin and entryAdmin never suppress each other;
+            // entryAdmin's ZeroRound adds no deduction.
             var expectedDeduction = t.hasFlightAdmin ? 200m : 0m;
 
             // Coverage: $"flightAdmin-{t.hasFlightAdmin}-entryAdmin-{t.hasEntryAdmin}"
@@ -317,11 +269,7 @@ public class PenaltyPerAttemptPropertyTests
         });
     }
 
-    /// <summary>
-    /// P-EntryScopedOncePerAttemptIsPerEntry:
-    /// Entry-scoped OncePerAttempt penalties accrue exactly once per Entry,
-    /// regardless of how many flight sequences exist.
-    /// </summary>
+    /// <summary>P-EntryScopedOncePerAttemptIsPerEntry: accrues once per Entry however many flights exist.</summary>
     [Fact]
     public void P_EntryScopedOncePerAttemptIsPerEntry_accrues_once_regardless_of_flights()
     {
@@ -353,31 +301,11 @@ public class PenaltyPerAttemptPropertyTests
         });
     }
 
-    // ============================================================ Invariant 5: FlightSequenceRequiredForFlightScope
-    // Recording a Flight-scoped penalty without a valid FlightSequence is refused;
-    // recording an Entry-scoped penalty with a FlightSequence is refused.
+    // ============================================================ Invariants 5-6 (FlightSequence required and existing)
+    // Decide-level, covered in RecordEntryPenaltyDecideTests.
 
-    // NOTE: This invariant is tested at the decide-function level (Entry.RecordPenalty)
-    // in RecordEntryPenaltyDecideTests.cs. The property test here would be a duplicate.
-    // We verify it in the decide tests instead.
-
-    // ============================================================ Invariant 6: FlightSequenceMustExist
-    // FlightSequence on a Flight-scoped penalty must match a flight already
-    // opened on the Entry.
-
-    // NOTE: This is also a decide-function validation. Tested in RecordEntryPenaltyDecideTests.
-
-    // ============================================================ Invariant 7: NoDoubleCountAcrossScopes
-    // Flight-scoped and Entry-scoped penalties of the same infraction type are
-    // distinct groups; both can apply (per class definition).
-
-    /// <summary>
-    /// P-NoDoubleCountAcrossScopes:
-    /// The SAME infraction type declared with BOTH Flight and Entry scope
-    /// (PermittedScopes = [Flight, Entry]) forms two independent groups:
-    /// Flight-scoped accrues per flight attempt; Entry-scoped accrues per Entry.
-    /// Both deductions apply additively.
-    /// </summary>
+    /// <summary>P-NoDoubleCountAcrossScopes: one type permitted at Flight and Entry forms two independent
+    /// groups, and both deductions add.</summary>
     [Fact]
     public void P_NoDoubleCountAcrossScopes_same_infraction_type_both_scopes_apply_independently()
     {
@@ -420,18 +348,10 @@ public class PenaltyPerAttemptPropertyTests
         });
     }
 
-    // ============================================================ Additional property: Symmetry between raw and aggregate stages
-    // The raw stage (ApplyRawPenalties) and aggregate stage (ApplyAggregatePenalties)
-    // share the same Accrue + ResolveExclusion path. They must stay in lockstep
-    // modulo the ≥0 floor on the raw stage.
+    // ============================================================ Raw and aggregate stage symmetry
 
-    /// <summary>
-    /// P-PerAttemptRawSymmetry:
-    /// For the same recorded penalties and definitions, ApplyRawPenalties's
-    /// surviving deduction equals ApplyAggregatePenalties.Deduction modulo the
-    /// ≥0 floor. This extends P-RawSymmetry from PenaltyEnginePropertyTests
-    /// to the per-attempt grouping semantics.
-    /// </summary>
+    /// <summary>P-PerAttemptRawSymmetry: the raw stage's deduction equals the aggregate stage's,
+    /// except for the floor at zero, with per-attempt grouping.</summary>
     [Fact]
     public void P_PerAttemptRawSymmetry_raw_stage_deduction_matches_aggregate_modulo_floor()
     {
@@ -458,11 +378,7 @@ public class PenaltyPerAttemptPropertyTests
         });
     }
 
-    /// <summary>
-    /// P-PerAttemptOrderIndependence:
-    /// The resulting TaskResult/PenaltyApplication is invariant under any
-    /// permutation of the recorded Penalty records — the single-pass guarantee.
-    /// </summary>
+    /// <summary>P-PerAttemptOrderIndependence: the result is invariant under any permutation of the records.</summary>
     [Fact]
     public void P_PerAttemptOrderIndependence_result_invariant_under_penalty_record_permutation()
     {

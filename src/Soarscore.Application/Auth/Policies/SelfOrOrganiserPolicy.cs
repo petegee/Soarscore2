@@ -1,11 +1,5 @@
-// authentication-and-authorisation.md WI-5 — self-service for one's own
-// record, organiser for anyone's (§Per-command policy table's S kind: the
-// person commands). "Requires an authenticated principal" takes D10's step-1
-// shape: an unauthenticated caller is a 401, never a 403. Self is the
-// principal's PersonId — D2-resolved from the read model, never a token
-// claim — equal to the command's PersonRef; an authenticated-but-unlinked
-// identity has no PersonId, so the self-half can never match it and only the
-// organiser half can still pass.
+// Own record or organiser: 401 when unauthenticated. Self is the read-model PersonId, so an
+// unlinked identity can pass only as organiser.
 
 using Soarscore.Domain.People;
 

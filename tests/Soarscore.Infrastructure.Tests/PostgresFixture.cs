@@ -1,17 +1,5 @@
-// The Marten/PostgreSQL fixture — WI-9 (kanban/completed/command-side-steel-thread-plan.md),
-// generalised to IStoreFixture by kanban/completed/multi-backend-deployment.md
-// WI-6. A real PostgreSQL container wired up exactly the way
-// AddSoarscoreInfrastructure does, so these tests exercise the same composition
-// as the running Api rather than a hand-assembled DocumentStore.
-//
-// One container per test class (IClassFixture), not per test method — the tests
-// sharing it use distinct emails/stream ids to stay independent of each other
-// and of test order.
-//
-// The store is selected in code (SoarscoreStore.Postgres) rather than through
-// configuration, so that one `dotnet test` run can host this fixture and
-// SqliteFixture side by side without a single process-wide setting deciding for
-// both.
+// A PostgreSQL container composed as AddSoarscoreInfrastructure does, one per test
+// class. The store is selected in code so it can run beside SqliteFixture.
 
 using Marten;
 using Microsoft.Extensions.Configuration;
@@ -40,7 +28,7 @@ public sealed class PostgresFixture : IStoreFixture, IAsyncLifetime
 
     public ICompetitionsQuery CompetitionsQuery => this.provider!.GetRequiredService<ICompetitionsQuery>();
 
-    /// <summary>capture-a-score-steel-thread-plan.md WI-12 — the entry_index query port.</summary>
+    /// <summary>The entry_index query port.</summary>
     public IEntryQuery EntryQuery => this.provider!.GetRequiredService<IEntryQuery>();
 
     private IDocumentStore DocumentStore => this.provider!.GetRequiredService<IDocumentStore>();
@@ -55,7 +43,7 @@ public sealed class PostgresFixture : IStoreFixture, IAsyncLifetime
         await daemon.RebuildProjectionAsync(projectionName, cancellationToken);
     }
 
-    /// <summary>WI-4: a headerless row through Marten directly — see IStoreFixture.</summary>
+    /// <summary>A headerless row through Marten directly.</summary>
     public async Task AppendWithoutActorHeaderAsync(
         Guid streamId, IReadOnlyList<IDomainEvent> events, CancellationToken cancellationToken)
     {

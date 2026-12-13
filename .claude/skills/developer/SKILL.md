@@ -16,7 +16,8 @@ Load `kanban` for board rules and `architect` if a placement question comes up.
   behaviour-preserving restructure.
 - **Library APIs** (Marten, JasperFx, xunit.v3, CsCheck, ArchUnitNET,
   AwesomeAssertions, Reqnroll) → the `context7` MCP server, not memory.
-- **Codebase questions** → `graphify query "<question>"` before grepping.
+- **Codebase questions** → grep or Rider search for named symbols and complete
+  lists; `graphify query "<question>"` only for orientation, confirmed by grep.
 - Write code that reads like its neighbours in naming and idiom. Comments
   follow `AGENTS.md` "Code comments" — few, short, self-contained,
   forward-facing — even where the neighbours do not.
@@ -128,6 +129,6 @@ Domain stays BCL-only; culture-invariant formatting and parsing in `src` and
 `tools`; no class-specific branching (the core law); cancellation tokens passed
 through every async call; no new routing outside `MapCommand`/`MapQuery`.
 
-The pre-commit hook runs the citation check and refreshes `graphify-out/` when
-code is staged; if hooks are not installed (`git config core.hooksPath` is not
-`build/git-hooks`), run `graphify update .` yourself after code changes.
+The pre-commit hook runs the citation check; if hooks are not installed
+(`git config core.hooksPath` is not `build/git-hooks`), run
+`build/check-citations.sh --staged` yourself before committing.

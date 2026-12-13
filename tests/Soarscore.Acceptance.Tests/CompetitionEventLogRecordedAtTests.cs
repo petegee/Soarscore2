@@ -1,8 +1,5 @@
-// kanban/completed/event-log-recorded-at.md acceptance: over real HTTP,
-// GET /competition-event-log returns recordedAt (a UTC instant) on every event
-// of every stream, with and without includePayload, and the OpenAPI document
-// lists the field. Pins the wire, not just the view type. Runs on whichever
-// store SOARSCORE_TEST_STORE selects.
+// Pins on the wire that GET /competition-event-log returns recordedAt (UTC) on every event,
+// with and without includePayload, and that OpenAPI lists the field.
 
 using System.Text.Json;
 using AwesomeAssertions;

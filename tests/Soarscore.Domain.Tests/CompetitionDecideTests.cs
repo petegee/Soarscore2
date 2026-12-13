@@ -7,14 +7,8 @@ using Xunit;
 
 namespace Soarscore.Domain.Tests;
 
-/// <summary>
-/// Decide-function tests for <see cref="Competition.Decide"/> (WI-2,
-/// kanban/completed/create-competition-steel-thread-plan.md) — mirrors
-/// PersonDecideTests's style. AdoptedRules validity is deliberately not
-/// exercised here (the plan explicitly excludes it from this decide
-/// function's scope); only that it passes through the resulting event
-/// unchanged is asserted.
-/// </summary>
+/// <summary>Decide tests for <see cref="Competition.Decide"/>. AdoptedRules validity is not
+/// checked by it; only its pass-through into the event is asserted.</summary>
 public class CompetitionDecideTests
 {
     private static readonly ClassDefinition SampleDefinition = Corpus.All[0].Definition;
@@ -126,13 +120,8 @@ public class CompetitionDecideTests
             new DateOnly(2026, 3, 14), new DateOnly(2026, 3, 15),
             "1.0.0", SampleAdoptedRules(), DateTimeOffset.UtcNow));
 
-    /// <summary>
-    /// A minimal drawn phase — just enough for the field-freeze check to see
-    /// a live phase. Nothing reads inside Rounds/TaskRounds for that check, so
-    /// both are left empty. Status is "drawn": the field is not yet frozen —
-    /// registration stays open until DrawAccepted folds
-    /// (kanban/completed/draw-acceptance-redraw.md, D6).
-    /// </summary>
+    /// <summary>A minimal drawn, not accepted, phase: enough for the field-freeze check.
+    /// Registration stays open until DrawAccepted folds.</summary>
     private static Competition SampleCompetitionWithDrawnPhase()
     {
         var draw = new Draw { CreatedAt = DateTimeOffset.UtcNow, Status = "drawn" };
@@ -198,9 +187,7 @@ public class CompetitionDecideTests
         result.Code.Should().Be("competition.competitor.alreadyRegistered");
     }
 
-    // kanban/completed/draw-acceptance-redraw.md D6: the freeze moved from
-    // "any phase drawn" to "the live draw accepted". The accepted case folds a
-    // hand-built DrawAccepted directly — no handler exists at this layer.
+    // The field freezes once the live draw is accepted; DrawAccepted is hand-folded.
 
     [Fact]
     public void RegisterCompetitor_between_the_draw_and_its_acceptance_succeeds()

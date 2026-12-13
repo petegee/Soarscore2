@@ -12,11 +12,8 @@ using Xunit;
 
 namespace Soarscore.Domain.Tests;
 
-/// <summary>
-/// Properties of the NZ F3K class that carries GliderScore's task table. Each
-/// property reads the class through SeedNzF3KGliderscore.Definition on every
-/// call, never from a static field, so a missing class fails inside the test.
-/// </summary>
+/// <summary>Properties of the NZ F3K class carrying GliderScore's task table. The class is read
+/// on every call, never from a static field, so a missing class fails inside the test.</summary>
 public class NzF3KGliderscoreSeedPropertyTests
 {
     private static readonly DateTimeOffset Now = new(2026, 8, 16, 9, 0, 0, TimeSpan.Zero);
@@ -103,9 +100,8 @@ public class NzF3KGliderscoreSeedPropertyTests
             fai.Parameters);
     }
 
-    // Times reach zero, each cap and one tenth past it, and 70 s beyond every
-    // cap; targets straddle the time so some poker flights miss; one flight in
-    // six lands outside the landing window and scores zero.
+    // Times reach zero, each cap, a tenth past it and 70 s beyond; targets straddle the time so
+    // some poker flights miss; one flight in six lands outside the window and scores zero.
     private static readonly Gen<decimal> TimeGen = Gen.OneOf(
         Gen.Const(0m),
         Gen.OneOf(60m, 90m, 120m, 150m, 180m, 200m, 240m, 300m, 419m, 420m, 599m, 600m),
@@ -162,12 +158,8 @@ public class NzF3KGliderscoreSeedPropertyTests
         GsCatalogue.Select(t => t.Code).Should().Contain(codes);
     }
 
-    // ============================================================ invariant 2
-
-    // How GliderScore reads a code: Slots values are read positionally; Caps are
-    // the per-slot ceilings the scorer may enter (empty for the ladder); Cut is
-    // the window the slot total is checked against, and MinusFlights says the
-    // check lowers the window by one second per non-zero slot.
+    // GliderScore reads Slots by position; Caps per slot (empty for the ladder); Cut is
+    // the window checked, and MinusFlights lowers it a second per non-zero slot.
     private sealed record GsCode(string Code, int Slots, decimal[] Caps, int? Cut, bool MinusFlights, bool Poker = false);
 
     private static decimal[] Same(decimal cap, int n) => [.. Enumerable.Repeat(cap, n)];
@@ -283,11 +275,8 @@ public class NzF3KGliderscoreSeedPropertyTests
     private static TaskResult RunSlots(GsCode c, decimal[] values) =>
         Run(ResolveGs(c.Code), [.. values.Select(v => new FlightIn(v, v, true))]);
 
-    // Transliterates the desktop application's per-code score: seven positional
-    // slots, a zero for a slot over its ceiling or a total over the window less
-    // one second per non-zero slot, the ladder's target rising only on a rung
-    // reached, the sorted clamp for the 1-2-3-4 minute task and the in-order
-    // clamp for the two ladders.
+    // GliderScore's desktop per-code score over seven slots: a slot over its ceiling or a total over
+    // the window zeroes; the ladder rises only on a reached rung; 1-2-3-4 clamps sorted, ladders in order.
     private static decimal GliderScoreRawF3K(string code, decimal[] given)
     {
         var s = new decimal[7];

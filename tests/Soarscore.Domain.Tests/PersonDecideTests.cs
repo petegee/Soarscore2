@@ -76,9 +76,7 @@ public class PersonDecideTests
     [Fact]
     public void Register_with_a_null_contact_fails_with_a_stable_code()
     {
-        // Reference-type non-null parameters are only a compile-time hint — a
-        // client that omits "contact" from the JSON body binds one straight
-        // through to null, so the domain must reject it rather than NRE.
+        // An omitted "contact" binds as null, so the domain must reject it rather than NRE.
         var result = Person.Register(PersonId.New(), "Alex Pilot", null!, null, DateTimeOffset.UtcNow);
 
         result.IsFailure.Should().BeTrue();
@@ -251,10 +249,7 @@ public class PersonDecideTests
         result.Code.Should().Be("person.identityAlreadyLinked");
     }
 
-    // Reference-type non-null parameters are only a compile-time hint — a
-    // client that omits "provider"/"subject" from the JSON body binds one
-    // straight through to null, so the domain must reject it rather than NRE
-    // (the Register null-contact precedent above).
+    // An omitted "provider"/"subject" binds as null, so the domain must reject it rather than NRE.
     [Theory]
     [InlineData(null, "auth0|12345")]
     [InlineData("", "auth0|12345")]

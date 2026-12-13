@@ -1,29 +1,5 @@
-// PenaltyEngine — kanban/completed/scoring-service-plan.md WI-6; stage routing
-// amended per D1: kanban/completed/entry-scoped-deduct-points-penalties-inert.md#wi-1;
-// raw-stage Disqualify flag per
-// kanban/completed/aggregated-scoped-zero-effects-and-entry-scoped-disqualify-no-op.md#wi-2.
-// per-attempt exclusion groups per
-// kanban/completed/rem_penalty-exclusion-is-per-entry-not-per-attempt.md (WI-4, WI-5).
-// Declaration-order tie-break among equal contributions per D1:
-// kanban/completed/rem_equal-penalties-in-an-exclusion-group-both-deducted.md.
-//
-// Applies penalties at both pipeline stages, with exclusion-group semantics and
-// accrual. The stage follows the RECORDED SCOPE of each penalty record (D1):
-// Flight/Entry-scoped records act entirely at the task-round stage (raw,
-// pre-normalisation) — all their declared effects, DeductPoints included, land
-// there; TaskRound/Competition-scoped records act at the final aggregate as
-// before. Every declared effect now acts at its owning stage: Zero* → NoResult,
-// DeductPoints → subtract, Disqualify → the RawPenaltyApplication flag carried
-// to final assembly (D-B2). Exclusion-group suppression is single-pass:
-// compute all accrued contributions first, suppress, then apply survivors. The
-// result does not depend on evaluation order.
-//
-// Per-attempt semantics (WI-4, WI-5):
-// - OncePerAttempt accrues once per distinct FlightSequence (null = Entry scope)
-// - PerOccurrence accrues per occurrence across all FlightSequences
-// - Exclusion groups are resolved independently per FlightSequence, and only
-//   the surviving per-sequence contributions are charged: a definition
-//   suppressed on one attempt still deducts on another where it wins.
+// A penalty's recorded scope picks its stage: Flight/Entry before normalisation, others at the aggregate.
+// Exclusion groups resolve per flight sequence, accrued before suppression, so order never matters.
 
 using System.Collections.Immutable;
 using Soarscore.Domain.PublishedClassDefinition;
@@ -31,46 +7,14 @@ using Soarscore.Domain.PublishedClassDefinition;
 namespace Soarscore.Domain.Scoring;
 
 /// <summary>
-/// Applies penalties at both pipeline stages. There is no appliedAt attribute
-/// (design rule #6); instead the pipeline stage follows the RECORDED penalty's
-/// SCOPE (D1): Flight/Entry-scoped records are owned by the task-round stage
-/// (raw/pre-normalisation), TaskRound/Competition-scoped records by the final
-/// aggregate — and every declared effect acts within its owning stage
-/// (kanban/completed/aggregated-scoped-zero-effects-and-entry-scoped-disqualify-no-op.md#wi-2).
+/// Applies penalties at both pipeline stages; every declared effect acts within its owning stage.
 /// </summary>
 public static class PenaltyEngine
 {
     /// <summary>
-    /// <para>Apply ALL effects of Flight/Entry-scoped records at the task-round stage —
-    /// ZeroFlight/ZeroRound/ZeroTask, DeductPoints AND Disqualify (D1, D-B1).
-    /// Called BEFORE normalisation. Returns the possibly-penalised TaskResult
-    /// plus the Disqualify flag, which is flag-only (D-B2): no arithmetic
-    /// change, OR-accumulated at final assembly into
-    /// FinalCompetitorScore.Disqualified.</para>
-    /// <para>A matched DeductPoints effect subtracts pre-normalisation, so the
-    /// deducted raw feeds winner-finding directly: the group's 1000 anchors on
-    /// the best deducted raw — GliderScore's late-landing placement
-    /// (varFltDednIdx=1, FltPenalty inside RawScore).</para>
-    /// <para>Floor (D4): a deducted HigherIsBetter raw never goes below zero — the
-    /// task-round analogue of FAI General §6 / C.19 ("a score that would go
-    /// negative is recorded as zero"). For LowerIsBetter tasks (F3B speed /
-    /// F3F) a declared-points pre-normalisation deduction has no rule-grounded
-    /// meaning in either rulebook, and no rulebook or fixture exercises it
-    /// today — surface it if one ever does. TaskResult carries no direction, so
-    /// the arithmetic below is direction-blind: the same subtract-and-floor
-    /// applies either way.</para>
-    /// <para>A Zero* effect zeroes to NoResult so the penalized competitor is
-    /// excluded from winner-finding (design rule #4); the Disqualify flag
-    /// survives that early-out (D-B3), so a Zero* + Disqualify definition
-    /// yields NoResult AND the flag — both declared effects acted.</para>
-    /// <para>The Disqualify flag does not zero: aggregate-stage Disqualify sets
-    /// FinalCompetitorScore.Disqualified without arithmetic change, so
-    /// entry-scoped Disqualify does not either (D-B2). Unmatched infraction
-    /// types remain skipped (events-already-in-log safety net).</para>
+    /// Flight/Entry-scoped effects, before normalisation. Disqualify is a flag only; Zero* gives NoResult.
+    /// A deducted raw never goes below zero (C.19: a negative score is recorded as zero).
     /// </summary>
-    /// <param name="result">The task result to potentially penalise or zero.</param>
-    /// <param name="penalties">Recorded penalties scoped to this Entry/TaskRound.</param>
-    /// <param name="definitions">Penalty definitions from the adopted rules.</param>
     public static RawPenaltyApplication ApplyRawPenalties(
         TaskResult result,
         ImmutableArray<RecordedPenalty> penalties,
@@ -96,44 +40,27 @@ public static class PenaltyEngine
         var declarationOrder = BuildDeclarationOrder(definitions);
         var surviving = ResolveExclusion(flightSequenceContributions, declarationOrder);
 
-        // D-B3: the Disqualify accrual must be known BEFORE the Zero* scan so
-        // the early-out below can carry the flag — a Zero* + Disqualify
-        // definition then yields NoResult AND the flag, both declared effects
-        // acted (kanban/completed/aggregated-scoped-zero-effects-and-entry-scoped-disqualify-no-op.md#wi-2).
+        // Accrued before the Zero* scan, so that a Zero* + Disqualify definition keeps the flag.
         var anyDisqualify = contributions.Values.Any(i => i.HasDisqualify);
 
-        // Zero-dominance (D3), checked across ALL contributed definitions,
-        // suppressed or not: Zero*-carrying definitions cannot join exclusion
-        // groups (adoption check), so suppression cannot touch them.
+        // Checked across all contributed definitions: Zero* ones cannot join exclusion groups.
         var zeroing = contributions.Keys.SelectMany(def => def.Effects).Any(effect =>
             effect.Effect is PenaltyEffect.ZeroFlight
                           or PenaltyEffect.ZeroRound
                           or PenaltyEffect.ZeroTask);
         if (zeroing)
         {
-            // Zeroed by a raw penalty → NoResult so the competitor
-            // is excluded from normalisation's winner finding. The
-            // Disqualify flag rides along (D-B3) — the flag does not
-            // zero (D-B2).
+            // NoResult keeps a zeroed competitor out of winner finding; the Disqualify flag rides along.
             return new RawPenaltyApplication(ZeroTaskRound(result), anyDisqualify);
         }
 
-        // Disqualify (D-B1/D-B2): the accrued flag (HasDisqualify, possibly
-        // computed above) is now actioned as the returned flag — flag-only,
-        // no score change, carried to final assembly via ScoreGroup's walk.
-        // A Disqualify-carrying definition can never be suppressed out of
-        // flagging: exclusion groups admit only all-DeductPoints definitions
-        // (adoption check 16, D-B4).
-
-        // Sum the surviving per-sequence contributions — a definition suppressed
-        // on one attempt is not charged for it.
+        // Disqualify only raises the returned flag; exclusion groups admit only DeductPoints definitions,
+        // so it is never suppressed. The deduction sums surviving per-sequence contributions only.
         var totalDeduction = flightSequenceContributions
             .Where(kv => surviving.Contains(kv.Key))
             .Sum(kv => kv.Value.TotalDeduction);
 
-        // Subtracted pre-normalisation (feeds winner finding); floored per D4 —
-        // HigherIsBetter analogue of FAI General §6 / C.19. State stays Valid,
-        // Selection untouched: normalisation and reflight collapse read them.
+        // Deducted before normalisation, floored at zero (C.19). State and Selection stay for later stages.
         return new RawPenaltyApplication(
             result with { RawScore = Math.Max(0m, result.RawScore - totalDeduction) },
             anyDisqualify);
@@ -152,15 +79,9 @@ public static class PenaltyEngine
         };
 
     /// <summary>
-    /// Apply aggregate penalties (DeductPoints, Disqualify).
-    /// Called AFTER drops, BEFORE ranking.
-    /// TaskRound/Competition-scoped records land here (D1); entry-scoped
-    /// records are handled by ApplyRawPenalties instead — the two functions
-    /// receive disjoint inputs, so there is no double-count.
+    /// Apply TaskRound/Competition-scoped DeductPoints and Disqualify, after drops and before ranking.
+    /// Entry-scoped records never reach here, so nothing is counted twice.
     /// </summary>
-    /// <param name="score">The competitor's aggregate score after drops.</param>
-    /// <param name="penalties">Recorded penalties scoped to Competition level.</param>
-    /// <param name="definitions">Penalty definitions from the adopted rules.</param>
     public static PenaltyApplication ApplyAggregatePenalties(
         decimal score,
         ImmutableArray<RecordedPenalty> penalties,
@@ -195,19 +116,8 @@ public static class PenaltyEngine
     }
 
     /// <summary>
-    /// Shared accrual for both pipeline stages (D2 — identical accrual and
-    /// exclusion semantics at raw and aggregate):
-    /// kanban/completed/entry-scoped-deduct-points-penalties-inert.md#wi-1.
-    /// <para>
-    /// Matches penalties to definitions via the lookup and computes the total
-    /// accrued contribution per definition, also tracking which definitions
-    /// have a Disqualify effect.
-    /// </para>
-    /// <para>
-    /// Returns two structures:
-    /// 1. contributions: total accrued per definition (for Zero* scan, Disqualify flag, total deduction sum)
-    /// 2. flightSequenceContributions: per (definition, FlightSequence) contributions for exclusion resolution
-    /// </para>
+    /// Accrual shared by both stages: totals per definition, and per (definition, flight sequence) for
+    /// exclusion resolution.
     /// </summary>
     private static (Dictionary<PenaltyDefinition, AccruedInfo> Contributions,
                     Dictionary<(PenaltyDefinition Def, int? FlightSequence), FlightSequenceAccrual> FlightSequenceContributions)
@@ -218,14 +128,10 @@ public static class PenaltyEngine
         // contributions: per-definition totals (used for Zero* scan, Disqualify flag)
         var contributions = new Dictionary<PenaltyDefinition, AccruedInfo>();
 
-        // flightSequenceContributions: per (definition, FlightSequence) for exclusion resolution
-        // Key: (PenaltyDefinition, FlightSequence) — FlightSequence is null for Entry-scoped
-        // Value: accrual info for that specific flight sequence
+        // Keyed by (definition, flight sequence); the sequence is null for Entry scope.
         var flightSequenceContributions = new Dictionary<(PenaltyDefinition Def, int? FlightSequence), FlightSequenceAccrual>();
 
-        // Group penalties by (InfractionType, FlightSequence) — the same
-        // coordinate GetEntryPenalties groups by, so a RecordedPenalty's
-        // FlightSequence is its attempt coordinate.
+        // The flight sequence is the penalty's attempt coordinate.
         var penaltiesByTypeAndSequence = penalties
             .GroupBy(p => (p.InfractionType, p.FlightSequence))
             .ToDictionary(g => g.Key, g => g.ToImmutableArray());
@@ -252,10 +158,7 @@ public static class PenaltyEngine
             {
                 if (effect.Effect == PenaltyEffect.DeductPoints && effect.Points.HasValue)
                 {
-                    // OncePerAttempt: points once per distinct FlightSequence (including null
-                    // for Entry-scoped — its own evaluation scope, never mixed with a flight
-                    // attempt's). PerOccurrence: points × total occurrences for this
-                    // (infractionType, FlightSequence) group, summed across groups.
+                    // OncePerAttempt charges once per flight sequence (null is its own scope); PerOccurrence per occurrence.
                     var contribution = def.Accrual == PenaltyAccrual.PerOccurrence
                         ? effect.Points.Value * totalOccurrences
                         : effect.Points.Value;
@@ -270,14 +173,8 @@ public static class PenaltyEngine
                 }
             }
 
-            // MaxDeduction cap (D1 of rem_f3f-penalty-cap-exceeds-1000.md — per
-            // flight attempt): clamp this definition's per-attempt accrued total
-            // to the ceiling BEFORE exclusion resolution (D3 — a per-definition
-            // cap can reorder the group winner). The per-definition total
-            // (defInfo) is deliberately NOT clamped: the cap bounds each
-            // attempt's contribution, not the across-attempt sum, and nothing
-            // consumes that value (the Zero* scan reads keys, Disqualify reads
-            // HasDisqualify only).
+            // MaxDeduction caps each attempt before exclusion resolution, since a cap can change a group's winner.
+            // The per-definition total is deliberately not capped; nothing reads it.
             if (def.MaxDeduction is { } maxDeduction)
             {
                 fsAccrual.TotalDeduction = Math.Min(fsAccrual.TotalDeduction, maxDeduction);
@@ -290,21 +187,9 @@ public static class PenaltyEngine
     }
 
     /// <summary>
-    /// Compute which (definition, FlightSequence) contributions survive
-    /// exclusion-group suppression. Single-pass, per evaluation scope: for each
-    /// FlightSequence (including null for Entry-scoped — its own evaluation
-    /// scope, never mixed with a flight attempt's), compute per-group winners
-    /// from that scope's contributions, then a (definition, sequence) pair
-    /// survives only if its definition is the group winner in EVERY exclusion
-    /// group it belongs to for that sequence. A definition suppressed on one
-    /// attempt still applies on another where it wins. Within one scope, ties
-    /// on contribution are broken by declaration order — the earlier-declared
-    /// definition wins and the rest are suppressed (D1: equal-penalties).
+    /// The (definition, sequence) pairs that win every exclusion group they belong to, resolved per
+    /// sequence; the earlier-declared definition wins a tie.
     /// </summary>
-    /// <param name="flightSequenceContributions">Accrued per-sequence
-    /// contributions keyed by (definition, flight sequence).</param>
-    /// <param name="declarationOrder">Map from definition to declaration
-    /// order index; lower index wins ties.</param>
     internal static HashSet<(PenaltyDefinition Def, int? FlightSequence)> ResolveExclusion(
         Dictionary<(PenaltyDefinition Def, int? FlightSequence), FlightSequenceAccrual> flightSequenceContributions,
         Dictionary<PenaltyDefinition, int> declarationOrder)
@@ -313,9 +198,7 @@ public static class PenaltyEngine
         var byFlightSequence = flightSequenceContributions
             .ToLookup(kv => kv.Key.FlightSequence, kv => (kv.Key.Def, kv.Value));
 
-        // Surviving (definition, FlightSequence) pairs — the caller sums exactly
-        // these contributions, so a definition suppressed on one attempt is not
-        // charged for it.
+        // The caller sums only these pairs, so a suppressed definition is not charged for that attempt.
         var surviving = new HashSet<(PenaltyDefinition Def, int? FlightSequence)>();
 
         foreach (var scope in byFlightSequence)
@@ -353,10 +236,7 @@ public static class PenaltyEngine
                 }
             }
 
-            // For each group, find the max contribution and choose the winner
-            // among ties using declaration order (earlier-declared wins).
-            // Exactly one definition survives per group — the tie-break from
-            // kanban/completed/rem_equal-penalties-in-an-exclusion-group-both-deducted.md.
+            // Exactly one definition wins each group: the largest contribution, earlier-declared on a tie.
             var groupWinner = new Dictionary<string, PenaltyDefinition>();
             foreach (var (name, list) in groups)
             {
@@ -368,10 +248,7 @@ public static class PenaltyEngine
                 groupWinner[name] = winner;
             }
 
-            // A definition survives for this scope only if, in EVERY group it
-            // belongs to, it is the chosen winner for that group. Definitions
-            // not in any exclusion group (or with no contribution here) survive
-            // unconditionally.
+            // Survives only as winner of every group it is in; definitions in no group always survive.
             foreach (var (def, info) in contributions)
             {
                 if (def.ExclusionGroups.Length == 0 || info.TotalDeduction == 0)
@@ -390,13 +267,8 @@ public static class PenaltyEngine
         return surviving;
     }
 
-    // --------------------------------------------------------- private
-
     /// <summary>
-    /// Map each penalty definition to its declaration-order index. Lower
-    /// index = declared earlier; used to break ties when two definitions
-    /// contribute equally in an exclusion group (D1: equal-penalties
-    /// tie-break).
+    /// Declaration-order index per definition; the lower index wins ties in an exclusion group.
     /// </summary>
     private static Dictionary<PenaltyDefinition, int> BuildDeclarationOrder(
         ImmutableArray<PenaltyDefinition> definitions)

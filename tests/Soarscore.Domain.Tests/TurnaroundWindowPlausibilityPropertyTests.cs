@@ -1,18 +1,5 @@
-// kanban/completed/turn-around-window-score-validation.md WI-4.
-//
-// CsCheck property for the named invariant: for any Fixed-working-time task
-// with a flightTime-consumed term, ceiling either unbounded or W >= ceiling,
-// and any selection of n > 1 valid flights: warnings ⟺ (sum > W or sum == W
-// → window) else (sum > W-n → turn-around); scores equal the no-story scores
-// exactly; UntilAllFlightsComplete / per-launch-ceiling / single-flight /
-// NoResult / pending / Poker-shaped inputs never warn. Generated over corpus
-// task shapes (incl. F5K-A/D target shapes and the F5K-C ceiling shape) ×
-// small flight-counts/sums straddling both thresholds.
-//
-// Binds WI-1's WindowPlausibility.Check and ScoreGroup step 2e directly; the
-// expected codes below are recomputed in this file from independently read
-// (sum, W, n) plus structural applicability — never by calling the engine's
-// own ceiling helper — so the property is a genuine conformance check.
+// For Fixed-working-time tasks: sum > W, or == W, warns window, else sum > W-n warns turn-around;
+// scores are unchanged, other shapes never warn. Expectations are recomputed here.
 
 using System.Collections.Immutable;
 using AwesomeAssertions;
@@ -148,9 +135,7 @@ public class TurnaroundWindowPlausibilityPropertyTests
                 metrics[metric.Name] = metric.Name switch
                 {
                     "flightTime" => MeasuredValue.Of(flightTimes[i]),
-                    // F3K-E Poker nominates before launch; an achieved target
-                    // keeps the card scorable — Poker stays excluded
-                    // structurally (no flightTime-consumed term).
+                    // An achieved Poker target keeps the card scorable; Poker has no flightTime term.
                     "targetTime" => MeasuredValue.Of(flightTimes[i]),
                     // Neutral launch: exactly NLH (bound to 60 above), so the
                     // 5.5.10.4 bands integrate to zero from their origin.
@@ -185,11 +170,8 @@ public class TurnaroundWindowPlausibilityPropertyTests
                     _ when metric.Kind == MeasuredKind.Number => MeasuredValue.Of(0m),
                     _ => MeasuredValue.Of(false),
                 };
-                // Flags are recorded exceptions; compliance is the absence
-                // path — capture only what the flight actually carries. F3K
-                // flag metrics default-true on absence, F5K's overfly flag
-                // defaults-false; capturing `false` for a default-true flag
-                // would record an infraction, so skip flags entirely.
+                // Compliance is the absence of a flag; capturing false for a default-true flag would
+                // record an infraction, so skip flags entirely.
                 if (metric.Kind == MeasuredKind.Flag)
                     continue;
                 var captured = entry.CaptureMeasurement(seq, metric.Name, value, Now, task.Metrics);
@@ -202,10 +184,8 @@ public class TurnaroundWindowPlausibilityPropertyTests
 
     private static decimal[] SplitSum(decimal sum, int n)
     {
-        // Deterministic split, no clamping: RateTerm caps preserve raw
-        // MetricConsumed. Whole sums distribute integrally (F5K whole-second
-        // shapes must never see a fractional flight time); fractional sums
-        // put the remainder on the first flight.
+        // Deterministic split: whole sums stay integral (no fractional F5K times),
+        // fractional sums put the remainder on the first flight.
         var parts = new decimal[n];
         var basePart = Math.Floor(sum / n);
         foreach (var i in Enumerable.Range(0, n))
@@ -223,11 +203,8 @@ public class TurnaroundWindowPlausibilityPropertyTests
         return parts;
     }
 
-    /// <summary>
-    /// The expected code from independently read (sum, W, n) plus the shape's
-    /// structural applicability — the engine's own ceiling helper is never
-    /// consulted, so this is a genuine conformance check on Check.
-    /// </summary>
+    /// <summary>The expected code from independently read (sum, W, n) and the shape's applicability;
+    /// the engine's ceiling helper is never consulted.</summary>
     private static string? ExpectedCode(Shape shape, ResolvedTask task, TaskResult result, decimal observed)
     {
         if (!shape.ExpectApplicable)
@@ -285,10 +262,8 @@ public class TurnaroundWindowPlausibilityPropertyTests
             var w = task.Timing.WorkingTime ?? 600m;
             var n = shape.FlightsToOpen;
 
-            // Straddle both thresholds. Fractional shapes (F3K 0.1 s
-            // precision) sweep half-second deltas around each anchor; whole-
-            // second shapes (F5K) sweep {-1, 0} at each anchor — all sums
-            // stay whole and, for target shapes, within the targets.
+            // Straddle both thresholds: half-second deltas for fractional shapes, {-1, 0} for
+            // whole-second ones, keeping sums whole and within targets.
             decimal anchor, delta;
             if (shape.WholeSeconds)
             {
@@ -315,10 +290,8 @@ public class TurnaroundWindowPlausibilityPropertyTests
             var actual = WindowPlausibility.Check(task, result, "pilot", "group", task.Code);
             actual?.Code.Should().Be(expected, $"{shape.Name} sum {sum} observed {observed}");
 
-            // Scores equal the no-story scores: RawScore is exactly the
-            // selected flights' points less the literal PerTask-cap
-            // reduction — recomputed here from the Selection, never from the
-            // warning band. A warning-shaped sum scores its arithmetic raw.
+            // Scores are unaffected by warnings: RawScore is the selected flights' points
+            // less the PerTask-cap reduction.
             var expectedRaw = result.Selection!.Flights.Sum(f => f.Score);
             foreach (var term in task.Score)
             {
@@ -333,9 +306,7 @@ public class TurnaroundWindowPlausibilityPropertyTests
                         expectedRaw -= (consumed - capLit.Value) * rt.Rate;
                 }
             }
-            // F5K shapes truncate raw to whole points (5.5.10.15 F4b); the
-            // generator keeps their sums whole so truncation is identity —
-            // assert the premise rather than re-implementing rounding.
+            // F5K raw truncates to whole points (5.5.10.15 F4b); whole sums make it identity.
             if (task.RawScore is not null)
                 expectedRaw.Should().Be(Math.Truncate(expectedRaw), $"{shape.Name} premise: whole-point raws");
             result.RawScore.Should().Be(expectedRaw, $"{shape.Name} sum {sum}");

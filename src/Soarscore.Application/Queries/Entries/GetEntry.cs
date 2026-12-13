@@ -1,10 +1,4 @@
-// ss_entry-measurements-read: one entry's flights and measurements, folded
-// from its stream. Mirrors Competitions/GetCompetition.cs (fold, never the
-// entry_index read model) and People/GetPerson.cs (record struct bound via
-// [AsParameters], EntryId.Parse above).
-//
-// The Entry -> EntryView projection lives in EntryViewBuilder, shared with
-// GetTaskRoundEntries (kanban/completed/ui_task-round-entries-read.md WI-1).
+// One entry's flights and measurements, folded from its stream, never the index.
 
 using System.Collections.Immutable;
 using Soarscore.Application.Common.Entries;

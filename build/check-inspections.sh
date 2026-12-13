@@ -15,17 +15,29 @@ out="$(mktemp -d)"
 trap 'rm -rf "$out"' EXIT
 
 dotnet tool restore >/dev/null
-dotnet jb inspectcode Soarscore.sln --output="$out/inspect.sarif" --format=Sarif \
-  --severity=HINT --no-build --no-swea --verbosity=WARN
 
-python3 - "$out/inspect.sarif" build/inspection-baseline.json "$mode" <<'PY'
-import collections, json, sys
+# One inspectcode process per project, a few at a time: each process loads the whole
+# solution but analyses only its own project, which is far faster than one
+# solution-wide run. Without solution-wide analysis a finding depends only on its
+# own project, so the shards together find what a single run finds.
+mkdir "$out/shards"
+grep '^Project(' Soarscore.sln | sed 's/^[^=]*= "\([^"]*\)", "[^"]*\.csproj".*/\1/' | grep -v '^Project(' |
+  xargs -P "${SOARSCORE_INSPECTION_SHARDS:-6}" -I{} \
+    dotnet jb inspectcode Soarscore.sln --output="$out/shards/{}.sarif" --format=Sarif \
+      --severity=HINT --no-build --no-swea --verbosity=WARN --project={} > /dev/null
 
-sarif, baseline_path, mode = sys.argv[1:4]
+python3 - "$out/shards" build/inspection-baseline.json "$mode" <<'PY'
+import collections, glob, json, os, sys
+
+shards, baseline_path, mode = sys.argv[1:4]
 counts = collections.Counter()
-for r in json.load(open(sarif))["runs"][0]["results"]:
-    uri = r["locations"][0]["physicalLocation"]["artifactLocation"]["uri"]
-    counts[f'{r["ruleId"]}|{uri}'] += 1
+files = sorted(glob.glob(os.path.join(shards, "*.sarif")))
+if not files:
+    sys.exit("no inspection output was produced")
+for sarif in files:
+    for r in json.load(open(sarif))["runs"][0]["results"]:
+        uri = r["locations"][0]["physicalLocation"]["artifactLocation"]["uri"]
+        counts[f'{r["ruleId"]}|{uri}'] += 1
 
 if mode == "--update-baseline":
     json.dump(dict(sorted(counts.items())), open(baseline_path, "w"), indent=2)

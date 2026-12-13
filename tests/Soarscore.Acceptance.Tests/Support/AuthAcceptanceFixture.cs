@@ -1,33 +1,5 @@
-// authentication-and-authorisation.md WI-10 — the auth-enabled acceptance
-// fixture (D11): a second WebApplicationFactory<Program> whose host runs in
-// Soarscore:Auth:Mode=mock, against its OWN store, next to the none-mode
-// factory AcceptanceFixture owns. Existing scenarios stay on the none-mode
-// instance untouched — zero churn — while the four auth features drive the
-// shipped enforcement path: same JwtBearer validation, same pipeline, same
-// policy table, only the issuer/signing key local (D11's point — the suite
-// proves what ships).
-//
-// The mock config travels the only seam that reliably reaches
-// Composition.Build for a WebApplication-hosted WebApplication.CreateBuilder
-// app: environment variables, read by the default configuration sources when
-// the deferred host build fires (AcceptanceFixture.cs's header records the
-// empirical finding; this fixture sets the mock block the same way, builds
-// the host by creating the client, then RESTORES every variable it touched —
-// the none-mode host has long since built, and the direct-store provider
-// below reads an explicit ConfigurationBuilder, so restoring is safe).
-//
-// The persona seeder runs at the mock host's startup, seeding each persona
-// through real commands into the real store — that is the point (D11): the
-// suite exercises the real grant → resolve → enforce chain. Lazy initialisa-
-// tion mirrors AcceptanceFixture.EnsureInitializedAsync: whichever auth step
-// runs first builds the factory, gated by a semaphore; plain facts and later
-// steps reuse it.
-
-// The Api and SeedData entry assemblies both contribute an internal,
-// global-namespace `Program` to this project (both IVT this test project), so
-// a bare `Program` is ambiguous (CS0433). The csproj aliases the Api
-// reference as ApiAsm; the alias-qualified type below names the composition
-// root's Program.
+// Second WebApplicationFactory in Auth:Mode=mock against its own store, so the auth features drive the shipped JwtBearer
+// enforcement path with only the issuer and key local. Both Program types are ambiguous (CS0433), hence the ApiAsm alias.
 extern alias ApiAsm;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -57,10 +29,8 @@ public static class AuthAcceptanceFixture
     public static IEventStore EventStore { get; private set; } = null!;
 
     /// <summary>
-    /// The store's own connection, chosen at initialisation — for the one
-    /// acceptance write the typed event append cannot make
-    /// (<see cref="StoredEventPatch"/>: bytes a store predating the removal
-    /// holds). Awaiting the fixture's normal lazy initialisation first.
+    /// The store's own connection, for the one acceptance write the typed event append cannot make
+    /// (<see cref="StoredEventPatch"/>). Awaits the fixture's lazy initialisation first.
     /// </summary>
     public static async Task<(string ConnectionString, SoarscoreStore Store)> StoreConnectionAsync()
     {
@@ -113,10 +83,8 @@ public static class AuthAcceptanceFixture
 
     private static async Task InitialiseAsync()
     {
-        // Idempotent under EnsureInitializedAsync's gate, mirroring
-        // AcceptanceFixture.BeforeTestRunAsync's own guard: a plain [Fact]
-        // may have built the fixture first — rebuilding would orphan it on a
-        // second store (a second sqlite file) and leak a container.
+        // Idempotent under the initialisation gate: a plain [Fact] may have built the fixture first, and rebuilding
+        // would orphan a second store and leak a container.
         if (SharedClient is not null)
         {
             return;
@@ -134,19 +102,15 @@ public static class AuthAcceptanceFixture
         string connectionString;
         if (store == SoarscoreStore.Postgres)
         {
-            // A second container, not a second database on AcceptanceFixture's:
-            // that container is private to its class and its lifetime, and the
-            // auth store must outlive no scenario the none-mode store does not.
+            // A second container: the none-mode container is private to its class and lifetime.
             Container = new PostgreSqlBuilder("postgres:16-alpine").Build();
             await Container.StartAsync(Xunit.TestContext.Current.CancellationToken);
             connectionString = Container.GetConnectionString();
         }
         else
         {
-            // A file, not :memory: — same reasoning as AcceptanceFixture: the
-            // Api host and the direct read-side provider below must see the
-            // same data, and an in-memory SQLite database is scoped to the
-            // connection that opened it.
+            // A file, not :memory: — the Api host and the direct read-side provider must see the same data, and an
+            // in-memory SQLite database is scoped to the connection that opened it.
             SqlitePath = Path.Combine(Path.GetTempPath(), $"soarscore-acceptance-auth-{Guid.NewGuid():N}.db");
             connectionString = $"Data Source={SqlitePath}";
         }
@@ -181,29 +145,8 @@ public static class AuthAcceptanceFixture
             Environment.SetEnvironmentVariable("Soarscore__Store", storeName);
             Environment.SetEnvironmentVariable("Soarscore__SeedCorpusDirectory", SeedCorpusLocation.FindJsonDirectory());
 
-            // D11's config shape, exercised for real: mode mock, a local
-            // audience, the static signing key, and the persona set. Pete is
-            // the working organiser; Tama the working competitor; FieldRig a
-            // roleless person (and the email-match path); Nova is
-            // bootstrap-listed with no seeded role — her first sign-in must
-            // land her the Organiser role (D3), and re-signing re-grants it
-            // idempotently, which keeps the Roles.feature scenarios
-            // order-independent. AuthActors.Newcomer is deliberately NOT a
-            // seeded persona: SigningIn.feature's creation scenarios need a
-            // caller no seeder has ever turned into a person.
-            //
-            // Testing-environment hermeticity (CorsPreflightSmokeTests'
-            // precedent): the ConfigureWebHost override — the same seam
-            // WithWebHostBuilder's UseEnvironment lands on — reaches host
-            // creation in time for a WebApplication.CreateBuilder app, and it
-            // pins file selection to the checked-in appsettings.json — a
-            // machine-local gitignored
-            // appsettings.Development.json (extra dev personas) would
-            // otherwise merge a longer persona array into these
-            // index-addressed overrides by position, re-introducing a second
-            // FieldRig that ParsePersonas refuses at boot (and leaking dev
-            // Roles into FieldRig's and Nova's roleless slots even without
-            // the clash).
+            // Pete is the working organiser, Tama the working competitor, FieldRig roleless, Nova bootstrap-listed; Newcomer is unseeded.
+            // The Testing environment pins appsettings.json so a local Development file cannot merge extra personas by position.
             Environment.SetEnvironmentVariable("Soarscore__Auth__Mode", "mock");
             Environment.SetEnvironmentVariable("Soarscore__Auth__Mock__Audience", TestJwt.Audience);
             Environment.SetEnvironmentVariable("Soarscore__Auth__Mock__SigningKey", TestJwt.SigningKeyBase64);
@@ -227,10 +170,8 @@ public static class AuthAcceptanceFixture
             RestoreEnvironment(touched);
         }
 
-        // The same read-side surface AcceptanceFixture builds: a second,
-        // independent connection to the one database the Api owns, so Then
-        // steps can fold an entry's stream (no GetEntry query exists yet —
-        // EntryReader.cs's header). Reads only; the Api is the sole writer.
+        // A second, independent connection to the Api's database so Then steps can fold an entry's stream. Reads only;
+        // the Api is the sole writer.
         var services = new ServiceCollection();
         var configuration = new ConfigurationBuilder()
             .AddInMemoryCollection(new Dictionary<string, string?>
@@ -306,16 +247,9 @@ public static class AuthAcceptanceFixture
         }
     }
 
-    /// <summary>The repo's frozen canonical corpus — AcceptanceFixture's copy, same mechanism.</summary>
     /// <summary>
-    /// The auth-mode factory, configured through ConfigureWebHost — the same
-    /// configuration point WithWebHostBuilder's UseEnvironment lambda lands on
-    /// (the base constructor wires its _configuration delegate to this
-    /// virtual) — minus the throwaway seed instance the
-    /// new WebApplicationFactory().WithWebHostBuilder(...) shape leaves
-    /// undisposed (CA2000). The seed cannot be disposed separately: .NET 10's
-    /// parent DisposeAsync recursively disposes the derived factory it
-    /// returned, so the suite's factory would die with it.
+    /// The auth-mode factory via ConfigureWebHost, minus the throwaway seed instance WithWebHostBuilder leaves undisposed (CA2000);
+    /// the seed cannot be disposed separately because the parent's DisposeAsync disposes the derived factory.
     /// </summary>
     private sealed class TestingFactory : WebApplicationFactory<ApiAsm::Program>
     {

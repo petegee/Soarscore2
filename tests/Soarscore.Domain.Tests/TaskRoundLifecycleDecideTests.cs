@@ -6,17 +6,8 @@ using Xunit;
 
 namespace Soarscore.Domain.Tests;
 
-/// <summary>
-/// Decide-function tests for <see cref="Competition.CompleteTaskRound"/>,
-/// <see cref="Competition.AnnulTaskRound"/> and
-/// <see cref="Competition.ReopenTaskRound"/> —
-/// kanban/completed/task-round-lifecycle.md WI-1/WI-2/WI-2b, one case per
-/// defect code plus the success cases. Mirrors BindParameterDecideTests's
-/// style: a real seed-corpus ClassDefinition (SeedF3J, the corpus's simplest
-/// drawable phase) taken through the real DrawPhase, so the phase/round/
-/// task-round shape under test is the one the draw actually produces rather
-/// than a hand-built approximation of it.
-/// </summary>
+/// <summary>Decide tests for completing, annulling and reopening a task-round: each defect
+/// code and success, on a drawn SeedF3J competition.</summary>
 public class TaskRoundLifecycleDecideTests
 {
     private static readonly DateTimeOffset At = new(2026, 3, 14, 9, 0, 0, TimeSpan.Zero);
@@ -55,7 +46,7 @@ public class TaskRoundLifecycleDecideTests
             .TaskRounds.Single(tr => tr.Ordinal == taskRoundOrdinal)
             .State;
 
-    // ------------------------------------------------------------ CompleteTaskRound (WI-1)
+    // ------------------------------------------------------------ CompleteTaskRound
 
     [Theory]
     [InlineData(99, 1, 1)]
@@ -130,7 +121,7 @@ public class TaskRoundLifecycleDecideTests
         StateOf(competition, 0, 2, 1).Should().Be(TaskRoundState.Complete);
     }
 
-    // ------------------------------------------------------------ AnnulTaskRound (WI-2)
+    // ------------------------------------------------------------ AnnulTaskRound
 
     [Theory]
     [InlineData(99, 1, 1)]
@@ -207,7 +198,7 @@ public class TaskRoundLifecycleDecideTests
         StateOf(competition, 0, 1, 1).Should().Be(TaskRoundState.Annulled);
     }
 
-    // ------------------------------------------------------------ ReopenTaskRound (WI-2b)
+    // ------------------------------------------------------------ ReopenTaskRound
 
     [Theory]
     [InlineData(99, 1, 1)]
@@ -272,9 +263,7 @@ public class TaskRoundLifecycleDecideTests
     [Fact]
     public void ReopenTaskRound_from_Annulled_succeeds_and_folds_back_to_Drawn()
     {
-        // An annulment made in error is as correctable as a premature
-        // completion; refusing this would reintroduce the dead end
-        // TaskRoundReopened exists to remove.
+        // An annulment made in error must be correctable by reopening.
         var competition = DrawnF3J();
         competition = competition.Apply(new TaskRoundAnnulled(0, 1, 1, "Annulled in haste", At));
 

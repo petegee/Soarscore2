@@ -1,16 +1,5 @@
-// kanban/completed/create-competition-steel-thread-plan.md WI-6 — the three
-// store-backed tests that carry real weight for CreateCompetition, against a
-// real PostgreSQL via Testcontainers rather than the FakeEventStore double
-// the Application-layer handler tests use. Calls the real handlers directly
-// against fixture.EventStore/fixture.CompetitionsQuery — same style as
-// ClassDefinitionEventStoreTests.cs, no dispatcher needed for a store-level
-// test.
-//
-// kanban/completed/multi-backend-deployment.md WI-6 made these generic over
-// the fixture, so they now run unchanged against every backend Soarscore
-// supports — Marten/PostgreSQL and Fisher/SQLite — one concrete subclass per
-// backend at the foot of the file. Only the Postgres subclass keeps
-// Trait("Category", "Storage"); EventStoreTests.cs's header says why.
+// CreateCompetition against a real store, on both backends, calling the handlers
+// directly.
 
 using AwesomeAssertions;
 using Soarscore.Application;
@@ -32,11 +21,8 @@ public abstract class CompetitionEventStoreTests<TFixture>(TFixture fixture) : I
     // choice as ClassDefinitionEventStoreTests.cs's RichestDefinition.
     private static readonly ClassDefinition RichestDefinition = Corpus.All.Single(c => c.FileName == "40-f5k").Definition;
 
-    // A distinct definition (different content hash) for the retirement test:
-    // all three tests in this class share one PostgresFixture/container
-    // (IClassFixture is one instance per test class), so retiring
-    // RichestDefinition's hash here would silently poison the other two
-    // tests, which expect that hash to stay adoptable.
+    // A distinct definition for the retirement test: the class shares one store, so
+    // retiring the richest definition would poison tests that need it adoptable.
     private static readonly ClassDefinition RetirementCandidateDefinition = Corpus.All.Single(c => c.FileName == "10-f3k").Definition;
 
     [Fact]
@@ -56,9 +42,7 @@ public abstract class CompetitionEventStoreTests<TFixture>(TFixture fixture) : I
         var fetched = await getHandler.HandleAsync(new GetCompetition(created.Value), TestContext.Current.CancellationToken);
         fetched.IsSuccess.Should().BeTrue();
 
-        // Compares by content hash rather than record equality: ImmutableArray<T>.Equals
-        // is reference-based (LADR-0003), same gotcha ClassDefinitionEventStoreTests.cs
-        // notes for the class-definition round trip.
+        // Compare by content hash: ImmutableArray equality is reference-based.
         ClassDefinitionHashing.ComputeContentHash(fetched.Value.Competition.AdoptedRules.Definition).Should().Be(published.Value);
     }
 
@@ -69,9 +53,7 @@ public abstract class CompetitionEventStoreTests<TFixture>(TFixture fixture) : I
         var published = await publishHandler.HandleAsync(new PublishClassDefinition(RetirementCandidateDefinition), TestContext.Current.CancellationToken);
         published.IsSuccess.Should().BeTrue();
 
-        // RetireClassDefinition the command does not exist yet (out of scope
-        // elsewhere) — append ClassDefinitionRetired directly, same approach
-        // the plan specifies.
+        // There is no RetireClassDefinition command, so append the event directly.
         var streamId = ClassDefinitionStreamId.From(published.Value);
         var retire = await fixture.EventStore.AppendAsync(
             streamId,

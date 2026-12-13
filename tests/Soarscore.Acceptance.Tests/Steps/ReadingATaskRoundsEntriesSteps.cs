@@ -1,26 +1,5 @@
-// kanban/completed/ui_task-round-entries-read.md — finish-story follow-up
-// coverage (owner-approved) for Features/ReadingATaskRoundsEntries.feature:
-//
-//   - The OpenAPI acceptance criteria: /task-round-entries is published with a
-//     typed EntryView[] response and its query parameters, and /entries and
-//     /entry keep their pre-story request and response shapes. The pre-story
-//     shapes pinned here are the ones the document served at 9831404 (the
-//     story's start); neither EntrySummary nor EntryView changed in the story.
-//     Same precedent as ProtectScoringTeamSteps' and
-//     ServingTheTapeCatalogueSteps' OpenAPI Thens, but parsed as JSON rather
-//     than substring-matched, so a shape change cannot hide.
-//   - D5's data defect over the wire: an Entry the Competition cannot place
-//     answers 500 with ProblemDetails title taskRoundEntries.inconsistent and
-//     a defect naming that Entry. No command can produce such an Entry (the
-//     write side refuses it), so the defective EntryOpened is appended
-//     directly through AcceptanceFixture.EventStore — the second, direct
-//     provider on the same database. Its inline entry_index projection
-//     indexes the Entry exactly as the Api's own append would, so the Api's
-//     read then finds it. The suite runs sequentially (Parallelism.cs), so on
-//     SQLite this append never races the Api for the single writer.
-//
-// Step phrasings are deliberately distinct from CapturingAScoreSteps' — that
-// class keeps its competition id private, so this feature builds its own.
+// Covers the OpenAPI shapes (parsed as JSON) and the 500 for an Entry the competition cannot
+// place, which no command produces, so it is appended straight to the event store.
 
 using System.Text.Json;
 using AwesomeAssertions;
@@ -115,9 +94,7 @@ public sealed class ReadingATaskRoundsEntriesSteps
     [Given(@"^an entry stored for competitor (\d+) in round (\d+) against a group that round's task-round does not have$")]
     public async Task GivenAnEntryStoredAgainstAGroupThatRoundsTaskRoundDoesNotHave(int competitorOrdinal, int roundOrdinal)
     {
-        // A real competition, a real coordinate and a registered competitor —
-        // only the group is foreign, so the defect under test is exactly D5's
-        // "group not found in its own task-round".
+        // Only the group is foreign, so the defect is exactly "group not found in its task-round".
         this.undrawnGroupId = GroupId.New();
         await AppendEntryOpenedAsync(this.competitionId, roundOrdinal, this.undrawnGroupId, this.competitors[competitorOrdinal - 1]);
     }
@@ -190,8 +167,7 @@ public sealed class ReadingATaskRoundsEntriesSteps
         OkSchema(entry).GetProperty("$ref").GetString().Should().Be("#/components/schemas/EntryView");
         Parameters(entry).Should().BeEquivalentTo(new Dictionary<string, bool> { ["Id"] = true });
 
-        // The component schemas both routes name, field for field as served
-        // before the story (WI-1 moved the projection, not the view).
+        // The component schemas both routes name, field for field.
         SchemaFields("EntrySummary").Should().BeEquivalentTo(
             "id", "competitionRef", "phaseOrdinal", "roundOrdinal", "taskRoundOrdinal", "groupRef", "competitorRef", "role");
         SchemaFields("EntryView").Should().BeEquivalentTo(
@@ -235,10 +211,8 @@ public sealed class ReadingATaskRoundsEntriesSteps
     }
 
     /// <summary>
-    /// Asserts the read was refused as a 500 data defect with the
-    /// taskRoundEntries.inconsistent title — not a 400 (blaming the caller),
-    /// not a 404, and not a 200 partial list — and returns each defect's
-    /// serialised text for the caller to look for the Entry it names.
+    /// Asserts a 500 taskRoundEntries.inconsistent (not 400, 404 or a partial list)
+    /// and returns each defect's text.
     /// </summary>
     private async Task<List<string>> InconsistentDefectsAsync()
     {

@@ -1,9 +1,5 @@
-// The run-level HTML report of every GliderScore parallel run replayed in this
-// test process: per pair, how much was compared, every difference with its
-// triage status, untriaged and stale entries, and the pairs that were
-// registered but never run. Generated under TestResults/ after the run, green
-// or red; the write is best-effort because report generation must never fail
-// the run it summarises.
+// Run-level HTML report of every parallel run in this test process, written under TestResults/.
+// Best-effort: report generation must never fail the run it summarises.
 
 using System.Globalization;
 using System.Net;

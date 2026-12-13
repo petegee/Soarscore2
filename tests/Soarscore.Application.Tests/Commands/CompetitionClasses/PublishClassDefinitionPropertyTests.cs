@@ -1,8 +1,4 @@
-// kanban/completed/class-definition-adoption-steel-thread-plan.md WI-4's idempotency
-// claim ("republishing identical content targets the same stream and is a
-// safe no-op"), checked as a property across a random republish count and a
-// random corpus definition, complementing PublishClassDefinitionTests.cs's
-// fixed two-calls example.
+// Republishing identical content is a safe no-op, across random republish counts and definitions.
 
 using CsCheck;
 using Soarscore.Application.Commands.CompetitionClasses;

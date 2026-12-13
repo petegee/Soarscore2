@@ -1,10 +1,5 @@
-// The seed definitions, in file-name order.
-//
-// Seven FAI classes, one GliderScore-parity F5J variant, the NZ national soaring
-// classes, one NZ club-practice F3K class (GliderScore's task table) and one
-// MFNZ free-flight power class. The NZ national classes are a different rulebook
-// and need things the FAI corpus does not. Aggregate is a different DISCIPLINE, a
-// non-soaring class, expressed without a single soaring concept.
+// The seed definitions in file-name order: FAI, GliderScore-parity, NZ national and
+// club classes, and one free-flight power class with no soaring concept.
 
 using System.Collections.Immutable;
 using Soarscore.Domain.PublishedClassDefinition;

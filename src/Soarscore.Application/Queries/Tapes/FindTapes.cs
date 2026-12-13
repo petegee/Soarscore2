@@ -1,5 +1,4 @@
-// ss_tape-catalogue-on-the-wire.md WI-2. The list half of the picker source:
-// every tape in the startup-loaded catalogue, served as TapeView.
+// Every tape in the startup-loaded catalogue.
 
 using Soarscore.Application.Tapes;
 using Soarscore.Domain;

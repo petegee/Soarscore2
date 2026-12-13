@@ -1,16 +1,5 @@
-// The per-command policy table — authentication-and-authorisation.md
-// §Per-command policy table, "the literal, hand-written Dictionary<Type,
-// ICommandPolicy> from the §Per-command policy table": one explicit
-// registration per message, no assembly scanning (house style — the mapping
-// is inspectable by reading it). Policy kinds: A = Authenticated (queries by
-// default, D4), O = Organiser, S = self-or-organiser, C = capture policy
-// (D10).
-//
-// The pipeline FAILS CLOSED: a message type absent from this table denies
-// with auth.policyMissing (AuthorizationPipeline.cs). Totality — every mapped
-// message having a row — is enforced by test in WI-10, which reuses
-// HandlerRegistrationTests' route enumeration; this table plus the routes
-// must move together.
+// One explicit row per message, no assembly scanning. An unlisted message is denied with
+// auth.policyMissing, so rows and routes must move together.
 
 using Soarscore.Application.Auth.Policies;
 using Soarscore.Application.Commands.CompetitionClasses;
@@ -33,15 +22,13 @@ public static class CommandPolicyTable
     public static readonly IReadOnlyDictionary<Type, ICommandPolicy> Table = new Dictionary<Type, ICommandPolicy>
     {
         // ---- People (commands) -------------------------------------------------
-        [typeof(RegisterPerson)] = new OrganiserPolicy(),          // manual pre-registration; self-service is LinkSignIn (WI-7)
+        [typeof(RegisterPerson)] = new OrganiserPolicy(),          // manual pre-registration; self-service is LinkSignIn
         [typeof(RenamePerson)] = new SelfOrOrganiserPolicy(),
-        // secure-automatic-identity-linking.md (security review 2026-09-17):
-        // the S kind plus the email-ownership guard — the contact email is
-        // D5's email-match key and D3's bootstrap key.
+        // Adds an email-ownership guard: the contact email is the sign-in match and bootstrap key.
         [typeof(ChangePersonContactDetails)] = new ContactDetailsPolicy(),
         [typeof(ChangePersonClubAffiliation)] = new SelfOrOrganiserPolicy(),
 
-        // ---- Authentication (WI-7) ---------------------------------------------
+        // ---- Authentication ----------------------------------------------------
         [typeof(LinkSignIn)] = new AuthenticatedPolicy(),          // any validated token; the handler does the get-or-create (D5)
         [typeof(GrantRole)] = new OrganiserPolicy(),
         [typeof(RevokeRole)] = new OrganiserPolicy(),
@@ -93,9 +80,6 @@ public static class CommandPolicyTable
         [typeof(RecordEntryPenalty)] = new OrganiserPolicy(),      // rulings, not capture
 
         // ---- Pilot-group commands (organiser-owned setup master data) --------
-        // pilot-groups.md WI-7: OrganiserPolicy for the five commands
-        // (setup/master-data authority, the RegisterPerson
-        // manual-pre-registration precedent).
         [typeof(CreatePilotGroup)] = new OrganiserPolicy(),
         [typeof(RenamePilotGroup)] = new OrganiserPolicy(),
         [typeof(AddPilotGroupMember)] = new OrganiserPolicy(),
@@ -105,9 +89,7 @@ public static class CommandPolicyTable
         // ---- Queries — D4: authenticated principal by default -----------------
         [typeof(FindClassDefinitions)] = new AuthenticatedPolicy(),
         [typeof(GetClassDefinition)] = new AuthenticatedPolicy(),
-        // ss_tape-catalogue-on-the-wire.md WI-2: the read-only tape catalogue —
-        // the D4 default (any authenticated caller). The view carries display
-        // scales only: no personal data, no organiser gate.
+        // Display scales only, no personal data, so any authenticated caller.
         [typeof(FindTapes)] = new AuthenticatedPolicy(),
         [typeof(GetTape)] = new AuthenticatedPolicy(),
         [typeof(FindCompetitions)] = new AuthenticatedPolicy(),
@@ -115,35 +97,26 @@ public static class CommandPolicyTable
         [typeof(GetCompetitionEventLog)] = new OrganiserPolicy(),
         // Any signed-in caller reads the list: the Contest Director and pilots see the same penalties.
         [typeof(GetCompetitionPenalties)] = new AuthenticatedPolicy(),
-        // widen-audit-endpoint-to-person-and-class-streams.md: the audit reads
-        // outside a competition. Person: GetPerson's gate (the stream holds
-        // identity/contact data). Class: organiser-only (actor audit data).
+        // Audit reads outside a competition: a person's stream holds contact data (self or organiser);
+        // a class's holds actor audit data (organiser only).
         [typeof(GetPersonEventLog)] = new SelfOrOrganiserPolicy(),
         [typeof(GetClassDefinitionEventLog)] = new OrganiserPolicy(),
-        // ui_competition-roster-read.md: the D4 default (any authenticated
-        // caller) — names for non-organisers. The view carries display names
-        // only: no contact details, no club, no identity links.
+        // Names for non-organisers: display names only, no contact details, club or identity links.
         [typeof(GetCompetitionRoster)] = new AuthenticatedPolicy(),
         [typeof(GetDrawProtectionDiagnostics)] = new AuthenticatedPolicy(),
         [typeof(GetDrawMatrix)] = new AuthenticatedPolicy(),
         [typeof(GetTeamRosters)] = new AuthenticatedPolicy(),
         [typeof(FindEntries)] = new AuthenticatedPolicy(),
         [typeof(GetEntry)] = new AuthenticatedPolicy(),
-        // ui_task-round-entries-read.md WI-3: the authenticated-by-default
-        // query policy, like GetEntry — the same views, batched.
+        // Authenticated, like GetEntry: the same views, batched.
         [typeof(GetTaskRoundEntries)] = new AuthenticatedPolicy(),
         // Security review 2026-09-16, D4 deviation: the roster carries every
         // pilot's contact details and roles — organiser-only.
         [typeof(FindPeople)] = new OrganiserPolicy(),
-        // Self-service for one's own record — the S kind's exact semantics,
-        // same as RenamePerson; organiser for anyone's (security review
-        // 2026-09-16, D4 deviation).
+        // Self-service for one's own record; organiser for anyone's.
         [typeof(GetPerson)] = new SelfOrOrganiserPolicy(),
-        // pilot-groups.md WI-7: the two picker queries — AuthenticatedPolicy
-        // (private-by-construction through the owner filter/check, the WhoAmI
-        // precedent — not organiser-only, because the pipeline row only
-        // demands authentication while the owner check already restricts each
-        // caller to their own rows).
+        // Authenticated, not organiser-only: the owner check already restricts callers to their own
+        // groups.
         [typeof(FindMyPilotGroups)] = new AuthenticatedPolicy(),
         [typeof(GetPilotGroup)] = new AuthenticatedPolicy(),
         [typeof(GetPendingTieBreaks)] = new AuthenticatedPolicy(),

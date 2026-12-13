@@ -5,10 +5,8 @@ namespace Soarscore.Domain.Scoring;
 
 public static partial class TeamClassificationEngine
 {
-    // Eligibility: Contributes is the defending-champion switch. The decide
-    // functions and fold guarantee at most one membership per competitor, so
-    // grouping is purely defensive, with OR so no input order can leak into the
-    // outcome.
+    // Contributes is the defending-champion switch. Grouping is defensive, combined with OR so that
+    // input order cannot change the outcome.
     private static Dictionary<ScoringTeamId, List<Member>> GroupMembersByTeam(
         ImmutableArray<ScoringTeamMembership> memberships) =>
         memberships
@@ -20,9 +18,7 @@ public static partial class TeamClassificationEngine
                     .Select(c => new Member(c.Key, Eligible: c.Any(m => m.Contributes)))
                     .ToList());
 
-    // The up-to-three contributors: the highest aggregate scores among eligible
-    // members holding a competition placing, refined on ties by the better
-    // competition placing then competitor id, so no input order can decide.
+    // Up to three placed, eligible members with the highest aggregates; ties by placing then id.
     private static List<Candidate> SelectContributors(
         CompetitionResult individual, List<Member> members)
     {

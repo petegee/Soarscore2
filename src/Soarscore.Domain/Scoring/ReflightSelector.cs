@@ -1,20 +1,5 @@
-// ReflightSelector — kanban/completed/reflight-groups.md WI-6a; the
-// destination-aware shape law is reflight-aggregate-destination.md WI-1.
-//
-// The pure rule that collapses a competitor's one or two live Entries for a
-// task-round to the ONE score that counts for that competitor — per
-// destination, since a make-up entry counts for an earlier round while its
-// task-mates count for their own (D6). Holds no Entry dependency and owns the
-// shape law, so both ScoreCompetition and the shape guard share it (WI-6b,
-// finding 9's collapse-to-one invariant, R1 — restated per destination as R1′
-// by reflight-aggregate-destination.md).
-//
-// The applicable selection is read from the class's ReflightRule resolved as
-// data — never a branch on class (AGENTS.md's core architectural law). The
-// two-role rule (soaring-domain-class-diagram.md, "Reflight scoring is per
-// role, not per class"): the entitled competitor's re-flight is official even
-// if worse (`Entitled` → EntitledScores), every other pilot takes the better
-// of their two attempts (`Filler` → OthersScore).
+// Collapses a competitor's live entries per task-round and destination to one counting score, per the
+// class's ReflightRule: the entitled pilot's re-flight counts even if worse; others take the better.
 
 using Soarscore.Domain.Entries;
 using Soarscore.Domain.PublishedClassDefinition;
@@ -28,11 +13,7 @@ namespace Soarscore.Domain.Scoring;
 public static class ReflightSelector
 {
     /// <summary>
-    /// The entry-based key scoring uses once a competitor can hold two live
-    /// entries in one group (finding 7) — the old competitor-string key would
-    /// collide on the now-legal Original + reflight-role pairing. The format is
-    /// defined here so both call sites (ScoreCompetition, ScoreTaskRound) use
-    /// the identical format (WI-6b, WI-7).
+    /// The scoring key per entry, since one competitor can hold two live entries in a group.
     /// </summary>
     public static string EntryKey(Entry entry)
     {
@@ -41,10 +22,7 @@ public static class ReflightSelector
     }
 
     /// <summary>
-    /// Is this shape of live roles for one competitor legal? Either a single
-    /// entry of any role, or exactly one Original plus exactly one
-    /// reflight-role entry — the two shapes the reflight rules describe.
-    /// Anything else (two same-role entries, three or more) is a corruption.
+    /// Legal live roles: one entry of any role, or one Original plus one reflight-role entry.
     /// </summary>
     public static bool ShapePermits(IReadOnlyList<ReflightRole> roles)
     {
@@ -56,28 +34,8 @@ public static class ReflightSelector
     }
 
     /// <summary>
-    /// The destination-aware shape law (reflight-aggregate-destination.md WI-1,
-    /// D6's three bullets). Each live entry's destination is its counts-for
-    /// round, resolved to the entry's own <paramref name="roundOrdinal"/> when
-    /// the datum is null; then:
-    /// <list type="bullet">
-    /// <item>an Original counts for its own round, always — an Original naming
-    /// another round is corruption (bullet 1);</item>
-    /// <item>an explicit counts-for on a reflight-role entry must name an
-    /// earlier round of the phase — a non-earlier one is a shape violation
-    /// here, refused with the same <c>score.reflightShapeUnsupported</c> as
-    /// any other corruption, so a bad destination is never scored silently
-    /// (bullet 2; the write side's openEntry.* codes are WI-2);</item>
-    /// <item>per (competitor, task-round, destination) the live entries must
-    /// be exactly one entry of any role, or exactly one Original plus exactly
-    /// one reflight-role entry — the two-role law applied per destination
-    /// (bullet 3). This implies at most one Original per (competitor,
-    /// task-round), and it accepts the comp-135 shape: an Original plus two
-    /// make-ups with distinct destinations in one task-round.</item>
-    /// </list>
-    /// When no entry carries a counts-for, the law reduces exactly to
-    /// <see cref="ShapePermits(IReadOnlyList{ReflightRole})"/> over the whole
-    /// list — the R6 regression guarantee.
+    /// An Original counts for its own round; an explicit counts-for must name an earlier round; each
+    /// destination holds one entry, or one Original plus one reflight-role entry.
     /// </summary>
     public static bool ShapePermits(int roundOrdinal, IReadOnlyList<(ReflightRole Role, int? CountsFor)> liveEntries)
     {
@@ -105,21 +63,8 @@ public static class ReflightSelector
     }
 
     /// <summary>
-    /// Collapse one competitor's candidates to their score for this task-round.
-    /// A single candidate is returned unchanged (the ordinary, non-reflight
-    /// case, and the lone-entry-after-annulment shape). Two candidates with one
-    /// Original and one reflight-role entry select per the class's
-    /// <see cref="ReflightRule"/>: Replacement takes the re-flight, BetterOf
-    /// takes the better of the two normalised scores, NotPermitted and
-    /// UndefinedRequiresRuling fail honestly rather than assume.
-    /// <para>
-    /// <paramref name="ruledSelection"/> (reflight-scoring-rulings.md WI-3) is a
-    /// recorded CD ruling — it fills a silence only: where the role-applicable
-    /// class slot is NOT UndefinedRequiresRuling it is ignored entirely (RR1,
-    /// the rulebook always beats the CD). It reaches here only from a validated
-    /// <see cref="ReflightRuling"/> (Replacement/BetterOf), but the switch's
-    /// exhaustiveness keeps the method total regardless of what is passed.
-    /// </para>
+    /// One candidate is returned as is; two are collapsed per the class's <see cref="ReflightRule"/>.
+    /// A CD ruling applies only where the rulebook is silent: the rulebook always beats the CD.
     /// </summary>
     public static Result<decimal> Select(
         IReadOnlyList<(ReflightRole Role, decimal Score)> candidates,

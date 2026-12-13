@@ -1,11 +1,5 @@
-// WindowPlausibility — kanban/completed/turn-around-window-score-validation.md WI-1.
-//
-// Warn-through plausibility checks on the field readout: given a resolved task
-// with a Fixed working time W and an entry with n > 1 selected flights, the
-// uncapped flight-time sum is compared against W (window rule) and W − n
-// (turn-around rule). Scores are never touched — at most one ScoreWarning per
-// entry, window checked first. Pure function of (resolvedTask, taskResult) plus
-// the identifiers the message names; no per-class branches (NFR-1).
+// Warn-through checks: with a Fixed window W and n > 1 flights, the uncapped flight-time sum is
+// compared with W and W - n. Scores are never touched; one warning at most, window first.
 
 using System.Globalization;
 using Soarscore.Domain.PublishedClassDefinition;
@@ -24,15 +18,8 @@ public static class WindowPlausibility
     public const string TurnaroundCapExceeded = "score.turnaroundCapExceeded";
 
     /// <summary>
-    /// Check one entry's task result against its resolved task. Returns the
-    /// single applicable warning or null when the row is clean or the check
-    /// does not apply (see the story's Applicability exclusions).
+    /// The one applicable warning for an entry's result, or null when clean or not applicable.
     /// </summary>
-    /// <param name="resolvedTask">The resolved task (carries Timing, Flights, Score).</param>
-    /// <param name="taskResult">The entry's task result (carries State, Selection).</param>
-    /// <param name="competitorRef">The entry's row key, named in the message.</param>
-    /// <param name="groupName">The group, named in the message.</param>
-    /// <param name="taskCode">The task code, named in the message.</param>
     public static ScoreWarning? Check(
         ResolvedTask resolvedTask,
         TaskResult taskResult,
@@ -71,9 +58,7 @@ public static class WindowPlausibility
         if (flightTimeIndices.Count == 0)
             return null;
 
-        // Per-launch-window ceiling test (the F5K Task C case, stated
-        // generically): skip when the task's own scoring allows more than the
-        // shared window could ever contain — ceiling finite and W < ceiling.
+        // Per-launch windows: skip when the task's own scoring allows more than one shared window holds.
         if (IsPerLaunchWindow(resolvedTask, w))
             return null;
 
@@ -89,10 +74,8 @@ public static class WindowPlausibility
             }
         }
 
-        // Window rule first, then the turn-around rule. Exact decimal
-        // comparison: the == W arm fires only for multi-flight selections
-        // (guaranteed here by the n > 1 gate), where zero turn-around time is
-        // physically impossible; exactly at the turn-around cap is clean.
+        // Window first, then turn-around. Filling W exactly with several flights leaves no turn-around
+        // time, which is impossible; exactly at the turn-around cap is clean.
         if (flightTimeSum > w || flightTimeSum == w)
         {
             return new ScoreWarning(
@@ -112,12 +95,8 @@ public static class WindowPlausibility
     }
 
     /// <summary>
-    /// True when the task's own scoring ceiling exceeds the shared window, so
-    /// the flights cannot share one window (per-launch windows). Structural:
-    /// nMax is the selection's flight count (BestN/LastN/ExactlyN Count,
-    /// AllFlights → MaxLaunches, LastFlight/SingleFlight → 1); ceiling is the TargetValues
-    /// sum where targets are assigned, else the per-flight PerFlight RateTerm
-    /// cap × nMax; unbounded where neither exists (then this returns false).
+    /// True when the task's scoring ceiling (target sum, else per-flight cap times flight count) exceeds
+    /// the window, so the flights cannot share one; false when unbounded.
     /// </summary>
     private static bool IsPerLaunchWindow(ResolvedTask resolvedTask, decimal w)
     {
@@ -187,9 +166,7 @@ public static class WindowPlausibility
     }
 
     /// <summary>
-    /// The PerFlight literal cap on a (possibly conditionally wrapped) rate
-    /// term, unwrapped generically — never per-task. Null where no such cap
-    /// exists (uncapped, PerTask-scoped, or a non-rate term).
+    /// The PerFlight literal cap on a rate term, unwrapping conditionals; null when there is none.
     /// </summary>
     private static decimal? TryGetPerFlightCap(ScoreTerm term) => term switch
     {

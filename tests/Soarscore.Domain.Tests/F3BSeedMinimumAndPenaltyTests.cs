@@ -11,12 +11,8 @@ using Xunit;
 
 namespace Soarscore.Domain.Tests;
 
-/// <summary>
-/// The F3B seed's group minimums (Duration 5, Distance 3, Speed 8) warn rather
-/// than refuse, the two-pilot floor stands, and the penalty catalogue is the
-/// eight rows of the F3B penalty schedule. Drives <see cref="SeedF3B.Definition"/>
-/// itself, so a change to the seed shows here.
-/// </summary>
+/// <summary>The F3B seed's group minimums warn rather than refuse, the two-pilot floor
+/// stands, and the penalty catalogue has the eight rows of the F3B schedule.</summary>
 public class F3BSeedMinimumAndPenaltyTests
 {
     internal static readonly DateTimeOffset Now = new(2026, 11, 17, 9, 0, 0, TimeSpan.Zero);
@@ -73,9 +69,7 @@ public class F3BSeedMinimumAndPenaltyTests
         string.Create(CultureInfo.InvariantCulture, $"Round {round}, task-round {taskRound} ('{TaskCodes[taskRound - 1]}')");
 
     // ------------------------------------------------------------ INV-1
-
-    // Field sizes cover 2 (the floor), each task's minimum and its neighbours (just under, at,
-    // just over), and the 65-pilot ceiling; round counts run 1..16 so the warnings repeat per round.
+    // Field sizes cover the floor of 2, each minimum and its neighbours, and 65; rounds 1..16.
     private static readonly Gen<(int Field, int Rounds)> FieldsAndRounds =
         Gen.OneOf(Gen.Int[2, 65], Gen.OneOf(2, 3, 4, 5, 6, 7, 8, 9, 65)).Select(Gen.Int[1, 16]);
 

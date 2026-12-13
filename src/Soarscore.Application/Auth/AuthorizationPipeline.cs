@@ -1,14 +1,5 @@
-// The authorization pipeline — authentication-and-authorisation.md WI-5 (D1),
-// the owner-decided enforcement point (2026-09-14). One behaviour step in the
-// Dispatcher: resolve IAuthorizationPipeline, consult it before resolving any
-// handler, map a denial straight to Result<T>.Failure. Registered only under
-// oidc/mock (WI-9); under none-mode nothing resolves it and the Dispatcher
-// behaves byte-identically to its pre-auth shape.
-//
-// The pipeline reads its table from CommandPolicyTable and FAILS CLOSED: a
-// message type absent from the table denies with auth.policyMissing. It never
-// throws — WI-10's totality property pins that — so a wiring bug surfaces as
-// a loud 500-shaped failure, not an unhandled exception.
+// The Dispatcher consults this before resolving a handler; under none-mode it is unregistered.
+// It fails closed (auth.policyMissing for an unlisted message) and never throws.
 
 namespace Soarscore.Application.Auth;
 
@@ -21,11 +12,8 @@ public readonly record struct AuthzOutcome(bool Allowed, string? Code, string? M
 }
 
 /// <summary>
-/// Per-kind policy for one slice of the §Per-command policy table. Receives
-/// the current principal and the service provider so a policy that needs a
-/// read-model lookup (the capture policy reads ICompetitionsQuery and
-/// IEntryQuery, D10) resolves them per call — policies stay stateless
-/// singletons.
+/// Policy for one kind of command. It takes the service provider so read-model lookups resolve
+/// per call and policies stay stateless singletons.
 /// </summary>
 public interface ICommandPolicy
 {
@@ -38,10 +26,7 @@ public interface IAuthorizationPipeline
 }
 
 /// <summary>
-/// Message type → policy, per CommandPolicyTable, with the current principal
-/// attached. Constructor-injected ICurrentUser mirrors every handler's
-/// port-injection shape; the IServiceProvider is what stateless policies
-/// resolve their read-model lookups through.
+/// Applies the policy mapped to the message type to the current principal.
 /// </summary>
 public sealed class AuthorizationPipeline(ICurrentUser currentUser, IServiceProvider services) : IAuthorizationPipeline
 {

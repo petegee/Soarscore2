@@ -1,19 +1,5 @@
-// kanban/completed/entry-completeness-indicator.md WI-4 — store-backed tests
-// for GetTaskRoundRecordingHandler, generic over IStoreFixture so they run
-// unchanged against PostgreSQL (Testcontainers, Storage trait) and Fisher/
-// SQLite. Same discipline as ScoringEventStoreTests.cs: real handlers against
-// fixture.EventStore / fixture.EntryQuery, no dispatcher, no HTTP.
-//
-// F5J (30-f5j) throughout, for the same two reasons the scoring tests give:
-// literal MinPerGroup 6 makes a 6-pilot field draw to exactly one group, and
-// its task declares six real metrics — so "captures only flightTime" leaves a
-// concrete five-metric gap list whose order is the task's declared order:
-// startHeight, landingDistance, overflySeconds, touchedByCompetitor,
-// landedWithin75m (the last added by f5j-christchurch-parallel-run-witness.md
-// WI-1, 5.5.11.7 d). startHeight sits on MissingMetrics as the recorded fact
-// but NOT on AwaitingCapture: its absence is the recordedness gate's false —
-// the flight zeroes (5.5.11.7 e), it does not pend
-// (add-recorded-predicate.md WI-3).
+// GetTaskRoundRecordingHandler against a real store. startHeight is listed missing
+// but not awaited: without it the flight zeroes (5.5.11.7 e); 5.5.11.7 d adds one.
 
 using System.Diagnostics.CodeAnalysis;
 using AwesomeAssertions;
@@ -85,9 +71,7 @@ public abstract class TaskRoundRecordingEventStoreTests<TFixture>(TFixture fixtu
         var drawn = await drawHandler.HandleAsync(new DrawPhase(created.Value, rounds), TestContext.Current.CancellationToken);
         drawn.IsSuccess.Should().BeTrue();
 
-        // D4 (kanban/completed/draw-acceptance-redraw.md): an entry cannot
-        // open against a drawn-but-not-accepted competition — every scenario
-        // below records entries, so the CD accepts right after the draw.
+        // An entry cannot open against an unaccepted draw, so accept right after drawing.
         var accepted = await new AcceptDrawHandler(fixture.EventStore, TimeProvider.System, TestActor.CurrentUser)
             .HandleAsync(new AcceptDraw(created.Value), TestContext.Current.CancellationToken);
         accepted.IsSuccess.Should().BeTrue($"{accepted.Code}: {accepted.Message}");
@@ -239,10 +223,8 @@ public abstract class TaskRoundRecordingEventStoreTests<TFixture>(TFixture fixtu
         flightGaps.Sequence.Should().Be(1);
         flightGaps.MissingMetrics.Should().Equal(NonFlightTimeMetrics);
 
-        // AwaitingCapture excludes the IsRecorded-referenced startHeight
-        // (add-recorded-predicate.md WI-3: its absence is the gate's false —
-        // 5.5.11.7 e zero, not a pend) and the assumed flags; only the
-        // ordinary unassumed referenced metric is awaited.
+        // AwaitingCapture excludes startHeight (absent means zero, 5.5.11.7 e) and the
+        // assumed flags; only the unassumed referenced metric is awaited.
         flightGaps.AwaitingCapture.Should().Equal("landingDistance");
     }
 

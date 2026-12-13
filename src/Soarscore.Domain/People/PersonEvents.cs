@@ -1,15 +1,5 @@
-// Event contracts for the Person aggregate — docs/aggregate-roots.md §2.
-//
-// Person is anyone known to the system: identity, contact details, and club
-// affiliation. Registering happens once and mints the stream; everything
-// after that is a mutation of one of the fields Person owns: contact details,
-// club affiliation, name — and, since authentication-and-authorisation.md
-// WI-3, the roles and identity links that carry system-level authority (never
-// contest data). Unlike
-// CompetitionClass, Person has a minted id (PersonId, Domain/Shared.cs) and is
-// never conceptually deleted — there is no retirement event, and every event
-// after PersonRegistered requires a non-null current projection to fold onto
-// (Person.cs).
+// Event contracts for the Person aggregate. There is no retirement event, so every event
+// after PersonRegistered needs a current projection to fold onto.
 
 using System.Text.Json.Serialization;
 
@@ -49,10 +39,8 @@ public sealed record PersonRenamed(
     string Name,
     DateTimeOffset At) : PersonEvent;
 
-// Roles and identity links — WI-3 (kanban/completed/authentication-and-authorisation.md).
-// Stream-scoped change events like PersonRenamed — no Id. Role changes are
-// organiser actions; IdentityLinked is appended at first sign-in or by an
-// organiser binding an external account (D5/D12).
+// Stream-scoped change events, so no Id. IdentityLinked comes from first sign-in or an
+// organiser binding an account.
 public sealed record RoleGranted(
     PersonRole Role,
     DateTimeOffset At) : PersonEvent;
@@ -61,21 +49,13 @@ public sealed record RoleRevoked(
     PersonRole Role,
     DateTimeOffset At) : PersonEvent;
 
-/// <summary>
-/// One external identity-provider account: the (Provider, Subject) pair the
-/// IdP guarantees. Unique across people is the store's unique index's job,
-/// never this aggregate's.
-/// </summary>
+/// <summary>One identity-provider account; uniqueness across people is the store's unique
+/// index's job.</summary>
 public sealed record IdentityLinked(
     string Provider,
     string Subject,
     DateTimeOffset At) : PersonEvent;
 
-/// <summary>
-/// System-level authority held by a Person, independent of any competition —
-/// glossary "Role" (approved 2026-09-15). For v1, Competitor and Organiser
-/// only: the Contest Director's officiating authority folds into Organiser.
-/// Plain enum, MinEnforcement precedent. Who may enter a given score is never
-/// answered here — that is per-competition capture policy (D7/D10).
-/// </summary>
+/// <summary>System-wide authority; the Contest Director's falls under Organiser. Who may enter
+/// a score is per-competition capture policy, never this.</summary>
 public enum PersonRole { Competitor, Organiser }

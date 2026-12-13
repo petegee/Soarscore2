@@ -1,5 +1,4 @@
-// kanban/completed/pilot-groups.md WI-1. Decide-function tests for the
-// PilotGroup aggregate: happy path for all five decides, every failure code,
+// PilotGroup decides: the happy path and every failure code for all five,
 // and the deleted-stream refusal on every instance decide.
 
 using AwesomeAssertions;

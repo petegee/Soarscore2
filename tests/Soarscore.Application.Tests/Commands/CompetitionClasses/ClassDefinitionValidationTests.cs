@@ -1,10 +1,5 @@
-// kanban/completed/class-definition-adoption-steel-thread-plan.md WI-2 and
-// kanban/completed/tie-break-policy-in-class-definition.md WI-2 (checks 17–19).
-// One negative fixture per numbered check, each built from a minimal baseline that itself
-// validates clean, mutated to break exactly the one construct that check
-// guards. Plus the corpus-wide "all seed classes validate clean" assertion
-// LADR-0002 §1 asks for ("seed classes must enter through the same door as
-// user classes").
+// One negative fixture per numbered check, each breaking one construct of a valid minimal
+// definition, plus all seed classes validating clean.
 
 using AwesomeAssertions;
 using Soarscore.Application.Commands.CompetitionClasses;
@@ -90,9 +85,7 @@ public class ClassDefinitionValidationTests
     [Fact]
     public void Check8_adjacent_piecewise_bands_naming_different_parameters_do_not_meet()
     {
-        // Unit "s" matches Minimal()'s "flightTime" metric so check 7 (parameter
-        // unit agreement) does not also fire on these bands' from/to slots —
-        // isolates the mutation to check 8 alone.
+        // Unit "s" matches flightTime so check 7 does not also fire, isolating check 8.
         var definition = Minimal() with
         {
             Parameters =
@@ -254,10 +247,7 @@ public class ClassDefinitionValidationTests
         defects.Should().ContainSingle().Which.Code.Should().Be("class-definition.check-15.normalisation-without-group");
     }
 
-    // WI-1 (kanban/completed/should-level-minima-warn-dont-refuse.md): the
-    // hardness datum is a closed enum carrying no ParameterRef, so check 3 has
-    // nothing to resolve for it — Shall, Should and absent alike validate
-    // clean, on literal and on parameterised minima.
+    // Hardness is a closed enum with no ParameterRef, so check 3 passes Shall, Should and absent alike.
 
     [Fact]
     public void GroupConstraint_with_Should_hardness_on_a_literal_minimum_validates_clean()
@@ -326,9 +316,7 @@ public class ClassDefinitionValidationTests
         defects.Should().ContainSingle().Which.Code.Should().Be("class-definition.check-16.exclusion-group-non-deduct-effect");
     }
 
-    // Check 20 (kanban/completed/permitted-scopes-on-penalty-definitions.md#wi-2):
-    // a populated permittedScopes is fine, an empty one is provably inert and
-    // rejected, an absent one is the unrestricted default needing nothing.
+    // Check 20: empty permittedScopes is inert and rejected; absent means unrestricted.
 
     [Fact]
     public void Check20_populated_permitted_scopes_produces_no_defects()
@@ -397,11 +385,7 @@ public class ClassDefinitionValidationTests
     [Fact]
     public void Check17_qualifying_position_source_must_name_an_existing_earlier_phase()
     {
-        // SourcePhaseOrdinal is a PhaseDefinition.Ordinal — the definition's
-        // own 1-based ordinal vocabulary. On the first phase (Ordinal 1) the
-        // rung is unwritable outright: source 0 names no phase of the
-        // definition at all, so the minimal single-phase baseline is the
-        // smallest violation.
+        // SourcePhaseOrdinal is 1-based, so on phase 1 a source of 0 names no phase at all.
         var definition = Minimal();
         var phase = definition.Phases[0] with
         {
@@ -477,10 +461,7 @@ public class ClassDefinitionValidationTests
         defects.Should().ContainSingle().Which.Code.Should().Be("class-definition.check-19.best-dropped-score-without-drop-policy");
     }
 
-    // Check 22 (kanban/completed/metric-absence-semantics.md#wi-2): a
-    // whenNotRecorded assumption carries the metric's own kind — Flag/Flag,
-    // Number/Number. Kind is the only restriction: an assumption on a
-    // reporting-only metric is harmless.
+    // Check 22: a whenNotRecorded value must carry the metric's own kind; that is the only limit.
 
     [Fact]
     public void Check22_number_assumption_on_a_flag_metric_is_rejected()
@@ -556,9 +537,7 @@ public class ClassDefinitionValidationTests
     [Fact]
     public void Check22_assumption_on_a_reporting_only_metric_is_accepted()
     {
-        // touchedByCompetitor is read by no term and no predicate — an
-        // assumption on it is harmless; kind is the only adoption restriction
-        // (the story's decision, not a licence for more checks).
+        // An assumption on a metric nothing reads is harmless; only its kind is restricted.
         var definition = Minimal();
         var task = definition.Phases[0].Tasks[0] with
         {
@@ -606,11 +585,7 @@ public class ClassDefinitionValidationTests
         }
     }
 
-    // Checks 23–24 and the check-1 extension (kanban/in-progress/
-    // add-recorded-predicate.md#wi-2): one negative fixture per numbered check,
-    // each built from the minimal baseline, mutated to break exactly the one
-    // construct that check guards — Minimal()'s declared flightTime keeps every
-    // other check quiet.
+    // Checks 23-24 and the check 1 extension: one negative fixture each against the minimal baseline.
 
     [Fact]
     public void Check1_IsRecorded_over_an_undeclared_metric_is_refused_at_its_metricRef()
@@ -632,9 +607,7 @@ public class ClassDefinitionValidationTests
     [Fact]
     public void Check1_IsRecorded_over_an_undeclared_metric_is_refused_nested_in_the_gate()
     {
-        // The comparison beside it resolves, so the only defect is the
-        // recordedness one — nested paths still carry the flightValidWhen
-        // prefix (check 23's legality does not exempt check 1).
+        // The comparison resolves, so the only defect is recordedness, under the flightValidWhen path.
         var definition = Minimal();
         var task = definition.Phases[0].Tasks[0] with
         {
@@ -659,9 +632,7 @@ public class ClassDefinitionValidationTests
     [Fact]
     public void Check23_IsRecorded_in_validWhen_is_refused()
     {
-        // Settled decision 2: flightValidWhen-only (v1) — the validWhen site
-        // evaluates per-term against selected flights and could reach an absent
-        // metric, which a Comparison treats as a throw, never a false.
+        // Recordedness is flightValidWhen-only: validWhen could reach an absent metric, which throws.
         var definition = Minimal();
         var task = definition.Phases[0].Tasks[0] with
         {
@@ -704,10 +675,7 @@ public class ClassDefinitionValidationTests
     [Fact]
     public void Check23_IsRecorded_at_the_flight_gate_top_level_and_nested_in_its_AllOf_validate_clean()
     {
-        // The gate is the one site whose evaluation is zero-or-interpret,
-        // never a throw — the interpreter's gate decision — and nesting inside
-        // its AllOf tree is legal because the children's paths keep the
-        // flightValidWhen prefix.
+        // Nesting inside the gate's AllOf stays legal because child paths keep the flightValidWhen prefix.
         var topLevel = Minimal();
         var topTask = topLevel.Phases[0].Tasks[0] with
         {
@@ -735,10 +703,7 @@ public class ClassDefinitionValidationTests
     [Fact]
     public void Check24_whenNotRecorded_on_an_IsRecorded_referenced_metric_is_refused()
     {
-        // Settled decision 5: "absence resolves to a value" and "absence fails
-        // the flight" cannot both hold for one metric — the self-contradiction
-        // whose refusal keeps the evaluator a plain dictionary lookup. The
-        // assumption is kind-matched (check 22) so it fires alone.
+        // "Absence resolves to a value" and "absence fails the flight" cannot both hold for one metric.
         var definition = Minimal();
         var task = definition.Phases[0].Tasks[0] with
         {
@@ -761,9 +726,7 @@ public class ClassDefinitionValidationTests
     [Fact]
     public void Check24_whenNotRecorded_on_an_unrelated_metric_is_accepted()
     {
-        // The walk is over the IsRecorded-referenced set: an assumption on a
-        // metric no recordedness predicate reads is the check-22 world's
-        // ordinary assumption, untouched by check 24.
+        // An assumption on a metric no recordedness predicate reads is untouched by check 24.
         var definition = Minimal();
         var task = definition.Phases[0].Tasks[0] with
         {
@@ -780,10 +743,8 @@ public class ClassDefinitionValidationTests
         ClassDefinitionValidation.Validate(definition).Should().BeEmpty();
     }
 
-    // Check 25 (single-flight coherence): a SingleFlight task states the
-    // one-attempt rule twice — the selection at scoring, MaxLaunches = 1 at
-    // capture — and a LastFlight beside a literal MaxLaunches = 1 misstates
-    // a rule no second attempt can ever exercise.
+    // Check 25: on a SingleFlight task, LastFlight beside a literal MaxLaunches = 1 states a rule
+    // no second attempt can exercise.
 
     [Fact]
     public void Check25_single_flight_without_a_launch_limit_is_rejected()
@@ -857,9 +818,7 @@ public class ClassDefinitionValidationTests
     [Fact]
     public void Check25_single_flight_with_a_parameterised_launch_limit_is_accepted()
     {
-        // A ParameterRef is a Competition-time fact this check cannot resolve
-        // against (the check-3 precedent): the binding, not the adoption,
-        // carries the 1.
+        // A ParameterRef cannot be resolved at adoption; the competition's binding carries the 1.
         var definition = Minimal() with
         {
             Parameters = [new Parameter { Name = "launches" }],
@@ -874,10 +833,7 @@ public class ClassDefinitionValidationTests
         ClassDefinitionValidation.Validate(definition).Should().BeEmpty();
     }
 
-    // Check 26 (kanban/completed/rem_f3f-penalty-cap-exceeds-1000.md#wi-4):
-    // a populated maxDeduction must be strictly positive — zero or negative is a
-    // dead cap the engine would clamp every deduction to (the check-19/check-20
-    // precedent). Absent (null) is the no-cap default needing nothing.
+    // Check 26: a maxDeduction must be strictly positive, else it clamps every deduction to nothing.
 
     [Fact]
     public void Check26_zero_max_deduction_is_rejected()

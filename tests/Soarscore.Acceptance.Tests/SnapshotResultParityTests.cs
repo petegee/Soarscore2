@@ -1,19 +1,5 @@
-// gs_01_f5k-snapshot-result-parity.md verification — negative comparator
-// cases for the snapshot/result-oracle contract. Pure unit tests: they drive
-// Comparator.CompareRankingGrain (places + bidirectional population) and
-// Comparator.CompareFinalTotalsGrain (exact totals) directly against synthetic
-// fixtures, so no store, HTTP or replay is involved. The real F5K snapshot is
-// pinned through the acceptance scenario beside these cases.
-//
-// Invariant under test: equality requires the same ranked identity set and
-// equal values for every declared external result field; internal
-// conservation is an additional, independent assertion (the acceptance
-// scenario's conservation step) and plays no part here.
-//
-// Property-based cases were considered: without an FsCheck dependency the
-// same arbitrary-identity coverage comes from xunit theories over varied
-// pilot numbers and places below, which exercise the set logic rather than
-// fixed examples.
+// Equality needs the same ranked identity set and equal values for every declared result field;
+// internal conservation is asserted separately.
 
 using AwesomeAssertions;
 using Soarscore.Acceptance.Tests.Support.Gliderscore;
@@ -79,9 +65,7 @@ public sealed class SnapshotResultParityTests
     [Fact]
     public void WrongTotal_WithUnchangedPlaces_Fails()
     {
-        // The placeholder-zero-discard shape: pilot 75 publishes the full
-        // six-cell sum 5817.600 (dropping an unflown zero) at the same
-        // placing 2 GS gives 4928.100 (dropping the worst real score).
+        // A placeholder-zero discard: same placing, but a total that kept the worst real score.
         var scores = new Dictionary<long, decimal>(F5KScores) { [75] = 5817.600m };
 
         var mismatches = Compare(F5KRanks, F5KTotals, F5KUnranked, scores, F5KPlacings);
@@ -184,9 +168,7 @@ public sealed class SnapshotResultParityTests
     [Fact]
     public void NoDeclaredTotals_ComparesPlacesOnly()
     {
-        // Fixtures without a snapshot oracle keep the place-only grain: wildly
-        // different scores never reach a totals comparison that was never
-        // declared.
+        // Without a snapshot oracle only places are compared, so wild score differences pass.
         var scores = new Dictionary<long, decimal>(F5KScores) { [75] = 5817.600m };
 
         var mismatches = Compare(F5KRanks, totals: [], unranked: [], scores, F5KPlacingsWithout88());

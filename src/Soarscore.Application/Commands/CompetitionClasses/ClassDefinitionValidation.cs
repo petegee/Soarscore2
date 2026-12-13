@@ -1,33 +1,5 @@
-// Validate() — the adoption checks (17–19: tie-break ladder,
-// kanban/completed/tie-break-policy-in-class-definition.md WI-2; 20:
-// kanban/completed/permitted-scopes-on-penalty-definitions.md#wi-2; 22:
-// kanban/completed/metric-absence-semantics.md#wi-2; 23–24:
-// kanban/completed/add-recorded-predicate.md#wi-2; 25: single-flight
-// coherence; 27: ladder-flights well-formedness).
-// kanban/completed/class-definition-adoption-steel-thread-plan.md
-// WI-2, LADR-0002 §4 ("deserialise -> Validate -> canonicalise+hash -> append"),
-// docs/high-level-architecture.md "Validated at adoption" (the numbered, canonical
-// inventory this file implements — cited by number here, not restated).
-//
-// Total and non-throwing on well-typed input: every check runs regardless of
-// whether earlier checks found anything, and Validate() returns every Defect
-// found, not the first (LADR-0002 §4). Placed in Application, not Domain — see
-// ClassDefinitionHashing.cs's precedent in this same folder: validation and
-// hashing are two steps of one ingestion pipeline, not an aggregate invariant.
-//
-// Checks 4, 5 and 6 have no method:
-//
-//   Check 4 ("a ParameterRef occurs only in the thirteen permitted slots") has
-//   no method at all — ParameterReference.cs's header comment: typing exactly
-//   those slots as NumberOrParam/FlagOrParam and every other numeric slot as
-//   plain `decimal` makes the violation unrepresentable in the type system, the
-//   same way the two checks that left the sixteen (high-level-architecture.md)
-//   did when a subtype absorbed what they used to guard.
-//
-//   Checks 5 and 6 are retired (high-level-architecture.md): they checked
-//   shared groups in a hand-writing notation, and a ClassDefinition only ever
-//   holds the expanded rows, so there is nothing left to check. Their numbers
-//   stay so the rest of the list keeps its citations.
+// Adoption checks, numbered; total and non-throwing, returning every defect. Numbers 4 to 6
+// have no method (the types or row expansion rule them out) and are not reused.
 
 using System.Collections.Immutable;
 using System.Globalization;
@@ -147,13 +119,8 @@ public static class ClassDefinitionValidation
     }
 
     /// <summary>
-    /// Check 3 — every ParameterRef resolves to a declared Parameter.
-    /// One way only: a Parameter no ref names is legal (F3F.1.5) and is
-    /// deliberately not checked here — there is no orphan-parameter check. The
-    /// "bound before the pipeline stage that reads it" half of the check's
-    /// wording is a Competition-time (ParameterBinding) fact, not a
-    /// property of a ClassDefinition in isolation — it has nothing to check
-    /// against here and is left to the Competition side of the system.
+    /// Check 3: every ParameterRef resolves to a declared Parameter. One way only: an unreferenced
+    /// Parameter is legal (F3F.1.5).
     /// </summary>
     private static void CheckParameterReferencesResolve(ClassDefinition definition, List<Defect> defects)
     {
@@ -165,9 +132,7 @@ public static class ClassDefinitionValidation
         {
             var phasePath = string.Create(CultureInfo.InvariantCulture, $"$.phases[{p}]");
 
-            // ValidityRule.MinTasks is a plain int? — not one of the thirteen
-            // ParameterRef-permitted slots (ClassDefinition.cs), so there is
-            // nothing here for check 3 to resolve.
+            // ValidityRule.MinTasks is a plain int, so there is no ParameterRef to resolve.
             CheckNumberRef(phase.Validity.MinRounds, $"{phasePath}.validity.minRounds", declared, defects);
 
             if (phase.Promotion is { } promotion)
@@ -188,10 +153,7 @@ public static class ClassDefinitionValidation
                 if (task.Group is { } group)
                 {
                     CheckNumberRef(group.MinPerGroup, $"{taskPath}.group.minPerGroup", declared, defects);
-                    // kanban/completed/should-level-minima-warn-dont-refuse.md
-                    // WI-1: GroupConstraint.MinEnforcement is a closed enum carrying
-                    // no ParameterRef, so check 3 has nothing further to resolve for
-                    // it — Shall and Should alike validate clean by representation.
+                    // GroupConstraint.MinEnforcement is a closed enum with no ParameterRef to resolve.
                 }
 
                 if (task.Reflight is { } reflight)
@@ -222,12 +184,8 @@ public static class ClassDefinitionValidation
     }
 
     /// <summary>
-    /// Check 7 — where a ParameterRef-consuming slot has a unit of its own, the
-    /// referenced Parameter states that same unit (diagram §2).
-    /// Five of the thirteen slots carry a unit: TaskTiming.workingTime (always
-    /// seconds) and RateTerm.cap / PiecewiseTerm.origin / Band.from / Band.to
-    /// (the unit of the metric the term reads, where that metric states one).
-    /// The other eight slots are counts or a Flag and require no unit either way.
+    /// Check 7: where a ParameterRef slot has a unit (working time in seconds, or the metric's unit
+    /// for rate cap, piecewise origin and band bounds), the Parameter states the same one.
     /// </summary>
     private static void CheckParameterUnitAgreement(ClassDefinition definition, List<Defect> defects)
     {
@@ -262,10 +220,8 @@ public static class ClassDefinitionValidation
     }
 
     /// <summary>
-    /// Check 8 — adjacent piecewise bands meet (diagram §2): where one
-    /// band's `to` and the next band's `from` are both ParameterRefs, they must
-    /// name the same Parameter. Literal-to-literal bounds are out of this
-    /// check's scope, per the check's own wording.
+    /// Check 8: where adjacent piecewise bands bound with ParameterRefs, <c>to</c> and the next
+    /// <c>from</c> must name the same Parameter. Literal bounds are not checked.
     /// </summary>
     private static void CheckAdjacentPiecewiseBandsMeet(ClassDefinition definition, List<Defect> defects)
     {
@@ -375,9 +331,8 @@ public static class ClassDefinitionValidation
     }
 
     /// <summary>
-    /// Check 13 — ReflightRule.minNewGroupSize populated while both selections
-    /// are NotPermitted is rejected (diagram §2). Applies to the
-    /// class default and to every task-level override alike.
+    /// Check 13: minNewGroupSize with both selections NotPermitted is rejected, for the class
+    /// default and every task override.
     /// </summary>
     private static void CheckReflightMinNewGroupSizeNotWithNoReflight(ClassDefinition definition, List<Defect> defects)
     {
@@ -430,10 +385,7 @@ public static class ClassDefinitionValidation
     }
 
     /// <summary>
-    /// Check 16 — each group named in a PenaltyDefinition.exclusionGroups
-    /// contains only DeductPoints effects (diagram §2). The
-    /// check is per group: a penalty with a non-DeductPoints effect is flagged
-    /// once for each exclusion group it claims membership of.
+    /// Check 16: each exclusion group contains only DeductPoints effects.
     /// </summary>
     private static void CheckExclusionGroupsAreDeductOnly(ClassDefinition definition, List<Defect> defects)
     {
@@ -454,11 +406,8 @@ public static class ClassDefinitionValidation
     }
 
     /// <summary>
-    /// Check 20 — a PenaltyDefinition.permittedScopes that is present must not
-    /// be empty (diagram §2): an infraction no scope permits can never be
-    /// recorded, so the declaration is provably inert — the check-19 precedent.
-    /// Absent (null) is the unrestricted default and needs nothing.
-    /// kanban/completed/permitted-scopes-on-penalty-definitions.md#wi-2.
+    /// Check 20: a present permittedScopes must not be empty, or the infraction could never be
+    /// recorded. Null means unrestricted.
     /// </summary>
     private static void CheckPermittedScopesNotEmpty(ClassDefinition definition, List<Defect> defects)
     {
@@ -474,12 +423,8 @@ public static class ClassDefinitionValidation
     }
 
     /// <summary>
-    /// Check 26 — a populated maxDeduction must be strictly positive
-    /// (kanban/completed/rem_f3f-penalty-cap-exceeds-1000.md#wi-4). Zero or
-    /// negative is a dead cap: the engine would clamp every deduction of the
-    /// definition to it (the check-19/check-20 precedent for provably inert or
-    /// self-contradictory declarations). Absent (null) is the no-cap default
-    /// needing nothing.
+    /// Check 26: a populated maxDeduction must be strictly positive, else it is a dead cap
+    /// clamping every deduction. Null means no cap.
     /// </summary>
     private static void CheckMaxDeductionPositive(ClassDefinition definition, List<Defect> defects)
     {
@@ -495,16 +440,8 @@ public static class ClassDefinitionValidation
     }
 
     /// <summary>
-    /// Check 17 — every QualifyingPosition tie-break rung names an existing
-    /// phase with a strictly lower ordinal (F3J.11.4): the figure is a
-    /// previous phase's placing. SourcePhaseOrdinal is a phase's
-    /// <see cref="PhaseDefinition.Ordinal"/> — the class definition's own
-    /// 1-based ordinal vocabulary, the value the corpus states (F3J's and
-    /// F5J's fly-offs write qualifyingPosition 1 for the preliminary) — so
-    /// the source must resolve to a phase of THIS definition by Ordinal and
-    /// sit strictly below the phase declaring the rung. Unwritable on phase 1
-    /// — nothing has a strictly lower ordinal — which is what makes the figure
-    /// unsupplyable in the single-phase world (story D9).
+    /// Check 17: a QualifyingPosition rung must name an earlier phase of this definition by its
+    /// <see cref="PhaseDefinition.Ordinal"/> (F3J.11.4: the figure is a previous phase's placing).
     /// </summary>
     private static void CheckQualifyingPositionSourceIsEarlierPhase(ClassDefinition definition, List<Defect> defects)
     {
@@ -524,10 +461,8 @@ public static class ClassDefinitionValidation
     }
 
     /// <summary>
-    /// Check 18 — a phase's TieBreaks containing UndefinedRequiresRuling
-    /// contains only it: mixing "the rulebook is silent" with stated rungs is
-    /// a self-contradiction (the re-flight block's NotPermitted/Undefined
-    /// distinction applied to lists).
+    /// Check 18: UndefinedRequiresRuling must stand alone, since "the rulebook is silent"
+    /// contradicts stated rungs.
     /// </summary>
     private static void CheckUndefinedRequiresRulingStandsAlone(ClassDefinition definition, List<Defect> defects)
     {
@@ -544,10 +479,8 @@ public static class ClassDefinitionValidation
     }
 
     /// <summary>
-    /// Check 21 — a phase's TieBreaks containing EqualPlaces contains only
-    /// it: "ties are never broken" stated beside any rung that could
-    /// separate is a self-contradiction (the check-18 shape; Pete's
-    /// 2026-09-04 NZ ruling, which introduced EqualPlaces).
+    /// Check 21: EqualPlaces must stand alone, since "ties are never broken" contradicts any
+    /// rung that could separate.
     /// </summary>
     private static void CheckEqualPlacesStandsAlone(ClassDefinition definition, List<Defect> defects)
     {
@@ -564,9 +497,7 @@ public static class ClassDefinitionValidation
     }
 
     /// <summary>
-    /// Check 19 — BestDroppedScore on a phase that declares no DropPolicy is
-    /// rejected (the check-13 precedent): no drop policy means no dropped cell
-    /// ever exists, so the rung is provably inert.
+    /// Check 19: BestDroppedScore needs a DropPolicy, else no dropped cell ever exists.
     /// </summary>
     private static void CheckBestDroppedScoreRequiresDropPolicy(ClassDefinition definition, List<Defect> defects)
     {
@@ -590,13 +521,8 @@ public static class ClassDefinitionValidation
     }
 
     /// <summary>
-    /// Check 22 — a metric's whenNotRecorded assumed value carries the metric's
-    /// own MeasuredKind — Flag on a Flag metric, Number on a Number metric
-    /// (kanban/completed/metric-absence-semantics.md#wi-2). Kind is the ONLY
-    /// adoption restriction on an assumption: a whenNotRecorded on a metric no
-    /// term or predicate reads is harmless — the class author owns the
-    /// semantics — so the walk is over the declared metrics, not the
-    /// references.
+    /// Check 22: a whenNotRecorded value must have the metric's own MeasuredKind. This is the
+    /// only restriction; an unread assumption is harmless.
     /// </summary>
     private static void CheckWhenNotRecordedKindMatches(ClassDefinition definition, List<Defect> defects)
     {
@@ -615,14 +541,8 @@ public static class ClassDefinitionValidation
     }
 
     /// <summary>
-    /// Check 23 — an IsRecorded predicate is legal only inside the task's
-    /// flightValidWhen gate (kanban/completed/add-recorded-predicate.md#wi-2,
-    /// settled decision 2). Per-term evaluation at the validWhen and
-    /// ConditionalTerm.When sites could reach an absent metric and throw
-    /// (Comparison treats absence as a throw, not a false); the gate is the one
-    /// site whose evaluation is zero-or-interpret, never a throw — the
-    /// interpreter's gate decision. Nesting inside the gate's AllOf tree is
-    /// legal: the children's paths keep the flightValidWhen prefix.
+    /// Check 23: IsRecorded is legal only inside flightValidWhen, the one site that evaluates to
+    /// zero-or-interpret; elsewhere an absent metric could throw.
     /// </summary>
     private static void CheckIsRecordedConfinedToFlightGate(ClassDefinition definition, List<Defect> defects)
     {
@@ -643,14 +563,8 @@ public static class ClassDefinitionValidation
     }
 
     /// <summary>
-    /// Check 24 — a metric referenced by an IsRecorded predicate must not
-    /// declare whenNotRecorded (kanban/completed/add-recorded-predicate.md
-    /// #wi-2, settled decision 5): "absence resolves to a value" and "absence
-    /// fails the flight" cannot both hold for one metric — a
-    /// self-contradictory declaration, the same style as check 22's kind
-    /// match, refused at adoption. The refusal is what keeps
-    /// PredicateEvaluator's IsRecorded arm a plain dictionary lookup with no
-    /// recordedness plumbing anywhere.
+    /// Check 24: a metric used by IsRecorded must not declare whenNotRecorded, since absence
+    /// cannot both resolve to a value and fail the flight.
     /// </summary>
     private static void CheckWhenNotRecordedNotOnIsRecordedReferencedMetric(ClassDefinition definition, List<Defect> defects)
     {
@@ -671,16 +585,8 @@ public static class ClassDefinitionValidation
     }
 
     /// <summary>
-    /// Check 25 — single-flight coherence: a `SingleFlight` task states the
-    /// one-attempt rule twice, once per stage that reads it. The selection
-    /// says the task scores one flight; `TaskTiming.MaxLaunches = 1` says
-    /// capture opens one flight — absently (null) the task limits launches
-    /// not at all, and any other literal contradicts the selection. A
-    /// `ParameterRef` passes: the binding is a Competition-time fact this
-    /// check has nothing to resolve against (the check-3 precedent). The
-    /// converse arm rejects `LastFlight` with a literal `MaxLaunches = 1`:
-    /// where one flight can ever exist, "the last of many" misstates the
-    /// rule and the single-flight spelling is the truthful one.
+    /// Check 25: SingleFlight needs MaxLaunches 1 or a ParameterRef (bound per competition);
+    /// LastFlight must not have a literal MaxLaunches of 1.
     /// </summary>
     private static void CheckSingleFlightCoherence(ClassDefinition definition, List<Defect> defects)
     {
@@ -714,12 +620,8 @@ public static class ClassDefinitionValidation
     }
 
     /// <summary>
-    /// Check 27 — a `LadderFlights` selection must have a strictly positive
-    /// StartTarget, Step and Count, and its task must have at least one
-    /// metric-based score term for the targets to clamp. Codes:
-    /// `class-definition.check-27.ladder-start-target-not-positive`,
-    /// `...ladder-step-not-positive`, `...ladder-count-not-positive`,
-    /// `...ladder-without-metric-score-term`.
+    /// Check 27: LadderFlights needs positive StartTarget, Step and Count, and a metric-based
+    /// score term for the targets to clamp.
     /// </summary>
     private static void CheckLadderFlightsWellFormed(ClassDefinition definition, List<Defect> defects)
     {
@@ -760,10 +662,8 @@ public static class ClassDefinitionValidation
     }
 
     /// <summary>
-    /// Check 28 — every code in a DropPolicy's UndroppableInfractions must name a
-    /// declared penalty whose effect is a zero-flight. Codes:
-    /// `class-definition.check-28.undroppable-infraction-undeclared`,
-    /// `class-definition.check-28.undroppable-infraction-not-zero-flight`.
+    /// Check 28: each of a DropPolicy's UndroppableInfractions must name a declared penalty whose
+    /// effect is a zero-flight.
     /// </summary>
     private static void CheckUndroppableInfractionsWellFormed(ClassDefinition definition, List<Defect> defects)
     {

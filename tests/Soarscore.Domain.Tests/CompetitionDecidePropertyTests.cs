@@ -7,16 +7,8 @@ using Xunit;
 
 namespace Soarscore.Domain.Tests;
 
-/// <summary>
-/// Property-based tests for <see cref="Competition.Decide"/> (WI-2,
-/// kanban/completed/create-competition-steel-thread-plan.md, LADR-0003: CsCheck).
-/// CompetitionDecideTests covers the fixed, hand-built cases; this generates
-/// the name/location/date-pair space and checks two general claims: valid
-/// input always succeeds with fields copied through unchanged, and an
-/// inverted date pair always fails on the dates code alone — independent of
-/// whatever name/location happen to be, so the date check is a genuine
-/// standalone invariant rather than one accidentally coupled to the others.
-/// </summary>
+/// <summary>Valid input copies through unchanged, and an inverted date pair always
+/// fails on the dates code alone, whatever the name and location.</summary>
 public class CompetitionDecidePropertyTests
 {
     private static readonly ClassDefinition SampleDefinition = Corpus.All[0].Definition;

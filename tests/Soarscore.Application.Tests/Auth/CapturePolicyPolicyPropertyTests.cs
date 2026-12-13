@@ -1,23 +1,5 @@
-// Property tests — the capture policy's two "nobody" invariants, over the
-// real CapturePolicyPolicy with hand-written fakes (the
-// CapturePolicyPolicyTests shape, generated):
-//
-//   **The allowed space.** For every mode the model can express, every
-//   principal shape and every capture command shape: an allowed capturer is
-//   always an organiser (the system actor rides the Organiser role), a live
-//   competitor — own entry only under OwnEntryOnly — or a named allow-list
-//   member. The generator ranges over every CapturePolicyMode member, so the
-//   enum's member set is the specification: while a mode outside the surviving
-//   four can bind, the property fails, because that mode allows principals
-//   none of the named classes cover.
-//
-//   **The unlinked deny (D10 step 4).** A signed-in identity linked to no
-//   person is denied under every mode the model can hold, before any
-//   competitor lookup — pinned with a lookup that throws, so a reordered
-//   step-4 fails the test outright rather than reading as "holds no
-//   competitor". Paired with the merely-registered person: a linked identity
-//   holding no competitor here and named on no list is the other nobody —
-//   denied under every mode, never guessed at.
+// Property tests over the real CapturePolicyPolicy: an allowed capturer is always an organiser, a live competitor (own entry only under
+// OwnEntryOnly) or an allow-list member, and an unlinked identity is denied under every mode before any competitor lookup.
 
 using AwesomeAssertions;
 using CsCheck;
@@ -51,9 +33,8 @@ public class CapturePolicyPolicyPropertyTests
 
     private static readonly CapturePolicyPolicy Policy = new();
 
-    // The generated principal shapes. AllowListed carries ListOwner, the
-    // person every AllowList policy names; LiveCompetitor and Withdrawn are
-    // CompetitorPerson, whose standing the competitor modes read.
+    // The generated principal shapes. AllowListed carries ListOwner, whom every AllowList policy names;
+    // LiveCompetitor and Withdrawn are CompetitorPerson, whose standing the competitor modes read.
     private const int OrganiserPrincipal = 0;
     private const int SystemPrincipal = 1;
     private const int Unlinked = 2;
@@ -62,9 +43,8 @@ public class CapturePolicyPolicyPropertyTests
     private const int WithdrawnCompetitor = 5;
     private const int AllowListed = 6;
 
-    // The generated capture commands: opening an entry for the caller's own
-    // competitor (0) or another's (1), capturing on an index row bound to the
-    // caller's own competitor (2) or another's (3).
+    // The generated capture commands: open an entry for the caller's own competitor (0) or another's (1),
+    // or capture on an index row bound to the caller's own competitor (2) or another's (3).
     private const int OpenOwnEntry = 0;
     private const int OpenOtherEntry = 1;
     private const int CaptureOwnRow = 2;
@@ -132,11 +112,8 @@ public class CapturePolicyPolicyPropertyTests
     // ------------------------------------------------------------ the spec
 
     /// <summary>
-    /// The invariant's own classes, independent of the policy's code: an
-    /// organiser or the system actor (which rides the Organiser role), an
-    /// allow-list member under AllowList, a live competitor under
-    /// CompetitorsOnly, and the same live competitor bound to their own entry
-    /// under OwnEntryOnly. Any other allow is the property's failure.
+    /// The invariant's own classes, independent of the policy's code: organiser or system actor, allow-list member under AllowList,
+    /// live competitor under CompetitorsOnly, and that competitor on their own entry under OwnEntryOnly. Any other allow fails.
     /// </summary>
     private static bool SpecAllows(int principal, CapturePolicyMode mode, bool ownEntry) =>
         principal is OrganiserPrincipal or SystemPrincipal
@@ -221,8 +198,7 @@ public class CapturePolicyPolicyPropertyTests
     };
 
     /// <summary>
-    /// The ordering proof for D10 step 4: the unlinked deny precedes the
-    /// competitor lookup, so any lookup attempt fails the sample outright
+    /// The unlinked deny precedes the competitor lookup, so any lookup attempt fails the sample outright
     /// instead of reading as "holds no competitor".
     /// </summary>
     private sealed class ThrowOnCompetitorLookup(CapturePolicy policy) : ICompetitionsQuery
@@ -240,9 +216,8 @@ public class CapturePolicyPolicyPropertyTests
     }
 
     /// <summary>
-    /// CsCheck 4.9.1 has no Classify: a per-run branch counter, Hit() during
-    /// Sample and RequireReached() after it — the generator's arms must have
-    /// been exercised, not just possible.
+    /// CsCheck 4.9.1 has no Classify: a per-run branch counter (Hit() during Sample, RequireReached() after)
+    /// proves the generator's arms were exercised, not just possible.
     /// </summary>
     private sealed class Coverage
     {

@@ -1,11 +1,5 @@
-// Property tests for the destination-aware scoring law — named invariants
-// R1′, R5, R6 and R7 of kanban/completed/reflight-aggregate-destination.md
-// WI-1 (AGENTS.md: "a named invariant is what makes the property test
-// meaningful"). CsCheck, in ReflightSelectionPropertyTests' style: a small
-// synthetic class whose task is un-normalised (raw pass-through), so totals
-// and aggregated cell sums are directly comparable to the emitted cells.
-//
-// R1′ supersedes reflight-groups.md's R1, which is its all-null special case.
+// Destination-aware scoring invariants R1', R5, R6, R7 on a small synthetic class whose
+// un-normalised task makes totals equal the emitted cells.
 
 using System.Collections.Immutable;
 using AwesomeAssertions;
@@ -139,14 +133,8 @@ public class ReflightDestinationPropertyTests
         return entry.Apply(captured.Value);
     }
 
-    /// <summary>
-    /// CaptureEntry's twin for the R7 shapes: destinations that are not
-    /// earlier rounds of the phase are refused by WI-2's decide
-    /// (openEntry.destinationNotFound / destinationNotEarlier), so they can no
-    /// longer be seeded through the write path — but D7/R7's scoring law must
-    /// still refuse them loudly (the belt over the write-side braces covers
-    /// events already in a log). Builds the EntryOpened directly.
-    /// </summary>
+    /// <summary>Builds EntryOpened directly for destinations the decide refuses: events already
+    /// in a log can carry them, and scoring must still refuse them loudly.</summary>
     private static Entry UnwritableEntry(
         Competition competition,
         GroupId group,
@@ -171,16 +159,8 @@ public class ReflightDestinationPropertyTests
 
     // ========================================================== R1′ — one score per destination slot
 
-    /// <summary>
-    /// R1′: for any live-entry multiset, the pipeline yields at most one cell
-    /// per (competitor, task-round, destination) and one cell per distinct
-    /// destination — one make-up per missed round, each collapsed exactly per
-    /// the class rule, and the own-round candidates (Original ± its ordinary
-    /// reflight companion) collapsing to exactly ONE hosting-round cell. The
-    /// competitor misses every round but the last; each missed round's slot is
-    /// filled by its make-up's real score (no synthesised zero anywhere), so
-    /// the total is exactly the per-destination sum the law prescribes.
-    /// </summary>
+    /// <summary>R1′: at most one cell per (competitor, task-round, destination): one make-up per missed
+    /// round, own-round candidates collapsing to one cell, so the total is the per-destination sum.</summary>
     [Fact]
     public void One_cell_per_destination_and_the_own_round_candidates_collapse_to_one()
     {
@@ -200,11 +180,8 @@ public class ReflightDestinationPropertyTests
             var pilot = competitors[0];
 
             var entries = new Dictionary<EntryId, Entry>();
-            // The pilot's hosting task-round: his Original, an optional
-            // ordinary reflight companion (null destination), and one make-up
-            // per missed round with a distinct destination. Distinct raws
-            // (200 + 37·destination) keep every cell's contribution
-            // identifiable in the sum.
+            // The hosting task-round: Original, optional reflight companion and one make-up per missed
+            // round. Distinct raws (200 + 37 x destination) keep each cell identifiable.
             var original = CaptureEntry(competition, groups[t.totalRounds], pilot, t.totalRounds, originalRaw);
             entries[original.Id] = original;
             if (t.companion is { } role)
@@ -256,14 +233,8 @@ public class ReflightDestinationPropertyTests
 
     // ========================================================== R5 — destination conservation
 
-    /// <summary>
-    /// R5: through the drop walk (PhaseAggregator — deliberately unchanged,
-    /// D8), Σ AllScores equals the sum of the destination-keyed cells emitted;
-    /// the make-up fills the destination round's slot with its real score; the
-    /// aggregate plus the dropped scores conserves that sum; and every dropped
-    /// cell is a real AllScores cell keyed to its destination round — when the
-    /// destination round is dropped, the make-up itself is what drops.
-    /// </summary>
+    /// <summary>R5: Σ AllScores equals the destination-keyed cells emitted, aggregate plus drops
+    /// conserves it, and a dropped destination round drops the make-up itself.</summary>
     [Fact]
     public void The_drop_walk_conserves_destination_keyed_cells()
     {
@@ -334,13 +305,8 @@ public class ReflightDestinationPropertyTests
 
     // ========================================================== R6 — no-destination equivalence
 
-    /// <summary>
-    /// R6: when every live entry's counts-for is null, the destination-aware
-    /// law accepts exactly the shapes the old two-role law accepted — every
-    /// entry resolves to the same destination (the task-round's own round), so
-    /// the per-destination law degenerates to the old whole-list law, for any
-    /// role multiset and any round ordinal.
-    /// </summary>
+    /// <summary>R6: with no counts-for, every entry resolves to its own round, so the law
+    /// degenerates to the whole-list law for any role multiset and ordinal.</summary>
     [Fact]
     public void With_no_counts_for_set_the_destination_aware_law_equals_the_old_law()
     {
@@ -361,13 +327,8 @@ public class ReflightDestinationPropertyTests
 
     // ========================================================== R7 — loud failures
 
-    /// <summary>
-    /// R7: a destination that is not an earlier round of the phase — zero,
-    /// negative, the entry's own round, or any later round — is refused by the
-    /// destination-aware shape law with score.reflightShapeUnsupported, never
-    /// scored silently (the write side's openEntry.destinationNotEarlier is
-    /// WI-2's belt over the same law).
-    /// </summary>
+    /// <summary>R7: a destination that is not an earlier round (zero, negative, own or later) is refused
+    /// with score.reflightShapeUnsupported, never scored silently.</summary>
     [Fact]
     public void A_non_earlier_destination_fails_loudly()
     {
@@ -389,9 +350,8 @@ public class ReflightDestinationPropertyTests
             var entries = new Dictionary<EntryId, Entry>();
             var original = CaptureEntry(competition, groups[t.hostingRound], pilot, t.hostingRound, 500m);
             entries[original.Id] = original;
-            // A non-earlier destination is unwritable since WI-2's decide —
-            // seeded directly (UnwritableEntry) so the scoring-side law alone
-            // is what this property proves.
+            // A non-earlier destination is unwritable through the decide, so it is seeded directly:
+            // this proves the scoring-side law alone.
             var makeUp = UnwritableEntry(competition, groups[t.hostingRound], pilot, t.hostingRound, 400m,
                 ReflightRole.Entitled, destination);
             entries[makeUp.Id] = makeUp;

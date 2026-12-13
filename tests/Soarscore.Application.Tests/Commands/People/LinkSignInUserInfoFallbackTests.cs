@@ -1,12 +1,5 @@
-// ui_production-oidc-sign-in.md (owner decision ii): the /userinfo fallback in
-// LinkSignInHandler. A real Auth0 access token carries no email claim, so the
-// handler recovers it through IUserInfoProvider — but ONLY when the token
-// email is missing; a token that already has one never pays for the call.
-// Covers the fallback against the People fakes: verified recovery proceeds
-// (create and email-match arms), unverified recovery keeps emailNotVerified,
-// a lookup with no email keeps emailRequired, and an unreachable IdP fails
-// as auth.signIn.identityLookupFailed. Streams are read back through
-// ReadStreamAsync — the port, not a store internals peek.
+// The /userinfo fallback, used only when the token has no email: unverified, missing and
+// unreachable results each fail with their own code.
 
 using AwesomeAssertions;
 using Soarscore.Application.Auth;
@@ -23,9 +16,7 @@ public sealed class LinkSignInUserInfoFallbackTests
 {
     private static readonly DateTimeOffset Now = new(2026, 9, 15, 10, 0, 0, TimeSpan.Zero);
 
-    // The stub the port's contract needs: a canned lookup plus a call count,
-    // so the "only when the token email is missing" rule is pinned, not
-    // merely implied.
+    // Counts calls, to pin that the lookup happens only when the token email is missing.
     private sealed class FakeUserInfo(UserInfoResult? result = null, Exception? failure = null) : IUserInfoProvider
     {
         public int Calls { get; private set; }

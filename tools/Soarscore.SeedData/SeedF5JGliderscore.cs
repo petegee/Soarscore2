@@ -1,10 +1,5 @@
-// FAI F5J, GliderScore restart parity.
-//
-// The FAI F5J class unchanged except that a flight zeroed for a propeller still
-// turning after the motor run (5.5.11.7 g) cannot be dropped, as GliderScore
-// keeps it when its motor-restart option is "allowed but cannot discard". FAI
-// 5.5.11.1.3 lets a local rule drop such a zero, so this variant departs from the
-// FAI text on purpose; 30-f5j keeps the FAI behaviour.
+// F5J, GliderScore restart parity: a 5.5.11.7 g propeller zero cannot be dropped.
+// A deliberate departure: FAI 5.5.11.1.3 lets a local rule drop such a zero.
 
 using Soarscore.Domain.PublishedClassDefinition;
 

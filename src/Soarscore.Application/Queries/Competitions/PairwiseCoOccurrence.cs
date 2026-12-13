@@ -1,11 +1,5 @@
-// kanban/completed/phase-drawn-steel-thread-plan.md WI-6a — so the organiser can
-// see *why* a draw's pairings look the way they do, and judge whether to
-// accept it (once the "Redrawing" thread the plan defers exists). A pure
-// derivation over data the fold already has (Rounds -> TaskRound -> Group ->
-// CompetitorRefs), not new domain state: no event shape change, nothing
-// stored or denormalised. Lives here, not beside PhaseDraw.BuildGroups in
-// Domain, despite the shared shape — this is a read-model derivation over
-// already-folded state, not a decide function.
+// Pure derivation over the fold, nothing stored, so the organiser can see why a draw pairs
+// as it does.
 
 using System.Collections.Immutable;
 using Soarscore.Domain;
@@ -19,10 +13,7 @@ public sealed record PairwiseCoOccurrenceEntry(CompetitorId CompetitorA, Competi
 public static class PairwiseCoOccurrence
 {
     /// <summary>
-    /// For every group in every round, increments a count for each unordered
-    /// competitor pair co-located in it. Class-agnostic — counts pairs
-    /// regardless of what class the competition runs — and cheap at
-    /// AGENTS.md's scale ceiling (&lt;=65 pilots, &lt;=16 rounds).
+    /// Counts, per unordered competitor pair, the groups they share across all rounds.
     /// </summary>
     public static ImmutableDictionary<(CompetitorId, CompetitorId), int> Compute(ImmutableArray<Round> rounds)
     {
@@ -44,10 +35,8 @@ public static class PairwiseCoOccurrence
     }
 
     /// <summary>
-    /// <see cref="Compute"/>'s result as a flat, deterministically ordered
-    /// list — the shape a JSON response needs (a dictionary keyed on a tuple
-    /// has no faithful JSON encoding), ordered by the pair's ids so the
-    /// response is stable across repeated calls against the same draw.
+    /// <see cref="Compute"/> as a list ordered by pair ids, since a tuple-keyed dictionary has no
+    /// faithful JSON form.
     /// </summary>
     public static ImmutableArray<PairwiseCoOccurrenceEntry> ComputeEntries(ImmutableArray<Round> rounds) =>
         [.. Compute(rounds)

@@ -1,9 +1,5 @@
-// The actor value — kanban/completed/event-actor-attribution.md §Design,
-// WI-2. What kind of principal caused an append, recorded as store provenance
-// (an event header) rather than a field of any domain event. It is not a
-// domain concept: nothing in Soarscore.Domain references it, no fold or Decide
-// reads it, and it is defined by the port and LADR-0001 §9 rather than by the
-// glossary.
+// The kind of principal behind an append, recorded as an event header. Not a domain concept:
+// no fold or decide reads it.
 
 using Soarscore.Domain.People;
 
@@ -14,9 +10,7 @@ namespace Soarscore.Application.Auth;
 public enum ActorKind { Anonymous, Person, Machine, System }
 
 /// <summary>
-/// The acting identity accompanying one append. Recorded as a header on the
-/// event, never inside a payload. Identifiers are whatever the principal
-/// actually has; nothing is invented for system/anonymous.
+/// The acting identity for one append, recorded as an event header, never in a payload.
 /// </summary>
 public sealed record Actor(
     ActorKind Kind,

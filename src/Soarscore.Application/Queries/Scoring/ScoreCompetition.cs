@@ -1,9 +1,5 @@
-// ScoreCompetition — kanban/completed/scoring-steel-thread-plan.md WI-7, slice 2.
-//
-// The whole-competition leaderboard: every group scored, phase-aggregated
-// with drops, aggregate penalties applied, ranked. CompetitionLoader.LoadAsync
-// -> EntryCollector.CollectAsync -> ScoringService.ScoreCompetition -> map the
-// engine's string CompetitorRef (finding 3) back to CompetitorId.
+// The whole-competition leaderboard: every group scored, phase-aggregated with drops,
+// aggregate penalties applied, ranked.
 
 using System.Collections.Immutable;
 using Soarscore.Application.Common.Competitions;
@@ -48,9 +44,7 @@ public sealed class ScoreCompetitionHandler(IEventStore eventStore, IEntryQuery 
 
         var scored = ScoringService.ScoreCompetition(
             competitionLoaded.Value.Competition, entriesLoaded.Value,
-            // WI-4 (tape-points-landing-seeds.md): readings compose with the
-            // class table at resolution; distances naming none take the
-            // existing path. No declaration here means distances only.
+            // Declared instruments compose with the class table; none declared means distances only.
             competitionLoaded.Value.Competition.DeclaredInstruments?.Instruments ?? []);
         if (scored.IsFailure)
         {

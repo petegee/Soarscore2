@@ -1,12 +1,5 @@
-// kanban/completed/metric-absence-semantics.md WI-3. Covers
-// GetTaskRoundRecordingHandler directly against a FakeEventStore +
-// FakeEntryQuery, same style as ScoreTaskRoundHandlerTests — the handler runs
-// the REAL walk (CompetitionLoader -> entry_index slice -> EntryLoader ->
-// RecordingCore) with the referenced-metric set taken straight from the
-// Domain's FlightMetricResolution. The assertions are the two WI-3 behaviours
-// RecordingCore's own property tests cannot see: the task's declared metrics
-// ride the view with their optional assumed values, and the awaited/assumed
-// distinction is wired from the Domain walk, not re-derived here.
+// GetTaskRoundRecording over the real walk: declared metrics ride the view with their assumed
+// values, and awaited versus assumed comes from the Domain walk, not re-derived here.
 
 using AwesomeAssertions;
 using Soarscore.Application.Queries.Entries;
@@ -33,10 +26,8 @@ public class TaskRoundRecordingHandlerTests
     private const int RoundOrdinal = 1;
     private const int TaskRoundOrdinal = 1;
 
-    /// <summary>Seeds the one-group competition through its decide functions
-    /// (ScoreTaskRoundHandlerTests's precedent), opens one flown Entry
-    /// capturing exactly the given (metric, value) pairs, appends every stream,
-    /// and hands back what the query needs.</summary>
+    /// <summary>Seeds the one-group competition, opens one flown Entry capturing the
+    /// given (metric, value) pairs, and appends every stream.</summary>
     private static (
         FakeEventStore Store,
         FakeEntryQuery EntryQuery,
@@ -140,9 +131,8 @@ public class TaskRoundRecordingHandlerTests
     [Fact]
     public void The_declared_metrics_carry_their_assumed_values_and_a_missing_assumed_metric_is_not_awaited()
     {
-        // The clean-flight shape: the time recorded only. landedOut is absent
-        // but its absence resolves to the declared assumption — a recorded
-        // fact on the gap list, never an awaited metric.
+        // Time recorded only: landedOut's absence resolves to the declared assumption,
+        // so it is on the gap list but never an awaited metric.
         var (store, entryQuery, competitionId, _, _) = SeedOneFlownEntry(
             ClassDefinitionFixtures.AbsenceSemantics(),
             ("flightTime", MeasuredValue.Of(600m)));
@@ -159,9 +149,8 @@ public class TaskRoundRecordingHandlerTests
         flightGaps.AwaitingCapture.Should().BeEmpty();
     }
 
-    /// <summary>Runs the handler and hands back the Result for refusal
-    /// assertions — the same blocking-helper shape as AskAsync above, so the
-    /// test methods stay synchronous like the rest of the file.</summary>
+    /// <summary>Runs the handler and returns the Result for refusal assertions,
+    /// blocking so the test methods stay synchronous.</summary>
     private static Result<TaskRoundRecordingView> AskRefused(
         FakeEventStore store, FakeEntryQuery entryQuery, GetTaskRoundRecording query)
     {
@@ -172,9 +161,8 @@ public class TaskRoundRecordingHandlerTests
     [Fact]
     public void A_flight_missing_an_unassumed_referenced_metric_reads_as_awaiting_capture()
     {
-        // The exception shape: landedOut recorded, the time still to come.
-        // flightTime is referenced (score term) and declared without an
-        // assumption, so the recording view says what scoring says: awaiting.
+        // Only landedOut recorded: flightTime is referenced and has no assumption,
+        // so the view reports it as awaited, as scoring does.
         var (store, entryQuery, competitionId, _, _) = SeedOneFlownEntry(
             ClassDefinitionFixtures.AbsenceSemantics(),
             ("landedOut", MeasuredValue.Of(true)));
@@ -188,15 +176,8 @@ public class TaskRoundRecordingHandlerTests
         flightGaps.AwaitingCapture.Should().Equal("flightTime");
     }
 
-    // -------------------------------------------------------------- refusals
-    // rem_scoring-test-coverage-gaps.md WI-2, the recording query's own shapes:
-    // the same coordinate refusals ScoreTaskRound has, with the task-round-recording
-    // code family — a Scorer reading what was recorded must get a refusal, not
-    // an empty readout that reads as "nothing was recorded".
-    //
-    // taskNotDeclared is defence-in-depth (owner decision 2, same reasoning as
-    // ScoreTaskRoundHandlerTests): the fabricated PhaseDrawn is the only shape
-    // that can reach the branch, and it is deliberately not asserted at API level.
+    // A refused coordinate must not read as "nothing was recorded". taskNotDeclared is only
+    // reachable through a fabricated PhaseDrawn.
 
     [Fact]
     public void A_phase_ordinal_outside_the_drawn_schedule_refuses_taskRoundNotFound()
@@ -256,9 +237,8 @@ public class TaskRoundRecordingHandlerTests
     [Fact]
     public void A_task_round_referencing_an_undeclared_task_refuses_taskNotDeclared()
     {
-        // Defence-in-depth, same fabricated-PhaseDrawn shape as
-        // ScoreTaskRoundHandlerTests's twin: pinned so a refactor cannot turn
-        // the guard into a silent empty readout.
+        // A fabricated PhaseDrawn is the only way here: pinned so the guard
+        // cannot become a silent empty readout.
         var (store, entryQuery, competitionId) = SeedUndeclaredTaskRound();
 
         var result = AskRefused(store, entryQuery,
@@ -269,10 +249,8 @@ public class TaskRoundRecordingHandlerTests
         result.Message.Should().Contain("'D'");
     }
 
-    /// <summary>Folds a CompetitionCreated followed by a hand-built PhaseDrawn
-    /// whose task-round references task "D" — undeclared by the adopted
-    /// definition (task "A" only, AbsenceSemantics's base) — the only shape
-    /// that can reach the handler's taskNotDeclared branch.</summary>
+    /// <summary>Folds a CompetitionCreated and a hand-built PhaseDrawn whose task-round
+    /// references undeclared task "D", the only way to reach taskNotDeclared.</summary>
     private static (
         FakeEventStore Store,
         FakeEntryQuery EntryQuery,

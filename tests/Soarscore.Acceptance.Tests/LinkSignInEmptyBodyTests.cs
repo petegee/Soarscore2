@@ -1,10 +1,5 @@
-// ui_link-sign-in-empty-body.md acceptance: behaviour and docs agree that
-// POST /link-sign-in takes no body. The guide says "No body" while an empty
-// body 400s ("Implicit body inferred … no body was provided"); /link-sign-in
-// is now mapped with MapBodilessCommand, so both a missing body and {}
-// reach the handler. These facts pin that over real HTTP against the
-// mock-mode factory, plus the backstop: a missing body on a command that
-// requires one still 400s.
+// POST /link-sign-in takes no body: a missing body and {} both reach the handler, while a
+// command that requires a body still 400s without one.
 
 using AwesomeAssertions;
 using Soarscore.Acceptance.Tests.Support;

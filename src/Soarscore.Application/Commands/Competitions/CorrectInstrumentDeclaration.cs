@@ -1,10 +1,5 @@
-// kanban/completed/tape-points-landing-seeds.md WI-3 (owner decisions 3, 4).
-// The correction path for the declared set of instruments: replaces the set
-// whole, retroactive by re-derivation, retaining reason, author and time —
-// the RulesAmendment shape. Reason is validated in the decide function, not
-// here: a correction's justification is a substantive record, not an audit
-// breadcrumb (AmendMeasurement's precedent). By stays the handler's
-// breadcrumb (BindParameter's precedent).
+// Replaces the declared instrument set whole, retroactive by re-derivation. Reason is part of
+// the record, so the decide validates it; By is checked here.
 
 using System.Collections.Immutable;
 using Soarscore.Application.Auth;

@@ -1,26 +1,5 @@
-// kanban/completed/rem_pilot-groups-test-coverage-gaps.md WI-3/WI-4.
-// Handler-level companion to the Domain member-set property: drives the real
-// async handlers (not just the decides), so these prove the cross-aggregate
-// reads compose with the domain checks into invariants 3 (referential
-// containment) and 4 (owner isolation).
-//
-// WI-3 widening: the person pool is 1–65 real PersonRegistered streams (the
-// contest scale ceiling), creates carry 0–65 generated members mixing real and
-// freshly-minted bogus ids, and the Coverage counter — CsCheck 4.9.1 has no
-// Classify — asserts the bogus-refusal arms were actually reached, not just
-// possible. No bogus member is ever accepted and every bogus refusal is
-// pilotGroup.unknownPerson.
-//
-// WI-4 widening: the owner-isolation property asserts every cross-owner
-// command is refused auth.forbidden with the store untouched — the target
-// stream's version before the attempt equals its version after, so no append
-// lands — with the refusal arm covered by the same counter.
-//
-// Owner-scoped name uniqueness is NOT asserted here — cross-stream, WI-1's
-// territory. Nor is any per-competition `Length <= N` bound: one person
-// belongs to many groups — the protection-group many-to-many shape — so total
-// distinct members across an owner's groups legitimately exceeds N, and
-// asserting the bound would be false. Stated here so nobody "fixes" it in.
+// Real handlers: referential containment and owner isolation up to 65 people. No per-competition
+// bound on members is asserted: a person joins many groups, so it would be false.
 
 using System.Collections.Concurrent;
 using AwesomeAssertions;
@@ -42,9 +21,7 @@ public class PilotGroupPropertyTests
 
     private static readonly Gen<int> PoolSize = Gen.Int[1, 65];
 
-    // A member pick: either a real seeded PersonId (by pool index) or a
-    // freshly-minted bogus one — the mix exercises both the containment
-    // acceptance and the unknownPerson refusal across the run.
+    // Mixing seeded and bogus ids exercises both containment acceptance and unknownPerson.
     private static readonly Gen<(bool IsBogus, int Index)> MemberPick =
         from isBogus in Gen.Bool
         from index in Gen.Int[0, 999]
@@ -53,10 +30,7 @@ public class PilotGroupPropertyTests
     private static PersonId Resolve((bool IsBogus, int Index) pick, PersonId[] pool) =>
         pick.IsBogus ? PersonId.New() : pool[pick.Index % pool.Length];
 
-    // A remove aimed at a present member lands the handler's success arm; a
-    // pool-wide pick almost never does (a few members against a pool of up to
-    // 65), so the arm would only be reached by chance. Bogus picks and empty
-    // or deleted groups still attempt absent removals.
+    // Removes are aimed at present members, since a pool-wide pick would rarely reach the success arm.
     private static PersonId RemoveTarget((bool IsBogus, int Index) pick, PilotGroup target, PersonId[] pool) =>
         !pick.IsBogus && target.DeletedAt is null && target.Members.Length > 0
             ? target.Members[pick.Index % target.Members.Length]
@@ -93,11 +67,8 @@ public class PilotGroupPropertyTests
     private static long StreamVersion(FakeEventStore store, PilotGroupId id) =>
         store.ReadStreamAsync(id.Value, 0, CancellationToken.None).GetAwaiter().GetResult().Value.Count;
 
-    /// <summary>
-    /// CsCheck 4.9.1 has no Classify: a per-run branch counter, Hit() during
-    /// Sample and RequireReached() after it — the generator's hard cases must
-    /// have been exercised, not just possible.
-    /// </summary>
+    /// <summary>A branch counter, as CsCheck has no Classify: Hit during Sample, then RequireReached
+    /// proves the hard cases were exercised.</summary>
     private sealed class Coverage
     {
         // Sample runs its iterations in parallel: a plain HashSet corrupts
@@ -115,10 +86,7 @@ public class PilotGroupPropertyTests
     [Fact]
     public void Create_and_add_sequences_never_let_a_bogus_person_into_any_folded_group()
     {
-        // Coverage is shared across the whole Sample run: a shrunk sample can
-        // refuse every create (bogus members) and never reach the adds, so the
-        // generator's arms are asserted reached somewhere in the run, not in
-        // every sample.
+        // Coverage spans the whole run, since a shrunk sample may refuse every create.
         var coverage = new Coverage();
         (from poolSize in PoolSize
          from creates in (from nameSuffix in Gen.Int[0, 3]
@@ -149,17 +117,13 @@ public class PilotGroupPropertyTests
                 var distinct = members.Distinct().Count() == members.Count;
                 if (anyBogus)
                 {
-                    // Existence is checked before the name pre-read and the
-                    // decide: a bogus member fails unknownPerson however else
-                    // the request looks.
+                    // Existence is checked before the name pre-read, so a bogus member always fails unknownPerson.
                     result.Code.Should().Be("pilotGroup.unknownPerson");
                     coverage.Hit("createBogusRefused");
                 }
                 else if (takenNames.Contains(name))
                 {
-                    // The owner-list pre-read runs before the decide: a taken
-                    // name fails nameTaken even when the members would also
-                    // fail the decide's duplicate check.
+                    // The name pre-read runs before the decide, so nameTaken wins over duplicate members.
                     result.Code.Should().Be("pilotGroup.nameTaken");
                     coverage.Hit("createNameTaken");
                 }
@@ -215,9 +179,7 @@ public class PilotGroupPropertyTests
                 }
             }
 
-            // The invariant: no folded group ever holds a bogus member, and
-            // every member is one of the N real people. The HashSet keeps the
-            // Contains call off the array's span-overload resolution.
+            // Every folded member is a real person. A HashSet avoids the array's span Contains overload.
             var known = pool.ToHashSet();
             foreach (var groupId in groups)
             {
@@ -268,10 +230,7 @@ public class PilotGroupPropertyTests
                     }
                     else
                     {
-                        // Same owner, same small name pool: collisions refuse
-                        // nameTaken. Cross-owner reuse is legitimate (names
-                        // are owner-scoped), so no other code is reachable —
-                        // blank names are never generated.
+                        // Cross-owner reuse is legitimate and names are never blank, so only nameTaken is reachable.
                         result.Code.Should().Be("pilotGroup.nameTaken");
                         coverage.Hit("createNameTaken");
                     }
@@ -332,9 +291,7 @@ public class PilotGroupPropertyTests
                 }
             }
 
-            // End-state: every folded group still belongs to its creator and
-            // holds only real people as a set — B's commands never altered
-            // A's groups because every cross-owner attempt was refused above.
+            // Every cross-owner attempt was refused, so each group keeps its creator and only real people.
             var knownOwners = pool.ToHashSet();
             foreach (var (groupId, creator) in groups)
             {
@@ -344,9 +301,7 @@ public class PilotGroupPropertyTests
                 folded.Members.Distinct().Count().Should().Be(folded.Members.Length);
             }
 
-            // The port-level mirror: rebuild the read model from the final
-            // folds into a fresh fake, and neither owner's listing contains
-            // the other's rows.
+            // Port-level mirror: neither owner's listing contains the other's rows.
             var readModel = new FakePeopleQuery();
             foreach (var (groupId, _) in groups)
             {

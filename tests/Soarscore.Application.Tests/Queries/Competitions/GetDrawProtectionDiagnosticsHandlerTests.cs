@@ -1,10 +1,5 @@
-// kanban/completed/teams-mvp.md WI-6. Covers GetDrawProtectionDiagnosticsHandler
-// directly against a FakeEventStore, with the live phase built through the
-// Competition aggregate's own decide functions. The story's assertions: empty
-// when there are none, populated (group ordinal + the two competitor refs) when
-// a protected pair is co-grouped — and identical treatment for generated and
-// prescribed draws, because the query reads Group.CompetitorRefs and never the
-// draw's provenance.
+// GetDrawProtectionDiagnostics reports each co-grouped protected pair, for generated and
+// prescribed draws alike: it reads Group.CompetitorRefs, never the draw's provenance.
 
 using System.Collections.Immutable;
 using AwesomeAssertions;
@@ -104,9 +99,7 @@ public class GetDrawProtectionDiagnosticsHandlerTests
 
         var violations = await QueryViolations(store, competitionId);
 
-        // The whole-field draw puts both competitors in one group — the
-        // protected pair is unavoidably co-grouped and must show as exactly
-        // one diagnostic row.
+        // One whole-field group, so the protected pair is unavoidably co-grouped.
         var violation = violations.Should().ContainSingle().Subject;
         violation.PhaseOrdinal.Should().Be(0);
         violation.RoundOrdinal.Should().Be(1);

@@ -1,10 +1,5 @@
-// kanban/completed/tape-points-landing-seeds.md WI-3 — the capture/amendment
-// instrument transitions the shared proof file does not pin: the wrong value
-// kind against a named instrument, every amendment instrument transition
-// (reading to reading, distance to reading, reading to another tape, reading
-// back to none with the distance precision re-applied), and the effective
-// instrument across a correction history. The declaration, reading-set and
-// mixed-form properties live in TapeLandingScaleProofTests.cs.
+// Instrument transitions in capture and amendment: wrong value kind, every reading/distance/tape
+// change and the effective instrument across corrections.
 
 using System.Collections.Immutable;
 using AwesomeAssertions;

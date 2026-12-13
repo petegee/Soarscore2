@@ -1,12 +1,5 @@
-// Hand-written fakes (LADR-0003 "Doubles") for the WI-3 handler tests — a
-// real DI container and a real store are Infrastructure/Api's composition
-// concerns (WI-4/WI-5), not something a handler test needs. Local to this
-// namespace rather than reused from People/TestDoubles.cs or
-// CompetitionClasses/TestDoubles.cs: both are `internal` to their own test
-// namespace, and CompetitionClasses/TestDoubles.cs's FakeEventStore is the
-// one whose NoStream-collision code ("eventStore.streamAlreadyExists")
-// actually matches MartenEventStore.cs, so that is the version this copy
-// follows.
+// Local fakes, as the other namespaces' are internal. The event store reports a NoStream
+// collision as "eventStore.streamAlreadyExists", like the real adapter.
 
 using Soarscore.Application.Auth;
 using Soarscore.Application.Queries.Competitions;
@@ -52,8 +45,7 @@ internal sealed class FakeEventStore : IEventStore
         updated.AddRange(events);
         this.streams[streamId] = updated;
 
-        // WI-4: record the actor per appended event so the fake round-trips it
-        // through RecordedEvent like a real store does.
+        // The actor is recorded per event, so RecordedEvent round-trips it like a real store.
         var streamActors = this.actors.GetValueOrDefault(streamId) ?? [];
         streamActors.AddRange(events.Select(_ => actor));
         this.actors[streamId] = streamActors;
@@ -91,7 +83,7 @@ internal sealed class FakeEventStore : IEventStore
     }
 }
 
-/// <summary>In-memory stand-in for the Marten-backed `competitions` read model (WI-4).</summary>
+/// <summary>In-memory stand-in for the `competitions` read model.</summary>
 internal sealed class FakeCompetitionsQuery : ICompetitionsQuery
 {
     private readonly List<CompetitionSummary> competitions = [];
@@ -115,10 +107,7 @@ internal sealed class FakeCompetitionsQuery : ICompetitionsQuery
         return Task.FromResult<IReadOnlyList<CompetitionSummary>>([.. query]);
     }
 
-    // WI-5 port addition (authentication-and-authorisation.md). A seeded
-    // dictionary: a missing key reads as "no configured policy", exactly what
-    // the real read returns for a competition that never had one — and the
-    // capture-policy policy evaluates that as OrganisersOnly (D10).
+    // A missing key means no configured policy, which the capture policy treats as OrganisersOnly.
     private readonly Dictionary<CompetitionId, CapturePolicy?> capturePolicies = [];
 
     public void SeedCapturePolicy(CompetitionId competitionRef, CapturePolicy? policy) =>
@@ -127,10 +116,7 @@ internal sealed class FakeCompetitionsQuery : ICompetitionsQuery
     public Task<CapturePolicy?> FindCapturePolicyAsync(CompetitionId competitionRef, CancellationToken cancellationToken = default) =>
         Task.FromResult(this.capturePolicies.GetValueOrDefault(competitionRef));
 
-    // ss_capture-policy-modes.md WI-1 port addition. A seeded map keyed by
-    // (competition, person): a missing key reads as "holds no competitor",
-    // exactly what the real read returns for a never-registered person — and
-    // the capture-policy policy denies that case outright (Decision 5).
+    // A missing (competition, person) key means "holds no competitor", which the policy denies.
     private readonly Dictionary<(CompetitionId CompetitionRef, PersonId PersonRef), CompetitorLookup> competitors = [];
 
     public void SeedCompetitor(CompetitionId competitionRef, PersonId personId, CompetitorLookup lookup) =>

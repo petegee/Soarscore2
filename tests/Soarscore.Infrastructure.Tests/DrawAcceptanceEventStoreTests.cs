@@ -1,23 +1,5 @@
-// kanban/completed/draw-acceptance-redraw.md WI-8 — the store-backed proof of
-// the draw lifecycle end to end: create -> register -> draw -> accept / reject
-// -> redraw -> enter. Full cycles through the DISPATCHER, never hand-appended
-// events: a real Dispatcher over exactly the handler registrations the Api's
-// composition would build for these commands (reflective resolution included),
-// against the fixture's real store.
-//
-// kanban/completed/multi-backend-deployment.md WI-6's shape, same as
-// DrawPhaseEventStoreTests.cs: written once against IStoreFixture, so the file
-// runs unchanged against every backend Soarscore supports — Marten/PostgreSQL
-// and Fisher/SQLite — one concrete subclass per backend at the foot of the
-// file. Only the Postgres subclass keeps Trait("Category", "Storage");
-// EventStoreTests.cs's header says why.
-//
-// F5J (30-f5j) throughout — the corpus class the other drawing store tests all
-// adopt (DrawPhaseEventStoreTests.cs, ScoringEventStoreTests.cs,
-// TaskRoundLifecycleEventStoreTests.cs): literal MinPerGroup 6 makes a
-// six-pilot field draw to exactly one group per round, and a single
-// FixedSequence/TasksPerRound==1 task per phase is the shape
-// Competition.DrawPhase requires.
+// The draw lifecycle (draw, accept or reject, redraw, enter) through a real
+// Dispatcher against the store, on both backends.
 
 using AwesomeAssertions;
 using Microsoft.Extensions.DependencyInjection;
@@ -44,12 +26,8 @@ public abstract class DrawAcceptanceEventStoreTests<TFixture>(TFixture fixture) 
 
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
-    // ------------------------------------------------------------- dispatcher
-
-    // The handlers the four cycles dispatch to, registered against the
-    // fixture's real store exactly as Composition.cs registers them — the
-    // Dispatcher resolves each command's handler reflectively, so what runs is
-    // production's dispatch path, not a hand-wired handler call.
+    // Handlers registered against the real store, so commands run the production
+    // Dispatcher's reflective dispatch path.
     private static Dispatcher CreateDispatcher(IStoreFixture fixture)
     {
         var clock = TimeProvider.System;
@@ -116,9 +94,7 @@ public abstract class DrawAcceptanceEventStoreTests<TFixture>(TFixture fixture) 
 
     private static async Task<Competition> LoadCompetitionAsync(IStoreFixture fixture, CompetitionId competitionId)
     {
-        // Reads stay on GetCompetitionHandler directly, as in every other
-        // store-level test file; only the write cycles go through the
-        // dispatcher.
+        // Reads go to GetCompetitionHandler directly; only writes use the dispatcher.
         var fetched = await new GetCompetitionHandler(fixture.EventStore).HandleAsync(new GetCompetition(competitionId), Ct);
         fetched.IsSuccess.Should().BeTrue($"{fetched.Code}: {fetched.Message}");
         return fetched.Value.Competition;
@@ -194,9 +170,8 @@ public abstract class DrawAcceptanceEventStoreTests<TFixture>(TFixture fixture) 
             Ct);
         opened.IsSuccess.Should().BeTrue($"{opened.Code}: {opened.Message}");
 
-        // The audit trail is the stream (D2's stated consequence): the fold
-        // forgot the first draw, but the log must hold both PhaseDrawn events
-        // plus the rejection — asserted against raw stream events here.
+        // The fold forgets the first draw, but the log is the audit trail: it must hold
+        // both PhaseDrawn events and the rejection.
         var stream = await fixture.EventStore.ReadStreamAsync(competitionId.Value, 0, Ct);
         stream.IsSuccess.Should().BeTrue();
 
@@ -246,9 +221,8 @@ public abstract class DrawAcceptanceEventStoreTests<TFixture>(TFixture fixture) 
             Ct);
         captured.IsSuccess.Should().BeTrue($"{captured.Code}: {captured.Message}");
 
-        // D5: the handler resolves entries-exist from the real entry_index and
-        // the decide function refuses — rejecting now would orphan an entry
-        // referencing the doomed draw's GroupId.
+        // The handler finds entries in the real entry_index and decide refuses:
+        // rejecting now would orphan an entry that references the draw's group.
         var rejected = await dispatcher.SendAsync(new RejectDraw(competitionId, "Spotted too late"), Ct);
         rejected.IsFailure.Should().BeTrue();
         rejected.Code.Should().Be("rejectDraw.entriesExist");
@@ -259,9 +233,7 @@ public abstract class DrawAcceptanceEventStoreTests<TFixture>(TFixture fixture) 
     [Fact]
     public async Task Registration_succeeds_between_draw_and_accept_and_freezes_only_once_accepted()
     {
-        // WI-8 item 4 — the rewrite of DrawPhaseEventStoreTests' late-
-        // registration scenario: frozen only after ACCEPT, the first
-        // real-store exercise of the re-pointed ValidateFieldNotFrozen (D6).
+        // Registration freezes only on accept, checked here against a real store.
         var dispatcher = CreateDispatcher(fixture);
         var competitionId = await CreateCompetitionAsync(dispatcher, "Freeze On Accept");
 

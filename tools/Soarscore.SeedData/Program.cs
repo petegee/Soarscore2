@@ -1,32 +1,5 @@
-// Emits the canonical JSON for the seed definitions and the tape
-// catalogue, and checks the things ADR-0002 §6 asks for before a
-// transcription can be trusted, plus the tape story's own gates
-// (tape-points-landing-seeds.md WI-2 — kanban lane moves; the filename is the
-// stable citation):
-//
-//   1. SNAPSHOT      — the canonical JSON is written to json/. From
-//                      here on, any change to a definition or to the emitter is a
-//                      visible diff and the transcription is frozen.
-//   2. ROUND TRIP    — JSON -> records -> JSON is BYTE-IDENTICAL. It must be a
-//                      byte comparison and not a record comparison:
-//                      ImmutableArray<T>.Equals is reference-based, so
-//                      definition.Equals(reread) is false for every definition in
-//                      the corpus even when the JSON matches exactly.
-//   3. SOURCE GEN    — the source-generated context agrees with reflection in
-//                      both directions, which is what LADR-0003 asserts.
-//   4. DEPTH         — the deepest path stays inside the ingestion depth limit.
-//   5. COUNTS        — Corpus.All still holds ExpectedCount classes (no delta
-//                      from the tape story) and TapeCorpus.All holds
-//                      ExpectedCount tapes (the catalogue is counted separately
-//                      and its count is pinned).
-//   6. TAPE INTEGRITY — each tape passes TapeIntegrity.Check: ascending
-//                      bounded marks, distinct readings, an off-tape reading
-//                      distinct from every mark (or an honest null).
-//
-// It also prints the content hash of each canonical form (ADR-0002 §5): not a
-// version, but what makes a replay provable and drift detectable.
-//
-//   dotnet run --project tools/Soarscore.SeedData [-- <repo-root>]
+// Emits canonical JSON for the seed classes and tapes after round-trip, source-gen,
+// depth, count and tape checks. dotnet run --project tools/Soarscore.SeedData [-- <repo-root>]
 
 using System.Globalization;
 using System.Security.Cryptography;
@@ -97,11 +70,8 @@ foreach (var (fileName, definition) in Corpus.All)
 Console.WriteLine();
 Console.WriteLine(string.Create(CultureInfo.InvariantCulture, $"deepest path {maxDepthSeen} against an ingestion limit of {SoarscoreJson.IngestionMaxDepth}"));
 
-// The tape catalogue emits to its own subdirectory: two readers enumerate the
-// class directory flat expecting every file to be a ClassDefinition
-// (SeedCorpusIngestionTests, CatalogueDrawPropertyTests — both GetFiles with a
-// non-recursive "*.json"), and a tape is not a class. Tapes live beside the
-// classes, counted separately, never mixed into their enumeration.
+// A subdirectory of their own: readers enumerate the class directory expecting
+// every *.json to be a ClassDefinition, and a tape is not one.
 var tapeDirectory = Path.Combine(outputDirectory, "tapes");
 Directory.CreateDirectory(tapeDirectory);
 

@@ -1,15 +1,5 @@
-// ScoringService — kanban/completed/scoring-service-plan.md WI-9, superseded by
-// kanban/completed/scoring-steel-thread-plan.md (WI-2..WI-4).
-//
-// Domain service that orchestrates the scoring pipeline. It reads adopted rules
-// and structure from the Competition aggregate and raw data from the Entry
-// aggregate, resolves parameters and amendments, routes penalties, and wires
-// all pipeline stages together.
-//
-// Granular methods let callers compute only what they need. ScoreGroup and
-// ScoreCompetition run the full pipeline. Static, not instantiable (finding 6
-// of the steel-thread plan) — it holds no state, matching every other stage
-// in this namespace.
+// Orchestrates the scoring pipeline from a Competition's adopted rules and its Entries' raw data.
+// Static: it holds no state.
 
 using System.Collections.Immutable;
 using Soarscore.Domain.Competitions;
@@ -19,9 +9,7 @@ using Soarscore.Domain.PublishedClassDefinition;
 namespace Soarscore.Domain.Scoring;
 
 /// <summary>
-/// The scoring domain service. Wires pipeline stages together, resolves
-/// parameters and amendments, routes penalties, and orchestrates the
-/// competition-wide walk.
+/// Wires the pipeline stages together and runs the competition-wide walk.
 /// </summary>
 public static partial class ScoringService
 {
@@ -61,10 +49,8 @@ public static partial class ScoringService
         PhaseAggregator.Aggregate(competitorRef, phase, rounds, allScores);
 
     /// <summary>
-    /// Rank competitors by final scores. Null <paramref name="tieBreaks"/> uses
-    /// the class-agnostic display ladder (Score DESC, PreDropScore DESC,
-    /// nothing surfaced as pending); <see cref="ScoreCompetition"/> is the
-    /// caller that reads a phase's tie-break policy.
+    /// Rank by final scores. A null <paramref name="tieBreaks"/> uses the class-agnostic ladder
+    /// (Score then PreDropScore, descending), with nothing pending.
     /// </summary>
     public static CompetitionResult Rank(
         ImmutableArray<FinalCompetitorScore> scores,
@@ -73,44 +59,10 @@ public static partial class ScoringService
         TieBreakContext? tieBreaks = null) =>
         RankingEngine.Rank(scores, finalRanking, promotion, tieBreaks ?? TieBreakContext.Display);
 
-    // ---------------------------------------------------- convenience methods
-
     /// <summary>
-    /// Full pipeline for one task-round group: interpret flights, select,
-    /// apply raw penalties, normalise.
+    /// Full pipeline for one group. The entries key only names the result row; penalties and zeros are
+    /// looked up by competitor, which under re-flights differs from the entry key.
     /// </summary>
-    /// <param name="groupRef">Group identifier (stringified GroupId — finding 3).</param>
-    /// <param name="task">The task definition (unresolved — parameters are resolved here).</param>
-    /// <param name="classDef">The class definition (for penalty definitions).</param>
-    /// <param name="entries">
-    /// The entries to score, keyed caller-chosen (reflight-groups.md WI-6b):
-    /// the ordinary key is CompetitorRef (stringified), but under reflights the
-    /// caller keys BY ENTRY (ReflightSelector.EntryKey) so one competitor's
-    /// two live entries both normalise (decision 3). The dictionary key simply
-    /// names the result row.
-    /// </param>
-    /// <param name="parameterBindings">Bound parameter values (from Competition.ParameterBindings).</param>
-    /// <param name="taskRoundPenalties">
-    /// Aggregate-scoped Zero* penalties routed to this task-round, keyed by
-    /// competitor (stringified CompetitorRef) — from
-    /// <see cref="GetTaskRoundZeroPenalties"/>. Optional: null/empty is exactly
-    /// the pre-WI-1 behaviour. Merged into the entry's own penalties at step 2c
-    /// (kanban/completed/aggregated-scoped-zero-effects-and-entry-scoped-disqualify-no-op.md#wi-1,
-    /// D-A1: an aggregate-scoped Zero* record zeroes the named task-round via
-    /// the same raw-stage engine path an entry-scoped one takes, not a third
-    /// apply function). The map is keyed by COMPETITOR, so lookup is by the
-    /// entry's subject — <c>entry.CompetitorRef</c>, never the dictionary key,
-    /// which under reflights is the entry key (ReflightSelector.EntryKey).
-    /// </param>
-    /// <param name="declaredInstruments">
-    /// The competition's declared reading instruments, resolved against at
-    /// lookup evaluation. Default (empty) is a competition that declared none.
-    /// </param>
-    /// <param name="discretionaryZeros">
-    /// Competitors (stringified CompetitorRef) a discretionary ZeroRound or
-    /// ZeroTask zeroes in this task-round, from <see cref="GetDiscretionaryTaskRoundZeros"/>.
-    /// Optional: null/empty is no discretionary zero.
-    /// </param>
     public static GroupResult ScoreGroup(
         string groupRef,
         TaskDefinition task,
@@ -133,9 +85,7 @@ public static partial class ScoringService
 
         foreach (var (competitorRef, entry) in entries)
         {
-            // The aggregate-scoped Zero* records routed to this task-round are
-            // keyed by competitor; the entries dictionary may be keyed by entry
-            // under reflights, so the lookup uses the entry's subject.
+            // Routed zeros are keyed by competitor, so look up by the entry's subject, not the dictionary key.
             var routed = taskRoundPenalties is not null
                 && entry.DummyLabel is null
                 && taskRoundPenalties.TryGetValue(entry.CompetitorRef.ToString(), out var zeros)
@@ -148,9 +98,7 @@ public static partial class ScoringService
 
         var results = taskResults.ToImmutable();
 
-        // 2e. Warn-through plausibility flags from the pre-normalisation task
-        //     results; no score field is touched, and Normalise's with-rebuilds
-        //     preserve Selection so the values are identical either side.
+        // Plausibility warnings only; no score is touched.
         var warnings = ComputeWarnings(resolvedTask, task.Code, results, groupRef);
 
         // 3. Normalise the group.
@@ -161,19 +109,9 @@ public static partial class ScoringService
     }
 
     /// <summary>
-    /// Full competition result: walk every phase/round/task-round/group, score
-    /// each group, aggregate per competitor with drops applied, apply aggregate
-    /// penalties, and rank.
+    /// Walk every phase, round, task-round and group, aggregate with drops, apply aggregate penalties
+    /// and rank. A declared instrument binds a tape to a metric competition-wide.
     /// </summary>
-    /// <param name="competition">The competition, with its adopted rules and drawn structure.</param>
-    /// <param name="entries">Every Entry in the competition, keyed by EntryId (EntryCollector's job to assemble).</param>
-    /// <param name="declaredInstruments">
-    /// The competition's declared set (tape-points-landing-seeds.md WI-3),
-    /// shared across the walk's groups — a declaration binds a tape to a named
-    /// metric competition-wide (owner decision 3). Default (empty) declares
-    /// nothing. Callers holding the Competition pass
-    /// <c>competition.DeclaredInstruments?.Instruments ?? []</c>.
-    /// </param>
     public static Result<CompetitionResult> ScoreCompetition(
         Competition competition,
         IReadOnlyDictionary<EntryId, Entry> entries,
@@ -201,9 +139,7 @@ public static partial class ScoringService
     }
 
     /// <summary>
-    /// The running totals a competition walk accumulates across phases: per-
-    /// competitor totals, pre-drop totals, best dropped cell, per-round running
-    /// totals, and the raw-stage Disqualify flags.
+    /// The totals and flags a competition walk accumulates across phases.
     /// </summary>
     private sealed class RunningTotals
     {
@@ -219,10 +155,7 @@ public static partial class ScoringService
     }
 
     /// <summary>
-    /// The per-phase scoring context: what the walk reads (the competition, class
-    /// definition, phase, entries, declared instruments) and what it builds for
-    /// one phase (the per-competitor scores, the walked slot universe, every
-    /// emitted cell, and the phase's undroppable infractions).
+    /// What the walk reads for one phase and what it builds for it.
     /// </summary>
     private sealed class PhaseWalk
     {
@@ -245,14 +178,9 @@ public static partial class ScoringService
         public List<EmittedCell> EmittedCells { get; } = [];
     }
 
-    // ---------------------------------------------------- D7 bookkeeping
-
     /// <summary>
-    /// One TaskRoundScore emitted by the walk, with the task-round that hosted
-    /// it — D7's raw material. <see cref="RoundOrdinal"/> is the round the cell
-    /// aggregates into (the entry's counts-for round, or the hosting round when
-    /// null); a cell whose RoundOrdinal differs from its hosting round is the
-    /// destination-keyed make-up cell the checks below resolve.
+    /// One emitted score with its hosting task-round; <see cref="RoundOrdinal"/> is the round it
+    /// aggregates into, which differs for a make-up.
     /// </summary>
     private sealed record EmittedCell(
         string CompetitorRef,
@@ -261,22 +189,9 @@ public static partial class ScoringService
         int HostingRoundOrdinal,
         int HostingTaskRoundOrdinal);
 
-    // ---------------------------------------------------- parameter bindings
-
     /// <summary>
-    /// Flattens Competition.ParameterBindings to one value per parameter name,
-    /// the one place every caller (Competition.DrawPhase, Competition.OpenEntry,
-    /// Application.Entries.TaskResolver, Application.Queries.Scoring.ScoreTaskRound,
-    /// ScoreCompetition below) does it. Resolution order — Appendix A of
-    /// kanban/completed/catalogue-choice-draws-plan.md, discharged by
-    /// kanban/completed/per-round-parameter-bindings-plan.md: for the queried
-    /// (phaseOrdinal, roundOrdinal), the last binding scoped to exactly that
-    /// round wins; failing that, the last unscoped binding; failing that, the
-    /// parameter is simply absent from the result (ParameterResolver falls back
-    /// to the declared default, or throws). Omitting both arguments — every
-    /// caller that cannot yet know a round, i.e. DrawPhase building rounds that
-    /// do not exist yet — degrades to "unscoped bindings only", exactly today's
-    /// behaviour, since a round-scoped binding never matches a null round.
+    /// One value per parameter: the last binding for exactly this round wins, else the last unscoped one,
+    /// else it is absent. Without a round, only unscoped bindings apply.
     /// </summary>
     public static IReadOnlyDictionary<string, MeasuredValue> FlattenParameterBindings(
         ImmutableArray<ParameterBinding> bindings, int? phaseOrdinal = null, int? roundOrdinal = null)
@@ -302,16 +217,9 @@ public static partial class ScoringService
         return result;
     }
 
-    // ---------------------------------------------------- amendment resolution
-
     /// <summary>
-    /// Resolve the effective measurements for every Flight in an Entry, in
-    /// sequence order, and interpret each through the task's raw score terms.
-    /// Delegates to <see cref="FlightMetricResolution.InterpretAllFlights"/>
-    /// (kanban/completed/metric-absence-semantics.md WI-1): this is the
-    /// single measurement-resolution point, where the task's declared absence
-    /// semantics (assumed values, pending flights) are applied before any
-    /// interpretation.
+    /// Interpret every flight of an Entry in sequence order, where declared metric absence semantics
+    /// are applied before any interpretation.
     /// </summary>
     private static ImmutableArray<InterpretedFlight> InterpretAllFlights(
         Entry entry,
@@ -319,15 +227,9 @@ public static partial class ScoringService
         ImmutableArray<DeclaredInstrument> declaredInstruments = default) =>
         FlightMetricResolution.InterpretAllFlights(entry, task, declaredInstruments);
 
-    // ---------------------------------------------------- penalty routing
-
     /// <summary>
-    /// Extract Flight/Entry-scoped penalties from an Entry, grouped by
-    /// infraction type and flight sequence (for Flight scope) — one recorded
-    /// Penalty is one occurrence (finding 4). Flight-scoped penalties are
-    /// grouped per flight attempt; Entry-scoped penalties (null FlightSequence)
-    /// form their own group. This implements per-attempt exclusion-group
-    /// semantics (kanban/completed/rem_penalty-exclusion-is-per-entry-not-per-attempt.md).
+    /// The Entry's penalties grouped by infraction type and flight sequence (null for Entry scope),
+    /// so exclusion groups resolve per attempt; one recorded penalty is one occurrence.
     /// </summary>
     private static ImmutableArray<RecordedPenalty> GetEntryPenalties(Entry entry) =>
         [.. entry.Penalties

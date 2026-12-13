@@ -1,14 +1,5 @@
-// Property test — the fail-closed read of a stored capture-policy
-// configuration: a mode string the model does not recognise reads as the
-// organisers-only default, mode-agnostically, so a stored configuration can
-// neither make a competition stream unreadable nor read as an open mode. The
-// stored bytes are built by writing a real CapturePolicyConfigured payload and
-// overwriting its mode string, so the read side sees stored JSON exactly as a
-// pre-existing store holds it. The generated mode names are strings — the
-// removed open mode's name in two casings, and a name that never existed —
-// never enum members, so the property reads what the store holds and not what
-// the type can express, and no name is special-cased: whatever the bytes say,
-// if the model does not recognise it the read lands on the safe default.
+// Property: a stored capture-policy mode string the model does not recognise reads as the organisers-only default, so it can
+// neither make a stream unreadable nor read as an open mode. Names are generated as strings, never enum members, and none is special-cased.
 
 using System.Text.Json;
 using AwesomeAssertions;
@@ -37,9 +28,8 @@ public class CapturePolicyModeJsonPropertyTests
 
     private static readonly CapturePolicyPolicy Policy = new();
 
-    // A linked person the policy's own arms never name: no organiser role, no
-    // competitor standing, on no allow-list — the principal whose denial is
-    // what "evaluates as organisers-only" means.
+    // A linked person no policy arm names (no organiser role, competitor standing or allow-list entry): the principal whose
+    // denial is what "evaluates as organisers-only" means.
     private static readonly ICurrentUser MerelyRegistered =
         new FakeCurrentUser(IsAuthenticated: true, PersonId: PersonId.New(), Provider: "mock", Subject: "merely-registered");
 
@@ -123,9 +113,8 @@ public class CapturePolicyModeJsonPropertyTests
     }
 
     /// <summary>
-    /// CsCheck 4.9.1 has no Classify: a per-run branch counter, Hit() during
-    /// Sample and RequireReached() after it — the generator's arms must have
-    /// been exercised, not just possible.
+    /// CsCheck 4.9.1 has no Classify: a per-run branch counter (Hit() during Sample, RequireReached() after)
+    /// proves the generator's arms were exercised, not just possible.
     /// </summary>
     private sealed class Coverage
     {

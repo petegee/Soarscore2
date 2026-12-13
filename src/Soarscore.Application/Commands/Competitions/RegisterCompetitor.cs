@@ -1,12 +1,5 @@
-// kanban/completed/register-competitor-steel-thread-plan.md WI-3. The RenamePerson
-// read→fold→decide→append template, plus one cross-aggregate read — the same
-// shape CreateCompetition.cs already established for confirming a referenced
-// aggregate exists before deciding. Here it confirms the PersonId being
-// registered is real; CreateCompetition confirms the referenced class
-// definition is real. Both wrap the cross-aggregate lookup in a failure code
-// of their own rather than propagating the child loader's code, because the
-// check being made ("does this person exist, for the purpose of registering
-// them here") is this handler's concern, not PersonLoader's.
+// One cross-aggregate read confirms the person exists, with this handler's own failure code
+// since the check is its concern.
 
 using Soarscore.Application.Auth;
 using Soarscore.Application.Common.Competitions;
@@ -32,11 +25,7 @@ public sealed class RegisterCompetitorHandler(IEventStore eventStore, TimeProvid
 
         var (competition, version) = loaded.Value;
 
-        // Cross-aggregate read, not a concurrency arbiter (LADR-0001 §4.4
-        // forbids only the latter) — the residual race this accepts is a
-        // person who does not exist yet, which this check already rejects;
-        // Person has no delete (Person.cs), so nothing can go stale the other
-        // way.
+        // Not a concurrency arbiter: Person has no delete, so a confirmed person cannot go stale.
         var personLoaded = await PersonLoader.LoadAsync(eventStore, command.PersonId, cancellationToken);
         if (personLoaded.IsFailure)
         {

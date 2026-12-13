@@ -1,14 +1,5 @@
-// authentication-and-authorisation.md WI-10 — the shared steps of
-// Features/CapturePolicy.feature and Features/Integrations.feature: every
-// acting principal is a persona or machine token over real HTTP against the
-// mock-mode factory, and every competition is per-scenario (the suite's
-// unique-name discipline), built by an organiser token.
-//
-// Step phrasings are deliberately distinct from CapturingAScoreSteps' — those
-// post to the none-mode factory, and a duplicate regex would be an ambiguous
-// binding. Integrations.feature reuses these Givens verbatim through
-// context injection (the DrawAcceptanceState pattern), which is why its own
-// steps class defines no competition of its own.
+// Shared steps for the capture-policy and integrations features: real HTTP against the mock-mode factory, per-scenario
+// competitions. Phrasings differ from CapturingAScoreSteps' (none-mode factory) to avoid ambiguous bindings.
 
 using System.Text.Json;
 using AwesomeAssertions;
@@ -56,9 +47,7 @@ public sealed class CapturePolicySteps(CapturePolicyState state)
     [Given("^Pete has signed in$")]
     public static void GivenPeteHasSignedIn()
     {
-        // Nothing to record: the organiser's authority rides the token (D2),
-        // and Pete's PersonId is only ever a target, never a guess — the
-        // bind-identity step resolves the person it creates itself.
+        // Nothing to record: the organiser's authority rides the token, and Pete's PersonId is only ever a target.
     }
 
     [Given(@"^an F5J competition Pete created with (\d+) registered competitors$")]
@@ -83,14 +72,8 @@ public sealed class CapturePolicySteps(CapturePolicyState state)
         var competitors = new List<CompetitorId>();
         foreach (var i in Enumerable.Range(0, count))
         {
-            // ss_capture-policy-modes.md WI-4: competitor 1 is Tama — the
-            // persona whose token these features capture with — so the
-            // competitor-mode scenarios can exercise standing, withdrawal and
-            // own-entry binding against the Background's entry, which belongs
-            // to competitor 1. The pre-existing scenarios are unaffected: the
-            // default policy still refuses Tama (OrganisersOnly), the
-            // allow-list still admits them once named, and the machine-actor
-            // feature never involves Tama.
+            // Competitor 1 is Tama, whose token these features capture with, so competitor-mode scenarios can exercise
+            // standing, withdrawal and own-entry binding against the Background's entry.
             var personId = i == 0
                 ? await PersonIdOfAsync(AuthActors.Competitor)
                 : await AuthApi.PostCommandAsync<PersonId>(
@@ -113,10 +96,8 @@ public sealed class CapturePolicySteps(CapturePolicyState state)
     [Given("^the organiser drew a single task-A round and accepted it$")]
     public async Task GivenTheOrganiserDrewASingleTaskARoundAndAcceptedIt()
     {
-        // F3K's preliminary is a catalogue-choice phase: the CD names each
-        // round's task as part of the draw itself. Task A allows unlimited
-        // attempts, so entries here may hold the two flights the late-capture
-        // scenario needs — F5J's single attempt (5.5.11.5 b) cannot.
+        // F3K's preliminary lets the CD name each round's task; Task A allows unlimited attempts, so entries can hold
+        // the two flights the late-capture scenario needs (F5J's single attempt, 5.5.11.5 b, cannot).
         (await AuthApi.PostAsync(Pete, "/draw-phase", new DrawPhase(this.state.CompetitionId, 1, ["A"]))).EnsureSuccessStatusCode();
         (await AuthApi.PostAsync(Pete, "/accept-draw", new AcceptDraw(this.state.CompetitionId))).EnsureSuccessStatusCode();
     }
@@ -135,11 +116,8 @@ public sealed class CapturePolicySteps(CapturePolicyState state)
     public async Task GivenAReflightEntryOpenedForCompetitorInRoundGroupWithFirstFlightOpen(
         int competitorOrdinal, int roundOrdinal, int groupOrdinal)
     {
-        // ss_capture-policy-modes.md WI-4: the cross-entry target — opened by
-        // the organiser (who passes every policy), so this Given works under
-        // any configured mode. Filler role, not Original: the drawn check is
-        // relaxed for reflight-role opens, so this holds whatever group the
-        // draw placed this competitor in.
+        // The cross-entry target, opened by the organiser so it works under any mode. Filler role, not Original: the
+        // drawn check is relaxed for reflight-role opens, whatever group the draw placed this competitor in.
         var groupId = await AuthApi.ResolveGroupIdAsync(Pete, this.state.CompetitionId.Value, roundOrdinal, groupOrdinal);
         this.state.OtherEntryId = await AuthApi.PostCommandAsync<EntryId>(Pete, "/open-entry",
             new OpenEntry(this.state.CompetitionId, 0, roundOrdinal, 1, groupId, this.state.Competitors[competitorOrdinal - 1], Role: ReflightRole.Filler));
@@ -188,10 +166,7 @@ public sealed class CapturePolicySteps(CapturePolicyState state)
             new CaptureMeasurement(this.state.EntryId, sequence, "flightTime", MeasuredValue.Of(seconds)));
     }
 
-    // ss_capture-policy-modes.md WI-4 — the competitor-mode steps. Wording
-    // keeps clear of every neighbouring binding: "the other entry" and
-    // "their own entry" never collide with "the entry" or "flight N of the
-    // entry", and "tries to open" never collides with "the scorer tries".
+    // Competitor-mode steps; wording avoids colliding with neighbouring bindings ("the entry", "the scorer tries").
 
     [When("^Pete configures (competitors-only|own-entry-only) capture$")]
     public async Task WhenPeteConfiguresCompetitorModeCapture(string mode)
@@ -231,11 +206,8 @@ public sealed class CapturePolicySteps(CapturePolicyState state)
     [When(@"^Tama opens a reflight entry for their own competitor in round (\d+), group (\d+)$")]
     public async Task WhenTamaOpensAReflightEntryForTheirOwnCompetitor(int roundOrdinal, int groupOrdinal)
     {
-        // Decision 3's acceptance proof: a reflight-role open of the caller's
-        // OWN entry is allowed. Same task-round as the Background entry —
-        // the handler's already-open guard only blocks Original opens, and
-        // the domain's drawn check is relaxed for reflight-role opens — so a
-        // 200 here is the policy allowing, end to end.
+        // A reflight-role open of the caller's own entry is allowed: the already-open guard only blocks Original opens
+        // and the drawn check is relaxed for reflight roles, so a 200 here is the policy allowing.
         var groupId = await AuthApi.ResolveGroupIdAsync(Pete, this.state.CompetitionId.Value, roundOrdinal, groupOrdinal);
         this.state.OwnEntryId = await AuthApi.PostCommandAsync<EntryId>(
             TestJwt.ForPerson(AuthActors.Competitor), "/open-entry",
@@ -291,10 +263,8 @@ public sealed class CapturePolicySteps(CapturePolicyState state)
             .Which.Value.Number.Should().Be(secondSequence);
     }
 
-    // ss_auth_test_coverage_gaps WI-4 — the round-state steps. Closing,
-    // annulling and reopening are organiser rulings on the task-round; none
-    // of them may gate a capture (NFR-4). Reopen requires a Complete round,
-    // so the reopened scenario closes first.
+    // Closing, annulling and reopening are organiser rulings that must never gate a capture (NFR-4).
+    // Reopen requires a Complete round, so the reopened scenario closes first.
 
     [When(@"^Pete closes round (\d+)$")]
     public async Task WhenPeteClosesRound(int roundOrdinal) =>
@@ -313,16 +283,13 @@ public sealed class CapturePolicySteps(CapturePolicyState state)
             new ReopenTaskRound(this.state.CompetitionId, 0, roundOrdinal, 1, "A late score arrived from the timing sheet")))
             .EnsureSuccessStatusCode();
 
-    // ---- The removed open mode. The mode travels as the raw string a client
-    // sends, and the stored write is placed into the stream by value, so
-    // neither step names a member the enum may not define.
+    // The removed open mode travels as the raw string a client sends, and the stored write is placed by value,
+    // so neither step names a member the enum may not define.
 
     [When(@"^Pete configures a capture-policy mode ""([^""]*)""$")]
     public async Task WhenPeteConfiguresACapturePolicyMode(string mode)
     {
-        // The body shape is the typed command's, with the mode overwritten by
-        // the string the client sent — binding, not the test, decides whether
-        // that string names a mode.
+        // The body is the typed command's with the mode overwritten by the client's string; binding decides if it names a mode.
         var body = JsonSerializer.SerializeToNode(
             new ConfigureCapturePolicy(this.state.CompetitionId, new CapturePolicy(CapturePolicyMode.OrganisersOnly, [])),
             ApiClient.Options)!;
@@ -349,12 +316,8 @@ public sealed class CapturePolicySteps(CapturePolicyState state)
             this.state.CompetitionId.Value, 0, TestContext.Current.CancellationToken);
         stream.IsSuccess.Should().BeTrue();
 
-        // The typed append can only ever write a member name — the store's
-        // converters write what the enum defines — so the configuration lands
-        // the way a store predating the removal holds it: appended as
-        // OrganisersOnly, its stored mode bytes then overwritten with the
-        // removed mode's name, in the event row and in the read-model summary
-        // the capture path reads.
+        // The typed append can only write a member name, so the configuration is appended as OrganisersOnly and its stored
+        // mode then overwritten with the removed mode's name, in the event row and the read-model summary the capture path reads.
         var appended = await AuthAcceptanceFixture.EventStore.AppendAsync(
             this.state.CompetitionId.Value,
             ExpectedVersion.Exact(stream.Value.Count),

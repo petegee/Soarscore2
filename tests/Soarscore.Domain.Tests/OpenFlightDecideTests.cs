@@ -5,23 +5,8 @@ using Xunit;
 
 namespace Soarscore.Domain.Tests;
 
-/// <summary>
-/// <para>Decide-function tests for <see cref="Entry.OpenFlight"/> —
-/// kanban/completed/capture-a-score-steel-thread-plan.md WI-3, updated by
-/// kanban/completed/out-of-order-flight-entry.md WI-4: contiguity is no
-/// longer enforced, so the old sequenceOutOfOrder case is replaced by one per
-/// surviving failure code (annulled, duplicateSequence, sequenceNotPositive,
-/// maxLaunchesExceeded), plus success, out-of-order success, and the sequence
-/// advancing across successive folds.</para>
-/// <para>The finding-3 regression test — a launch outside the working time is
-/// recorded, not refused — used to live here, asserting that OpenFlight passed
-/// an out-of-window launchAt through untouched. It moved to
-/// CaptureMeasurementDecideTests when kanban/completed/remove-flight-launchat.md
-/// removed the timestamp: OpenFlight now receives no launch instant at all, so
-/// it has nothing to gate on and the assertion had nothing left to say. The
-/// rule it guarded (F3K.7) travels as the `launchedInWorkingTime` metric, and
-/// the test guards it there.</para>
-/// </summary>
+/// <summary>Decide tests for <see cref="Entry.OpenFlight"/>: one per failure code, success in and out of order,
+/// and sequence advancing across folds. A launch outside working time is a metric (F3K.7), not a refusal.</summary>
 public class OpenFlightDecideTests
 {
     private static readonly EntryId SampleId = EntryId.New();
@@ -49,9 +34,7 @@ public class OpenFlightDecideTests
         result.Code.Should().Be("entry.annulled");
     }
 
-    // WI-4 (kanban/completed/out-of-order-flight-entry.md): the contiguity
-    // gate is gone — opening at 2 on an empty entry is this story's whole
-    // point, and its failure codes are duplicateSequence / sequenceNotPositive.
+    // Contiguity is not enforced: opening sequence 2 on an empty entry succeeds.
 
     [Fact]
     public void OpenFlight_at_sequence_2_on_an_empty_entry_succeeds()

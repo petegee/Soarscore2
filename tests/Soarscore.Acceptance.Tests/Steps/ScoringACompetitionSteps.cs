@@ -1,24 +1,5 @@
-// kanban/completed/scoring-steel-thread-plan.md WI-10 — step definitions for
-// Features/ScoringACompetition.feature. Every step drives real HTTP against
-// the real Soarscore.Api (AcceptanceFixture.Client), the same discipline
-// CapturingAScoreSteps.cs (WI-13 of the earlier plan) established.
-//
-// A self-contained Steps class per feature file, exactly that earlier
-// precedent's shape: Reqnroll binds step regexes assembly-wide, and its own
-// scenario state lives in plain private fields (not ScenarioContext), so two
-// [Binding] classes sharing an identical regex would collide as an ambiguous
-// match. This class deliberately phrases its Given steps differently from
-// CapturingAScoreSteps' ("the F5J class is published" vs. "a published F5J
-// class definition") rather than attempting to share state across classes.
-//
-// F5J only (30-f5j) — literal MinPerGroup 6, so a 6-competitor field draws to
-// exactly one group per round and a 12-competitor field to two
-// (kanban/completed/multi-group-normalisation-coverage.md), and a real
-// Normalise block (WinnerScore 1000, HigherIsBetter, no rounding). Every flight fixes
-// startHeight/landingDistance/overflySeconds/touchedByCompetitor to values
-// that contribute zero to the raw score (see ScoringEventStoreTests.cs's
-// header, WI-9, for the identical convention), so raw score == flightTime
-// exactly and every expected value below is computed from that one fact.
+// F5J only: MinPerGroup 6 gives one group per 6, with a real Normalise block. Every metric
+// but flightTime scores zero, so raw == flightTime. Given text differs from other bindings.
 
 using AwesomeAssertions;
 using Reqnroll;
@@ -46,14 +27,8 @@ public sealed class ScoringACompetitionSteps
 
     private static readonly ClassDefinition F5JDefinition = Corpus.All.Single(c => c.FileName == "30-f5j").Definition;
 
-    // WI-4 (kanban/completed/entry-scoped-deduct-points-penalties-inert.md):
-    // no seed class declares an entry-scoped PerOccurrence deduct-points penalty
-    // — all seven FAI classes declare their deductions for Competition-scope
-    // recording (story D5) — so the scenario derives one from the F5J corpus
-    // class, whose task machinery these steps already fly: CaptureFlightAsync's
-    // zero-contribution metrics make raw == flightTime for it exactly as for
-    // plain F5J. The added definition joins no exclusion group and carries only
-    // a DeductPoints effect, so adoption check 16 admits it.
+    // No seed class declares an entry-scoped PerOccurrence deduction, so one is added to F5J;
+    // it joins no exclusion group and only deducts points.
     private static readonly PenaltyDefinition LateLandingDeduction = new()
     {
         InfractionType = "lateLanding",
@@ -68,13 +43,8 @@ public sealed class ScoringACompetitionSteps
         Penalties = [.. F5JDefinition.Penalties, LateLandingDeduction],
     };
 
-    // WI-4 (kanban/completed/aggregated-scoped-zero-effects-and-entry-scoped-disqualify-no-op.md#wi-4):
-    // a shape-alike of F3B's nonConformingWinch (SeedF3B.cs — the seed class
-    // itself is not imported): the rule zeroes the flight AND deducts 1000
-    // from the final score (F3B.2.2 p), so one recorded infraction acts in
-    // both stages — the mixed-effect rule, D-A4. Declared on the F5J corpus
-    // class so these steps' task machinery flies it unchanged; no Accrual, no
-    // exclusion group — the seed definition carries neither.
+    // Shaped like F3B's nonConformingWinch (F3B.2.2 p): zeroes the flight AND deducts 1000
+    // from the final score, so one record acts in both stages.
     private static readonly PenaltyDefinition NonConformingWinchZero = new()
     {
         InfractionType = "nonConformingWinch",
@@ -86,21 +56,13 @@ public sealed class ScoringACompetitionSteps
         Name = "RC Electric Powered Thermal Duration Gliders (acceptance fixture: nonConformingWinch zero)",
         Version = "FAI F5 Electric 2026 ed.2 + acceptance nonConformingWinch",
         Penalties = [.. F5JDefinition.Penalties, NonConformingWinchZero],
-        // Competition-floor story (competition-total-floor-and-fai-floor-audit.md;
-        // owner decision 2026-09-30: class-level datum, applies corpus-wide):
-        // 30-f5j's class now states FloorTotalAtZero (5.5.11.12 n),
-        // which would record this scenario's 0 − 1000 as 0 — merging the two
-        // outcomes the D-A4 pin must distinguish (deducted −1000 vs a dropped
-        // half's un-deducted 0). The floor is not what this scenario tests, so
-        // the fixture class clears the datum and keeps pinning the raw −1000.
+        // F5J floors totals at zero (5.5.11.12 n), which would hide the -1000 deduction from a
+        // dropped half's 0, so this fixture clears the floor.
         FloorTotalAtZero = null,
     };
 
-    // WI-4: a Disqualify-carrying definition shaped like F3F's
-    // prohibitedTelemetry (SeedF3F.cs) — flag-only at every stage (D-B2): no
-    // arithmetic change, the competitor simply leaves the placings. It joins
-    // no exclusion group, and adoption check 16 admits only all-DeductPoints
-    // definitions into one anyway, so nothing can suppress the flag (D-B4).
+    // Shaped like F3F's prohibitedTelemetry: Disqualify only flags, with no arithmetic change,
+    // and no exclusion group can suppress it.
     private static readonly PenaltyDefinition ProhibitedTelemetryDisqualify = new()
     {
         InfractionType = "prohibitedTelemetry",
@@ -114,11 +76,7 @@ public sealed class ScoringACompetitionSteps
         Penalties = [.. F5JDefinition.Penalties, ProhibitedTelemetryDisqualify],
     };
 
-    // WI-1 (this story): the F3K-style safetyInfraction exclusion group on the
-    // F5J corpus class so the task machinery (single task per round, no
-    // catalogue selection) works unchanged. The safetyInfraction group has two
-    // 100-point penalties (object contact + person outside safety area) that
-    // tie at 100.
+    // F3K-style safetyInfraction exclusion group on F5J: two 100-point penalties that tie.
     private static readonly PenaltyDefinition SafetyAreaObjectContact = new()
     {
         InfractionType = "safetyAreaObjectContact",
@@ -180,21 +138,17 @@ public sealed class ScoringACompetitionSteps
     // Populated by scenario 3's When step, read by its Then step.
     private readonly Dictionary<CompetitorId, decimal> scenario3ExpectedTotals = [];
 
-    // Populated by the two-group scenario's When step, read by its Then steps:
-    // groupRef → (competitorRef → flight time), so each group's own winner is
-    // recoverable without reference to the other group's.
+    // groupRef -> (competitorRef -> flight time), so each group's own winner is recoverable.
     private readonly Dictionary<GroupId, Dictionary<CompetitorId, decimal>> flightTimesByGroup = [];
 
-    // Populated by the penalty/annulment scenarios' When steps, read by their
-    // Then steps (kanban/completed/annul-and-penalise-the-second-entry-thread.md WI-10).
+    // Set by the penalty/annulment When steps and read by their Thens.
     private CompetitorId annulReplacementCompetitor;
     private CompetitorId flightPenaltyCompetitor;
     private CompetitorId flightPenaltyWinner;
     private CompetitorId aggregatePenaltyCompetitor;
     private readonly Dictionary<CompetitorId, decimal> aggregateScenarioTimes = [];
 
-    // Populated by the entry-scoped deduction scenario's When step, read by its
-    // Then steps (kanban/completed/entry-scoped-deduct-points-penalties-inert.md WI-4).
+    // Set by the entry-scoped deduction When step and read by its Thens.
     private CompetitorId entryDeductionCompetitor;
     private CompetitorId entryDeductionCleanWinner;
 
@@ -202,8 +156,7 @@ public sealed class ScoringACompetitionSteps
     // from the deducted-ratio arithmetic the Then steps assert.
     private readonly Dictionary<CompetitorId, decimal> entryDeductionExpectedScores = [];
 
-    // Populated by the task-round-scoped zero scenario's Given, read by its
-    // Then steps (kanban/completed/aggregated-scoped-zero-effects-and-entry-scoped-disqualify-no-op.md#wi-4).
+    // Set by the task-round zero Given and read by its Thens.
     private CompetitorId taskRoundZeroCompetitor;
     private CompetitorId taskRoundZeroCleanWinner;
 
@@ -310,13 +263,8 @@ public sealed class ScoringACompetitionSteps
         await ApiClient.PostCommandAsync<CompetitionId>(Client, "/accept-draw", new AcceptDraw(this.competitionId));
     }
 
-    // WI-4 — the story's Given text states the flying as already-done setup,
-    // so this step makes it true: the same create/draw/fly walk the sibling
-    // scenarios' Givens and Whens make, reusing those binding methods rather
-    // than duplicating their bodies. Competitor 1 flies the group's LONGEST
-    // time (600) — their unpenalised winner-anchor position — so a pipeline
-    // that fails to zero them leaves them the placed winner and the Then
-    // steps fail loudly instead of vacuously.
+    // Reuses the sibling bindings to make the Given true. Competitor 1 flies the longest 600,
+    // so a failure to zero them leaves them the winner and the Thens fail loudly.
     [Given("^a competition adopting it, drawn, with competitor 1 having flown round 1$")]
     public async Task GivenACompetitionAdoptingItDrawnWithCompetitor1HavingFlownRound1()
     {
@@ -325,9 +273,7 @@ public sealed class ScoringACompetitionSteps
 
         var group = await ResolveGroupAsync(roundOrdinal: 1);
 
-        // Winner-anchor times: competitor 1's 600 is the group's longest, the
-        // clean best is 500, and every clean normalised score (600, 640, 680,
-        // 720, 1000 against the 500 anchor) is an exact decimal.
+        // Competitor 1's 600 is longest and the clean best is 500, so clean scores are exact.
         var times = new[] { 600m, 300m, 320m, 340m, 360m, 500m };
         foreach (var (competitorRef, i) in group.CompetitorRefs.Select((r, i) => (r, i)))
         {
@@ -366,12 +312,8 @@ public sealed class ScoringACompetitionSteps
     }
 
     /// <summary>
-    /// Makes the scenario's one-group setup explicit rather than implicit in
-    /// the helpers: F5J's literal MinPerGroup 6 (SeedF5J.cs) means a 6-pilot
-    /// field draws to exactly one group, which is what makes "the group's
-    /// winner" and "the round's winner" indistinguishable in this scenario.
-    /// Normalisation is per *group* (docs/rules/f5j.md, 5.5.11.12) — a field
-    /// large enough to draw two groups produces two competitors on 1000.
+    /// Makes the one-group setup explicit: normalisation is per group (F5J 5.5.11.12),
+    /// so two groups would put two pilots on 1000.
     /// </summary>
     [Given(@"^round (\d+) is drawn as a single group holding all (\d+) competitors$")]
     public async Task GivenRoundIsDrawnAsASingleGroupHoldingAllCompetitors(int roundOrdinal, int count)
@@ -385,12 +327,8 @@ public sealed class ScoringACompetitionSteps
     }
 
     /// <summary>
-    /// The multi-group counterpart: 12 competitors against F5J's MinPerGroup 6
-    /// draw to two groups of 6 (PhaseDraw.BuildGroups: groupCount =
-    /// field / minPerGroup, sizes evenly split). Asserted rather than assumed,
-    /// because every later step in this scenario is about the boundary
-    /// between the two groups — if the draw ever produced one group of 12 the
-    /// scenario would still pass while testing nothing.
+    /// Twelve pilots draw two groups of 6; asserted, since one group of 12 would
+    /// leave the scenario testing nothing.
     /// </summary>
     [Given(@"^round (\d+) is drawn as (\d+) groups of (\d+) competitors$")]
     public async Task GivenRoundIsDrawnAsGroupsOfCompetitors(int roundOrdinal, int groupCount, int perGroup)
@@ -409,11 +347,8 @@ public sealed class ScoringACompetitionSteps
         var group = await ResolveGroupAsync(roundOrdinal: 1);
         group.CompetitorRefs.Should().HaveCount(6);
 
-        // Distinct, ascending — an unambiguous single winner (the highest).
-        // Capped below the horn: these scenarios are about normalisation
-        // mechanics, and a 600 reading is a flyaway under the capped 599
-        // prelim (landing-zero-and-flyaway-encoding) — the horn band is
-        // pinned by the domain tests, not here.
+        // Distinct and ascending, so one winner; all below the horn, since 600 is a flyaway
+        // under the capped 599 prelim.
         foreach (var i in Enumerable.Range(0, group.CompetitorRefs.Length))
         {
             var flightTime = 300m + i * 50m; // 300, 350, 400, 450, 500, 550
@@ -423,15 +358,8 @@ public sealed class ScoringACompetitionSteps
     }
 
     /// <summary>
-    /// Two groups flying in different air: group 1's times 300..400, group 2's
-    /// 440..550. Every value is a whole multiple of its own group's winner
-    /// over 1000 (750, 800, 850, 900, 950, 1000 and 800, 840, 880, 920, 960,
-    /// 1000), so the expected scores are exact decimals; and the two groups'
-    /// ranges do not overlap, so normalising the whole round against one
-    /// winner would move every score in the other group. Group 2 stops at
-    /// 550 — a 600 reading is a flyaway under the capped 599 prelim
-    /// (landing-zero-and-flyaway-encoding), and these scenarios are about
-    /// normalisation mechanics, not the horn band.
+    /// Group 1 flies 300..400 and group 2 440..550, exact multiples of their winners; one
+    /// winner across both would move every score. 600 would be a flyaway.
     /// </summary>
     [When("^every competitor flies, one group flying markedly longer times than the other$")]
     public async Task WhenEveryCompetitorFliesOneGroupFlyingMarkedlyLongerTimes()
@@ -467,12 +395,8 @@ public sealed class ScoringACompetitionSteps
         var group = await ResolveGroupAsync(roundOrdinal: 1); // membership is the same 6 people every round (one group, 6-pilot field)
         group.CompetitorRefs.Should().HaveCount(6);
 
-        // Skill constant per competitor across rounds (raw == flightTime, this
-        // file's header), except competitor 1's deliberately low round 3 —
-        // 100, well below their own normal 250, so round 3 is unambiguously
-        // their worst round. Winner is always competitor index 5 (500,
-        // constant), so every round's winnerRaw is 500 and normalised score
-        // is exactly 2 * flightTime — no repeating decimals to compare.
+        // Constant per pilot but for pilot 1's low round 3 (100), their worst. The winner is
+        // always 500, so normalised scores are 2 * flightTime.
         var skillByCompetitor = group.CompetitorRefs
             .Select((c, i) => (c, skill: 250m + i * 50m)) // 250, 300, 350, 400, 450, 500
             .ToDictionary(x => x.c, x => x.skill);
@@ -494,11 +418,8 @@ public sealed class ScoringACompetitionSteps
             }
         }
 
-        // competitor 1's 5 normalised round scores: 500, 500, 200, 500, 500
-        // (round 3 is 2 * 100). Without the drop: sum of all 5. With the
-        // drop (F5J: ByRound, DropCount 1, ApplyWhenRoundsCompletedAtLeast 5
-        // — SeedF5J.cs — exactly met by 5 flown rounds): the lowest round
-        // (round 3's 200) is removed.
+        // Pilot 1's scores are 500, 500, 200, 500, 500. F5J drops one round once 5 are completed,
+        // removing the 200.
         this.expectedWithoutDrop = (4 * (2m * skillByCompetitor[this.competitor1])) + (2m * shortFlightTime);
         this.expectedWithDrop = 4 * (2m * skillByCompetitor[this.competitor1]);
     }
@@ -506,10 +427,8 @@ public sealed class ScoringACompetitionSteps
     [When("^every competitor flies five rounds, competitor 1's round 2 flight zeroed for (a motor restart|a landing outside 75 m)$")]
     public async Task WhenEveryCompetitorFliesFiveRoundsCompetitor1SRound2FlightZeroedFor(string cause)
     {
-        // Winner-anchor 500 in every round, so competitor 1's normalised score is 2 * flight time:
-        // 600, (zeroed), 362, 580, 700. The zeroed round flies 250 first, so only the zeroing
-        // takes it to 0. Pre-drop total 2242; keeping the zero drops round 3 (362) -> 1880;
-        // dropping the zero keeps round 3 -> 2242.
+        // Pilot 1 scores 600, zeroed, 362, 580, 700 (the zeroed round flies 250). Keeping the
+        // zero drops 362 -> 1880; dropping the zero would keep it -> 2242.
         var competitor1Times = new[] { 300m, 250m, 181m, 290m, 350m };
         var group = await ResolveGroupAsync(roundOrdinal: 1);
         this.competitor1 = group.CompetitorRefs[0];
@@ -549,11 +468,8 @@ public sealed class ScoringACompetitionSteps
         var group = await ResolveGroupAsync(roundOrdinal: 1);
         group.CompetitorRefs.Should().HaveCount(6);
 
-        // Skill constant per competitor across the two rounds actually flown
-        // — winner is always competitor index 5 (500), so normalised == 2 *
-        // flightTime exactly, same reasoning as the drop scenario above.
-        // Round 3 is drawn (it exists in the competition's structure) but no
-        // Entry is ever opened for it, for anyone — finding 5's case.
+        // Winner 500, so normalised == 2 * flightTime. Round 3 is drawn but nobody opens an
+        // Entry for it.
         var skillByCompetitor = group.CompetitorRefs
             .Select((c, i) => (c, skill: 250m + i * 50m))
             .ToDictionary(x => x.c, x => x.skill);
@@ -577,11 +493,8 @@ public sealed class ScoringACompetitionSteps
     }
 
     /// <summary>
-    /// The F3F.1.5 provisional re-flight shape, exercised end to end: a
-    /// competitor's first attempt is captured, a second open is refused while
-    /// that attempt is live (openEntry.alreadyOpen), the attempt is annulled,
-    /// and a replacement opens and flies — scoring the replacement, not the
-    /// annulled attempt.
+    /// F3F.1.5 re-flight: a second open is refused while the first attempt is live; it is
+    /// annulled and the replacement is what scores.
     /// </summary>
     [When("^competitor 1's first attempt is annulled and replaced by a re-flight$")]
     public async Task WhenCompetitor1SFirstAttemptIsAnnulledAndReplacedByAReFlight()
@@ -592,8 +505,7 @@ public sealed class ScoringACompetitionSteps
         // First attempt: a full flight at 400 s.
         var firstEntryId = await CaptureFlightAsync(1, group.Id, competitor, 400m);
 
-        // A second open before the annulment is refused — the bookkeeping half
-        // of the re-flight rule, exercised over real HTTP (WI-6).
+        // A second open before the annulment is refused.
         var refused = await ApiClient.PostCommandRawAsync(
             Client, "/open-entry", new OpenEntry(this.competitionId, 0, 1, 1, group.Id, competitor));
         refused.StatusCode.Should().Be(System.Net.HttpStatusCode.BadRequest);
@@ -624,9 +536,8 @@ public sealed class ScoringACompetitionSteps
         var group = await ResolveGroupAsync(roundOrdinal: 1);
         var penalised = group.CompetitorRefs[0];
 
-        // Times chosen so normalised scores are exact (winner 400 → ×2.5): the
-        // penalised competitor flies 300 (mid-field, never the winner), the rest
-        // 320..400, so zeroing the penalised attempt does not move the winner.
+        // Exact normalised scores (winner 400); the penalised pilot (300) never wins, so zeroing
+        // them leaves the winner.
         var times = new[] { 300m, 320m, 340m, 360m, 380m, 400m };
         EntryId penalisedEntryId = default;
         foreach (var i in Enumerable.Range(0, group.CompetitorRefs.Length))
@@ -673,17 +584,8 @@ public sealed class ScoringACompetitionSteps
     }
 
     /// <summary>
-    /// The data this step flies makes the deduction's PLACEMENT observable in
-    /// exact decimals (raw == flightTime per the file header). Competitor 1
-    /// flies the group's longest time (590 — deliberately below the 600 horn:
-    /// a 600 reading is a flyaway under the capped 599 prelim, and this
-    /// scenario is about deduction placement, not the horn band) — their
-    /// unpenalised winner-anchor position; one clean competitor flies 500,
-    /// above competitor 1's deducted raw but below their unpenalised one;
-    /// the rest fill distinct mid-field values. Two records of the same
-    /// infraction are then made against competitor 1's Entry: GetEntryPenalties
-    /// groups them into OccurrenceCount 2 (ScoringService), and the
-    /// PerOccurrence definition accrues 2 x 100 = 200 pre-normalisation.
+    /// Pilot 1 flies the longest (590, below the 600 flyaway) and a clean pilot 500, so the
+    /// two penalty records (2 x 100, before normalising) move the winner.
     /// </summary>
     [When("^competitor 1 commits the infraction twice and everyone else flies clean$")]
     public async Task WhenCompetitor1CommitsTheInfractionTwiceAndEveryoneElseFliesClean()
@@ -705,9 +607,7 @@ public sealed class ScoringACompetitionSteps
             }
         }
 
-        // Recorded AFTER capture — NFR-4, no imposed ordering on score capture:
-        // penalties stay recordable at any time because scoring happens only
-        // at read time.
+        // Recorded after capture: penalties stay recordable at any time, as scoring is at read time.
         await ApiClient.PostCommandAsync<EntryId>(
             Client, "/record-entry-penalty",
             new RecordEntryPenalty(penalisedEntryId, "lateLanding", PenaltyScope.Entry, null, "the scorer"));
@@ -715,10 +615,7 @@ public sealed class ScoringACompetitionSteps
             Client, "/record-entry-penalty",
             new RecordEntryPenalty(penalisedEntryId, "lateLanding", PenaltyScope.Entry, null, "the scorer"));
 
-        // Data invariants the Then steps rely on, asserted rather than assumed:
-        // the clean best raw outranks the deducted one (so the "if any clean
-        // flight outscores their deducted raw" clause of the scenario holds),
-        // and every normalised score divides exactly under that anchor.
+        // Asserted, not assumed: the clean best raw outranks the deducted one.
         var deductedRaw = times[0] - perOccurrencePoints * committedOccurrences; // 390
         var cleanBestRaw = times.Skip(1).Max();                                  // 500
         deductedRaw.Should().BeLessThan(cleanBestRaw);
@@ -734,11 +631,8 @@ public sealed class ScoringACompetitionSteps
     }
 
     /// <summary>
-    /// safetyInfraction tie-fix scenario: competitor 1 gets two equal 100-point
-    /// safety penalties (object contact + person outside safety area) in the same
-    /// attempt. F3K.4.3 "each flight attempt may only incur a single penalty… only the highest penalty will be applied"
-    /// Both penalties are 100 points in the "safetyInfraction" exclusion group.
-    /// The engine ensures exactly one survives → 100 total deduction, not 200.
+    /// Two 100-point safety penalties in one attempt: F3K.4.3 applies only the highest,
+    /// so 100 is deducted, not 200.
     /// </summary>
     [When("^every competitor flies, competitor 1 committing an object contact and a person contact outside the safety area$")]
     public async Task WhenEveryCompetitorFliesCompetitor1CommittingObjectContactAndPersonContactOutsideSafetyArea()
@@ -746,9 +640,7 @@ public sealed class ScoringACompetitionSteps
         var group = await ResolveGroupAsync(roundOrdinal: 1);
         var penalised = group.CompetitorRefs[0];
 
-        // Times chosen so competitor 1 flies a solid mid-field time (300),
-        // competitor 6 (index 5) flies 500 and is the clean winner.
-        // Raw == flightTime exactly (zero-contribution metrics per file header).
+        // Pilot 1 flies 300 and pilot 6 500, the clean winner; raw == flightTime.
         var times = new[] { 300m, 320m, 340m, 360m, 380m, 500m };
         EntryId penalisedEntryId = default;
         foreach (var i in Enumerable.Range(0, group.CompetitorRefs.Length))
@@ -769,10 +661,7 @@ public sealed class ScoringACompetitionSteps
             Client, "/record-entry-penalty",
             new RecordEntryPenalty(penalisedEntryId, "personContactOutsideSafetyArea", PenaltyScope.Entry, null, "the scorer"));
 
-        // Expected scores: clean winner (500 raw) → 1000 normalised.
-        // Competitor 1: 300 raw, minus 100 penalty (not 200) → 200 effective raw.
-        // Normalised against winner's 500: 1000 × 200 / 500 = 400.
-        // Others: 1000 × their raw / 500.
+        // Pilot 1: 300 - 100 (not 200) = 200 raw -> 400; the clean winner is 1000.
         foreach (var (competitorRef, i) in group.CompetitorRefs.Select((r, i) => (r, i)))
         {
             var effectiveRaw = i == 0 ? 200m : times[i]; // 300 - 100 penalty
@@ -785,11 +674,8 @@ public sealed class ScoringACompetitionSteps
     [When("^the CD records that infraction against competitor 1 scoped to round 1's task-round$")]
     public async Task WhenTheCdRecordsThatInfractionAgainstCompetitor1ScopedToRound1STaskRound()
     {
-        // The aggregate-side command — the same /record-competition-penalty
-        // surface the 300-point safety scenario drives — now scoped to the
-        // task-round: the payload's TaskRound coordinate is what anchors the
-        // zeroing to round 1 (D-A2), and the write side refuses a
-        // Zero*-carrying record without one (D-A3).
+        // The task-round coordinate anchors the zeroing to round 1; a Zero* record without one
+        // is refused.
         await ApiClient.PostCommandAsync<CompetitionId>(
             Client, "/record-competition-penalty",
             new RecordCompetitionPenalty(this.competitionId, "nonConformingWinch", PenaltyScope.TaskRound,
@@ -799,9 +685,7 @@ public sealed class ScoringACompetitionSteps
     [When("^the CD records that infraction against competitor 1's entry$")]
     public async Task WhenTheCdRecordsThatInfractionAgainstCompetitor1SEntry()
     {
-        // The same /record-entry-penalty surface the late-landing scenario
-        // drives. Recorded AFTER capture — NFR-4, no imposed ordering on score
-        // capture: scoring happens only at read time.
+        // Recorded after capture: scoring happens only at read time.
         await ApiClient.PostCommandAsync<EntryId>(
             Client, "/record-entry-penalty",
             new RecordEntryPenalty(this.entryDisqualifyEntryId, "prohibitedTelemetry", PenaltyScope.Entry, null, "the scorer"));
@@ -991,18 +875,13 @@ public sealed class ScoringACompetitionSteps
             view.Results.Count(r => r.RawScore == 1000m).Should().Be(1);
         }
 
-        // The whole point of the scenario: a round of two groups has two
-        // competitors on 1000, not one. A pipeline that normalised per round
-        // would leave exactly one across the pair.
+        // Two groups give two pilots on 1000; per-round normalisation would leave one.
         views.SelectMany(v => v.Results).Count(r => r.RawScore == 1000m).Should().Be(2);
     }
 
     /// <summary>
-    /// The explicit counterfactual. Normalising the whole round against its
-    /// single best flight time is the plausible wrong implementation; this
-    /// step computes what every score WOULD be under it and requires the
-    /// slower group's actual scores to differ, so the assertion fails loudly
-    /// rather than coincidentally agreeing.
+    /// Computes the scores a whole-round normalisation would give and requires the slower
+    /// group's actual scores to differ.
     /// </summary>
     [Then("^nobody is normalised against the best flight time in the other group$")]
     public async Task ThenNobodyIsNormalisedAgainstTheOtherGroupsBestFlightTime()
@@ -1109,11 +988,8 @@ public sealed class ScoringACompetitionSteps
         foreach (var score in view.Scores)
         {
             score.Disqualified.Should().BeFalse();
-            // The expected score already carries the single 100-point
-            // deduction (100 raw, doubled to 200 on the normalised
-            // leaderboard by the group's ×2). If the bug were present
-            // (200 deducted), the leaderboard score would be a further
-            // 200 lower.
+            // The expectation carries one 100-point deduction (doubled by the group's x2);
+            // deducting 200 would be 200 lower again.
             score.Score.Should().Be(this.aggregateScenarioTimes[score.CompetitorRef]);
         }
     }
@@ -1137,23 +1013,8 @@ public sealed class ScoringACompetitionSteps
     {
         var view = (await FetchAllGroupViewsAsync(roundOrdinal: 1)).Single();
 
-        // Assertion mapping. The view layer exposes only post-normalisation
-        // scores (displaying pre-normalisation scores is out of scope here:
-        // kanban/completed/pre-normalisation-score-view-field.md), so "200 lower
-        // than their unpenalised raw" rides the ratio the deduction feeds:
-        // D3 places the subtraction pre-normalisation INSIDE winner finding,
-        // so the group's 1000 anchors on the best DEDUCTED raw (500, a clean
-        // flight) and every cell reads 1000 x effectiveRaw / 500 —
-        //
-        //     competitor 1: 1000 x (590 - 2x100) / 500 = 780   not their
-        //                unpenalised anchor position of 1000 (the inert bug)
-        //     clean peers:  1000 x t / 500             = 600 / 640 / 680 / 720
-        //     clean best:   1000 x 500 / 500           = 1000
-        //
-        // Every row is asserted because misplacing the deduction moves other
-        // rows even where competitor 1's coincides: applied POST-normalisation
-        // flat it would leave the anchor on the unpenalised 590 (clean best
-        // then reads 847.46...); ignoring occurrence count reads 980.
+        // The deduction applies before winner finding, so cells read 1000 x effectiveRaw / 500:
+        // pilot 1 780. Every row is checked, as applying it after normalising moves others.
         view.ValidCount.Should().Be(6);
 
         foreach (var result in view.Results)
@@ -1168,12 +1029,7 @@ public sealed class ScoringACompetitionSteps
     {
         var view = (await FetchAllGroupViewsAsync(roundOrdinal: 1)).Single();
 
-        // The "if" clause is a fact of the When step's data: the best clean
-        // raw (500) outscores competitor 1's deducted raw (590 - 200 = 390),
-        // so normalisation must move off them — under the same max-over-
-        // deducted-raws that found them the anchor while unpenalised. A
-        // pipeline scoring the penalised flight from its unpenalised anchor
-        // position fails here first.
+        // Clean 500 beats pilot 1's deducted 390, so the winner must move off pilot 1.
         view.WinnerRef.Should().NotBeNull();
         view.WinnerRef.Should().NotBe(this.entryDeductionCompetitor);
         view.WinnerRef.Should().Be(this.entryDeductionCleanWinner);
@@ -1190,10 +1046,8 @@ public sealed class ScoringACompetitionSteps
         zeroed.State.Should().Be(TaskResultState.NoResult);
         zeroed.RawScore.Should().Be(0m);
 
-        // The zeroed competitor is excluded from normalisation's winner-finding
-        // — the same guarantee an entry-scoped Zero* gets (D-A1). Competitor 1
-        // flew the group's longest time, so a pipeline that failed to zero them
-        // would keep them the 1000 anchor and this would fail loudly.
+        // A zeroed pilot is excluded from winner-finding; pilot 1 flew the longest, so a failure
+        // to zero them would keep them the winner.
         view.WinnerRef.Should().NotBeNull();
         view.WinnerRef.Should().NotBe(this.taskRoundZeroCompetitor);
         view.WinnerRef.Should().Be(this.taskRoundZeroCleanWinner);
@@ -1207,10 +1061,8 @@ public sealed class ScoringACompetitionSteps
         var view = await ApiClient.GetAsync<CompetitionScoreView>(Client, new Uri($"/competition-result?competitionRef={this.competitionId.Value}", UriKind.RelativeOrAbsolute));
         var score = view.Scores.Single(s => s.CompetitorRef == this.taskRoundZeroCompetitor);
 
-        // The definition's two halves act once each (D-A4): the ZeroFlight
-        // half zeroed the task-round result, so 0 feeds the aggregate, and the
-        // DeductPoints 1000 half still deducts at the aggregate stage —
-        // total 0 - 1000, not the un-deducted 0 a dropped half would leave.
+        // ZeroFlight feeds 0 to the aggregate and DeductPoints 1000 still applies there:
+        // 0 - 1000, not 0.
         score.Disqualified.Should().BeFalse();
         score.Score.Should().Be(-1000m);
     }
@@ -1222,11 +1074,7 @@ public sealed class ScoringACompetitionSteps
 
         var score = view.Scores.Single(s => s.CompetitorRef == this.entryDisqualifyCompetitor);
 
-        // Flag-only (D-B2): competitor 1 flew the 1000 anchor and keeps the
-        // score unchanged — but RankingEngine excludes flagged competitors
-        // from placings, so Placing is null and the best clean competitor is
-        // placed 1st in their stead. (A pipeline that failed to set the flag
-        // would leave competitor 1 placed 1st.)
+        // Disqualify only flags: pilot 1 keeps 1000 but has no placing.
         score.Disqualified.Should().BeTrue();
         score.Score.Should().Be(1000m);
         score.Placing.Should().BeNull();
@@ -1327,10 +1175,7 @@ public sealed class ScoringACompetitionSteps
     }
 
     /// <summary>
-    /// The task-round result for every group at once — the query's groupRef is
-    /// optional, and omitting it scores every group in the task-round
-    /// (ScoreTaskRound.cs), which is the read a scorer actually does when a
-    /// whole round is on the board.
+    /// The task-round result for every group: omitting groupRef scores them all.
     /// </summary>
     private async Task<List<GroupScoreView>> FetchAllGroupViewsAsync(int roundOrdinal)
     {
@@ -1339,10 +1184,8 @@ public sealed class ScoringACompetitionSteps
     }
 
     /// <summary>
-    /// Opens an Entry, opens its one flight, and captures every metric F5J's
-    /// task D references. Every metric but flightTime is fixed to a value
-    /// that contributes zero to the raw score (this file's header), so raw
-    /// score == flightTime.
+    /// Opens an entry and flight and captures every task D metric; all but flightTime
+    /// contribute zero, so raw == flightTime.
     /// </summary>
     private async Task<EntryId> CaptureFlightAsync(int roundOrdinal, GroupId groupRef, CompetitorId competitorRef, decimal flightTime)
     {

@@ -7,12 +7,8 @@ using Xunit;
 
 namespace Soarscore.Domain.Tests;
 
-/// <summary>
-/// The faster draw search against the exhaustive reference search, kept as
-/// <see cref="ReferencePhaseDraw"/>. A case counts only where the reference finishes within
-/// <see cref="ReferenceLimit"/>; there the draw must be identical and must never have stopped at
-/// the step limit.
-/// </summary>
+/// <summary>The faster draw search against <see cref="ReferencePhaseDraw"/>: where the reference finishes within
+/// <see cref="ReferenceLimit"/>, the draw must match and never hit the step limit.</summary>
 public class PhaseDrawSearchPropertyTests
 {
     private static readonly TimeSpan ReferenceLimit = TimeSpan.FromSeconds(5);
@@ -24,9 +20,8 @@ public class PhaseDrawSearchPropertyTests
         bool AllowBackToBack,
         DummySetting Setting);
 
-    // Mostly fields the reference finishes: small fields with any size, and mid fields with small
-    // groups. A minority reach 30 pilots in groups of up to 10, where the reference often runs out
-    // of time and the case is skipped.
+    // Mostly fields the reference finishes; a minority reach 30 pilots in groups up to 10,
+    // where it often runs out of time and the case is skipped.
     private static readonly Gen<(int FieldSize, int MaxSize, int MaxTaskRounds)> Scales = Gen.Frequency(
         (5, Gen.Const((16, 10, 6))),
         (3, Gen.Const((30, 4, 4))),

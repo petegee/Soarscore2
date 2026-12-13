@@ -1,10 +1,4 @@
-// kanban/completed/class-definition-adoption-steel-thread-plan.md WI-4. Served by
-// folding the stream, never from the `class_library` read model —
-// high-level-architecture.md: "If querying by ID, then you must use load the
-// stream." Mirrors People/GetPerson.cs; the query returns the plain
-// ClassDefinition value object, not the wrapping PublishedClassDefinition
-// aggregate — content hash, publish/retire history are library concerns the
-// caller already has from FindClassDefinitions if it needs them.
+// Lookup by id folds the stream, never the read model, and returns the plain ClassDefinition.
 
 using Soarscore.Domain;
 using Soarscore.Domain.PublishedClassDefinition;

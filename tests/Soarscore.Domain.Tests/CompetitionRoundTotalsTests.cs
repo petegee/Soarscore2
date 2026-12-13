@@ -9,13 +9,8 @@ using Xunit;
 
 namespace Soarscore.Domain.Tests;
 
-/// <summary>
-/// The running-total projection on <see cref="CompetitionResult.RoundTotals"/>:
-/// a competitor's cumulative figure through each drawn round ends on their final
-/// total, and equals the prefix sum of their round scores for a class with no
-/// drops and no penalties. A small synthetic class (raw sum, whole-field group)
-/// isolates the projection from any class's rules.
-/// </summary>
+/// <summary>The running total ends on the final total and equals the prefix sum of round
+/// scores, for a synthetic class with no drops or penalties.</summary>
 public class CompetitionRoundTotalsTests
 {
     private static readonly DateTimeOffset Now = new(2026, 11, 12, 9, 0, 0, TimeSpan.Zero);

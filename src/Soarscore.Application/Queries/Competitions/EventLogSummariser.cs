@@ -1,21 +1,5 @@
-// The event-log read surface's two pure helpers — kanban/in-progress
-// /competition-event-log-endpoint.md WI-1.
-//
-// EventName resolves the $kind discriminator every event union already
-// declares ([JsonDerivedType] on the four union bases) — the same strings the
-// stores use as on-disk aliases (SoarscoreEventTypes.cs's registry tag ==
-// JsonDerivedType alias convention). Reflection over those attributes rather
-// than a hand-written name table: the contract is the single declaration, so
-// a new event type is named here the moment it is authored, with nothing to
-// forget.
-//
-// EventLogSummarise is per-event-kind branching, never class branching — the
-// class-specific values a summary cites (task codes, metric names) come from
-// event payload data generically, so the core architectural law holds. The
-// switch is total over the event contracts and deliberately ends with a
-// null-for-unknown fallback: a future event type must degrade to name-only
-// (NFR-2's additive-only line) rather than break this read surface, which is
-// why the property test pins the fallback, not exhaustiveness.
+// Names come from each union's $kind attributes, so new events need no table. Summaries
+// branch per event kind, never class; unknown kinds degrade to name only (NFR-2).
 
 using System.Collections.Concurrent;
 using System.Globalization;
@@ -35,11 +19,7 @@ public static class EventName
     private static readonly ConcurrentDictionary<Type, string> Cache = new();
 
     /// <summary>
-    /// The $kind discriminator for one event — declared once on the event
-    /// union beside the contract, resolved here by reflection and cached per
-    /// concrete type. Throws when a concrete event type somehow escapes its
-    /// union's [JsonDerivedType] list: that is a definition-time defect and
-    /// naming it as one is correct.
+    /// The event's $kind from its union attributes, cached; throws if a concrete type is unlisted.
     /// </summary>
     public static string Of(IDomainEvent @event)
     {
@@ -58,10 +38,7 @@ public static class EventName
 }
 
 /// <summary>
-/// The display vocabulary the summariser renders against — who a CompetitorId
-/// is, resolved once by the handler from the competition fold plus the people
-/// read model. A missing person degrades to the competitor number, so the log
-/// never renders a bare id where a name was available.
+/// Who each CompetitorId is; a missing person degrades to the competitor number.
 /// </summary>
 public sealed class EventLogNames(IReadOnlyDictionary<CompetitorId, string> competitors)
 {
@@ -85,9 +62,7 @@ public sealed class EventLogNames(IReadOnlyDictionary<CompetitorId, string> comp
 public static class EventLogSummariser
 {
     /// <summary>
-    /// One short human-readable line per event, or null where a summary adds
-    /// nothing beyond the event name. Unknown event kinds summarise to null —
-    /// name-only, the graceful-degradation rule.
+    /// One short line per event, or null where nothing beyond the name; unknown kinds are null.
     /// </summary>
     public static string? Summarise(IDomainEvent @event, EventLogNames names)
     {

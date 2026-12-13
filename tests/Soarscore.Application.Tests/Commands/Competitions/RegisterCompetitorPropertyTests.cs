@@ -1,16 +1,5 @@
-// kanban/completed/register-competitor-steel-thread-plan.md WI-4. The handler-level
-// companion to Soarscore.Domain.Tests.CompetitionFieldPropertyTests (invariant
-// 1): this drives the real async RegisterCompetitorHandler.HandleAsync, not
-// just Competition.RegisterCompetitor directly, so it is what actually proves
-// the cross-aggregate PersonLoader check (WI-3) composes with the domain's own
-// duplicate check into invariant 2 — "a competition cannot hold more
-// competitors than there are registered people."
-//
-// IMPORTANT: that bound is per-competition, not system-wide. System-wide,
-// total competitor records legitimately exceed total people, because one
-// person can enter many competitions over time. This test seeds exactly one
-// competition and N real people and asserts the field never exceeds N — do
-// not generalise this into a global assertion; it would be false.
+// The real handler: its person check plus the duplicate check bound a field by registered people.
+// That bound is per competition only; system-wide, competitor records exceed people.
 
 using System.Collections.Immutable;
 using AwesomeAssertions;
@@ -59,9 +48,7 @@ public class RegisterCompetitorPropertyTests
 
     private static readonly Gen<int> PoolSize = Gen.Int[1, 8];
 
-    // Each attempt either targets a real seeded PersonId (by pool index) or a
-    // freshly-minted bogus one — the mix is what exercises both rejection
-    // codes across the run, not just one.
+    // Mixing seeded and bogus ids exercises both rejection codes.
     private static readonly Gen<(bool IsBogus, int Index)> Attempt =
         from isBogus in Gen.Bool
         from index in Gen.Int[0, 999]
@@ -94,9 +81,7 @@ public class RegisterCompetitorPropertyTests
                     result.Code.Should().BeOneOf("registerCompetitor.personNotFound", "competition.competitor.alreadyRegistered");
                     if (attempt.IsBogus)
                     {
-                        // A bogus PersonId was never seeded, so it can only
-                        // ever fail the existence check, never the duplicate
-                        // check.
+                        // A bogus PersonId can only fail the existence check, never the duplicate check.
                         result.Code.Should().Be("registerCompetitor.personNotFound");
                     }
                     else

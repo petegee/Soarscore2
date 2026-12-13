@@ -1,14 +1,5 @@
-// kanban/completed/pilot-groups.md WI-4. Served by folding the stream,
-// never from the `people` read model — high-level-architecture.md: "If
-// querying by ID, then you must use load the stream." This is the one query
-// IPeopleQuery deliberately has no method for (IPeopleQuery.cs) —
-// FindPilotGroupsByOwnerAsync is the cross-stream listing, this is the
-// single-group fold.
-//
-// A record struct, not a record class: MapQuery<TQuery, TResult> binds this
-// type directly from the query string via [AsParameters] (PilotGroupId.Parse,
-// Domain/PilotGroups/PilotGroup.cs), so it is the wire shape as well as the
-// dispatch message — no separate Api-layer DTO (GetPerson.cs's precedent).
+// One pilot group, folded from its stream rather than the `people` read model. A record struct
+// because MapQuery binds it straight from the query string, so it is also the wire shape.
 
 using Soarscore.Application.Auth;
 using Soarscore.Application.Common.PilotGroups;
@@ -19,9 +10,8 @@ using Soarscore.Domain.PilotGroups;
 
 namespace Soarscore.Application.Queries.PilotGroups;
 
-/// <summary>One fielded member: the display name for a person ref. Name is the
-/// only person-sourced field — never contact details, club, roles, or links
-/// (GetCompetitionRoster's precedent).</summary>
+/// <summary>One fielded member. The name is the only person-sourced field: never contact
+/// details, club, roles or links.</summary>
 public sealed record PilotGroupMemberView(PersonId PersonRef, string Name);
 
 /// <summary>The GET /pilot-group response shape: the folded aggregate plus its
@@ -48,32 +38,21 @@ public sealed class GetPilotGroupHandler(
 
         var group = loaded.Value.Group;
 
-        // A deleted group is gone from the picker: notFound, never the fold
-        // with a tombstone marker — the stream keeps the history, the query
-        // forgets it (the projection's null-fold precedent).
+        // A deleted group reads as notFound; only the stream keeps its history.
         if (group.DeletedAt is not null)
         {
             return Result<PilotGroupView>.Failure("pilotGroup.notFound", $"No pilot group found with id {query.Id}.");
         }
 
-        // Owner isolation (invariant 4): a handler-resolved fact, the
-        // ContactDetailsPolicy precedent — not an auth gate. Anonymous (null
-        // PersonId under none) and unlinked callers fail the same lifted
-        // comparison with no principal-shape branch; the pipeline's
-        // AuthenticatedPolicy owns the anonymous-vs-unlinked denial before any
-        // handler runs.
+        // Owner isolation: anonymous and unlinked callers have a null PersonId and fail the same
+        // comparison; the pipeline's AuthenticatedPolicy owns the authentication denial.
         if (group.Owner != currentUser.PersonId)
         {
             return Result<PilotGroupView>.Failure("auth.forbidden", "This pilot group belongs to another organiser.");
         }
 
-        // Member names are never denormalised — joined here server-side via
-        // FindByIdsAsync, exactly the GetCompetitionRoster shape (fold stream
-        // → batch names → project Name only). A person missing from the read
-        // model degrades to its id string, the roster's "competitor #n"
-        // precedent; Person is never deleted, so the window is read-model lag
-        // only. No /people call and no organiser-only read is needed to render
-        // a group.
+        // Names are joined here, never denormalised. A person missing from the read model
+        // (lag only, as Person is never deleted) shows as the id string.
         var namesByPerson = (await peopleQuery.FindByIdsAsync(group.Members, cancellationToken))
             .ToDictionary(p => p.Id, p => p.Name);
 

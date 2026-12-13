@@ -1,26 +1,5 @@
-// kanban/completed/multi-backend-deployment.md WI-5 — the one query whose
-// semantics genuinely differ across backends, pinned.
-//
-// `p.Name.Contains(name)` compiles on every Critter Stack store and means
-// something slightly different on each: Marten emits a Postgres `LIKE`, Fisher a
-// deliberately ordinal, case-sensitive `instr`. Both happen to be
-// case-sensitive, so nothing was visibly broken — but nothing was decided
-// either, and "the two stores agree today" is not a property you can rely on
-// when neither promises it. A pilot-name search is exactly where a user expects
-// case-insensitivity, and the Application layer's own test doubles
-// (tests/Soarscore.Application.Tests/Common/People/TestDoubles.cs) had been
-// written OrdinalIgnoreCase all along — so the fakes and the real adapters
-// disagreed, and every handler test was passing against the wrong one.
-//
-// These tests are the decision. They run against every supported backend for
-// the same reason the rest of this project's suites do: a claim about behaviour
-// that is only checked on one store is a claim about that store.
-//
-// Accent- and culture-sensitivity are deliberately NOT asserted. OrdinalIgnoreCase
-// is an ASCII-range case fold on both stores and neither promises more; asserting
-// that "ä" matches "Ä" would be asserting something we have not decided and the
-// stores have not agreed. If a pilot with a diacritic in their name ever makes
-// that matter, it is a new decision, not a bug in this one.
+// Pilot-name search is case-insensitive on every backend; the stores' own Contains
+// is case-sensitive. Accent and culture folding are deliberately not asserted.
 
 using AwesomeAssertions;
 using Soarscore.Application;

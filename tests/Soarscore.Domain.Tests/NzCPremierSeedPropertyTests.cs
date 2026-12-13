@@ -11,17 +11,8 @@ using Xunit;
 
 namespace Soarscore.Domain.Tests;
 
-/// <summary>
-/// The NZ Class C (Premier Thermal Duration) seed definition, driven through the
-/// public capture, scoring and draw surface. Every expected value comes from
-/// <see cref="Oracle"/>, which states the class in words of its own: one point
-/// a second to 600 s and one off per second over (NZ.5.3(a), (e)); the gliding
-/// landing table of NZ.4.12, 100 within 0.2 m down to 30 within 15 m and
-/// nothing beyond; no landing points for a model airborne when the working time
-/// ends (NZ.5.3(e)(iii)) or touching a person before rest (NZ.4.10(d)); the
-/// last flight counts (NZ.5.3(g)(i)); each group's winner scores 1000
-/// (NZ.5.3(j)).
-/// </summary>
+/// <summary>NZ Class C seed against <see cref="Oracle"/>: NZ.5.3(a), NZ.5.3(e), NZ.5.3(e)(iii),
+/// NZ.5.3(g)(i), NZ.5.3(j) scoring, NZ.4.12 landing table and NZ.4.10(d) person contact.</summary>
 public class NzCPremierSeedPropertyTests
 {
     private static readonly DateTimeOffset Now = new(2026, 12, 6, 9, 0, 0, TimeSpan.Zero);
@@ -90,13 +81,8 @@ public class NzCPremierSeedPropertyTests
         public static decimal Normalised(decimal own, decimal best) => best <= 0m ? 0m : 1000m * own / best;
     }
 
-    // ------------------------------------------------------------ generators
-    //
-    // Flight times reach 0, the 600 s target and its neighbours (with fractions
-    // that truncate down), the 720 s working time and beyond. Distances reach
-    // exactly 0, every NZ.4.12 band edge and a centimetre either side of it,
-    // the 15 m end of the table and far outside it. Flags reach each forfeit
-    // and each annulment, recorded true or explicitly false or left unrecorded.
+    // Times and distances reach every boundary (600 s, 720 s, 0, each NZ.4.12 band edge, 15 m);
+    // flags reach every forfeit and annulment, true, false or unrecorded.
 
     private static readonly Gen<decimal> WholeSeconds = Gen.OneOf(
         Gen.Int[0, 720].Select(i => (decimal)i),
@@ -159,9 +145,8 @@ public class NzCPremierSeedPropertyTests
         new Flight(600m, 0.2m), new Flight(350m, 100m), new Flight(175m, 100m),
         new Flight(70m, 100m), new Flight(0m, 100m), new Flight(600m, 0.2m, Annulled: "lostPart"));
 
-    // Fields of 2 to the 65-pilot ceiling, split into groups from pairs to the
-    // whole field; rounds up to the 16-round ceiling. A null flight is a pilot
-    // who has no entry in that round, after the first.
+    // Fields of 2 to 65, groups from pairs to the whole field, up to 16 rounds.
+    // A null flight is no entry that round, after the first.
     private static readonly Gen<int> FieldSize = Gen.OneOf(Gen.Int[2, 10], Gen.Int[2, 10], Gen.Const(65));
 
     private static readonly Gen<int> AnyGroupSize = Gen.OneOf(Gen.Int[2, 8], Gen.Const(65));
@@ -549,9 +534,8 @@ public class NzCPremierSeedPropertyTests
     [Fact]
     public void Invariant_7_each_valid_pilot_scores_1000_times_own_over_best_in_that_order_unrounded()
     {
-        // Groups of 2 to 65 pilots, mixing clean, forfeited and annulled
-        // flights, relaunches, pilots with nothing captured, and groups where
-        // every raw score is 0.
+        // Groups of 2 to 65 mixing clean, forfeited and annulled flights, relaunches,
+        // uncaptured pilots and all-zero groups.
         var noResult = Gen.OneOf(
             Gen.Const(ImmutableArray<Flight>.Empty), PartialFlight.Select(f => ImmutableArray.Create(f)));
         var zero = Gen.OneOf(
@@ -637,9 +621,8 @@ public class NzCPremierSeedPropertyTests
     [Fact]
     public void Invariant_10_each_recorded_hundred_point_penalty_takes_exactly_100_off_that_total_and_nothing_else()
     {
-        // One to six records: repeats of one infraction in one round, both
-        // infractions together, and records spread over rounds. Pilots 0 to 3
-        // are often a group's winner, whose normalised score others hang on.
+        // One to six records, including repeats, both infractions and spread over rounds.
+        // Pilots 0 to 3 are often group winners others hang on.
         (from contest in ContestOf(MaybeFlown)
          from records in Gen.OneOf(
              AnyRecord.Array[1, 6],
@@ -720,9 +703,8 @@ public class NzCPremierSeedPropertyTests
     [Fact]
     public void Invariant_13_a_group_of_1_is_refused_and_groups_of_2_or_more_are_drawn_without_warning()
     {
-        // Group sizes 2 to 8, up to 64 pilots and 16 rounds, the groups moving
-        // position between rounds; optionally one group of a single pilot
-        // anywhere in the round.
+        // Group sizes 2 to 8, up to 64 pilots and 16 rounds, positions moving
+        // between rounds; optionally one single-pilot group.
         (from sizes in Gen.Int[2, 8].Array[1, 8]
          from rounds in Gen.OneOf(Gen.Int[1, 4], Gen.Const(16))
          from singleton in Gen.Bool

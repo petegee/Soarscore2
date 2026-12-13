@@ -1,9 +1,5 @@
-// kanban/completed/class-definition-adoption-steel-thread-plan.md WI-8. The proof
-// LADR-0002 §1 demands: "seed classes must enter through the same door as
-// user classes." Drives every checked-in seed JSON file — not the C# Corpus
-// objects — through the real deserialise -> PublishClassDefinitionHandler
-// pipeline (Validate() included) with a fake store, exactly the path a user's
-// POST /publish-class-definition body would take.
+// Seed classes enter through the same door as user classes: each checked-in JSON file goes
+// through the real deserialise, validate and publish path.
 
 using System.Text.Json;
 using AwesomeAssertions;

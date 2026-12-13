@@ -1,6 +1,4 @@
-// Steps for Features/NzClassQ.feature, against the real API. Every phrase says
-// "Class Q" so Reqnroll's assembly-wide binding cannot collide with another
-// feature. The class is the seed JSON, published as an organiser would.
+// Every phrase says "Class Q" so it cannot collide with another feature's step.
 
 using System.Globalization;
 using System.Text.RegularExpressions;

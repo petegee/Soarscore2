@@ -4,49 +4,20 @@ namespace Soarscore.Domain.Competitions;
 
 public static class PhaseDraw
 {
-    /// <summary>
-    /// For each of <paramref name="roundCount"/> rounds, a partition of <paramref name="field"/>
-    /// into the fewest groups that meet <paramref name="minPerGroup"/> (F3K.9.1 / 5.5.11.8: the
-    /// fewest groups, each as full as possible). Membership is chosen round by round, minimising
-    /// repeat pairings within a fixed step budget (past it a round is filled greedily and may repeat
-    /// sooner); the result is not a joint optimum across rounds. The same inputs give the same draw.
-    /// </summary>
+    /// <summary>The fewest groups meeting <paramref name="minPerGroup"/>, as full as possible (F3K.9.1 / 5.5.11.8),
+    /// minimising repeat pairings round by round within a step budget. Deterministic.</summary>
     public static ImmutableArray<ImmutableArray<ImmutableArray<CompetitorId>>> BuildGroups(
         ImmutableArray<CompetitorId> field, int minPerGroup, int roundCount, bool allowBackToBack = true) =>
         BuildGroups(field, [.. Enumerable.Repeat(minPerGroup, roundCount)], allowBackToBack);
 
-    /// <summary>
-    /// One <paramref name="minPerGroupByRound"/> entry per round, so its length is the round
-    /// count and group shape may change between rounds. A multi-task round passes one entry per
-    /// task-round, round-major then task order; each gets its own partition and later ones
-    /// avoid every earlier co-grouping, including those of the same round.
-    /// </summary>
+    /// <summary>One minimum per task-round (round-major), so group shape may vary; each partition
+    /// avoids every earlier co-grouping.</summary>
     public static ImmutableArray<ImmutableArray<ImmutableArray<CompetitorId>>> BuildGroups(
         ImmutableArray<CompetitorId> field, ImmutableArray<int> minPerGroupByRound, bool allowBackToBack = true) =>
         BuildGroups(field, minPerGroupByRound, [], allowBackToBack);
 
-    /// <summary>
-    /// The two-input overload plus <paramref name="protectedPairs"/>, pairs the draw tries to keep
-    /// apart. The draw knows nothing of protection groups or teams, only this flat pair set.
-    /// <para>
-    /// Each round allows at most v protected pairs together, where v is the smallest budget (0, 1,
-    /// 2, ...) for which every round has a partition; infeasible protection returns the
-    /// least-violating draw rather than failing. Among partitions with the same violation count
-    /// the repeat objective decides. A protected pair can share a group once per round, so v never
-    /// needs to exceed the pair count.
-    /// </para>
-    /// <para>
-    /// With <paramref name="allowBackToBack"/> false, a round tries first to keep the previous
-    /// task-round's last group out of its first group (group position is flying order). When none
-    /// exists at the current protection budget and repeat ceiling, the round takes the best
-    /// partition without that constraint. Priority: protection, then boundary, then repeats.
-    /// </para>
-    /// <para>
-    /// A round's search for a partition under its repeat ceiling is capped at a fixed number of
-    /// steps; past that the round fills its groups greedily at the top ceiling, which constrains
-    /// no repeats, so a draw is never held up proving that no repeat-free partition exists.
-    /// </para>
-    /// </summary>
+    /// <summary>Also keeps <paramref name="protectedPairs"/> apart where feasible, never failing.
+    /// Priority: protection, then no back-to-back (unless <paramref name="allowBackToBack"/>), then repeats.</summary>
     public static ImmutableArray<ImmutableArray<ImmutableArray<CompetitorId>>> BuildGroups(
         ImmutableArray<CompetitorId> field,
         ImmutableArray<int> minPerGroupByRound,
@@ -54,12 +25,8 @@ public static class PhaseDraw
         bool allowBackToBack = true) =>
         DrawPartitions(field, minPerGroupByRound, protectedPairs, allowBackToBack, DummySetting.Off).Partitions;
 
-    /// <summary>
-    /// The protected-pair overload plus <paramref name="setting"/>: full groups of the requested
-    /// size, then one short group made up with dummy slots up to that size. A drawn dummy's pilot
-    /// is the one with the fewest dummies in earlier task-rounds, not in the group, ties by field
-    /// order. Groups carry fresh ids and ordinals.
-    /// </summary>
+    /// <summary>Full groups of the requested size plus one short group padded with dummies
+    /// (<paramref name="setting"/>); each dummy goes to the outside pilot with fewest so far.</summary>
     public static ImmutableArray<ImmutableArray<Group>> BuildGroups(
         ImmutableArray<CompetitorId> field,
         ImmutableArray<int> minPerGroupByRound,
@@ -177,11 +144,8 @@ public static class PhaseDraw
         return slots.ToImmutable();
     }
 
-    /// <summary>
-    /// <paramref name="groupCount"/> sizes summing to <paramref name="fieldSize"/>: the quotient,
-    /// with the remainder spread one per group over the first groups. No rule asks for exactly
-    /// equal groups, only fewer, fuller ones.
-    /// </summary>
+    /// <summary>Sizes summing to <paramref name="fieldSize"/>, the remainder spread over the
+    /// first groups. No rule asks for equal groups.</summary>
     private static ImmutableArray<int> GroupSizes(int fieldSize, int groupCount)
     {
         var baseSize = fieldSize / groupCount;

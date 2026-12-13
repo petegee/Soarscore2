@@ -8,21 +8,8 @@ using Xunit;
 
 namespace Soarscore.Domain.Tests;
 
-/// <summary>
-/// Decide-function tests for <see cref="Competition.Finalise"/> — the validity
-/// gate, kanban/completed/task-round-lifecycle.md WI-3. One case per defect
-/// code plus the success case.
-/// <para>
-/// The gate is entirely data-driven off <c>PhaseDefinition.Validity</c>, so the
-/// fixtures are the real seed classes that carry the shapes it has to read:
-/// F3J's literal <c>MinRounds = 4</c> (F3J.3.1 a), F3B's <c>MinTasks</c> (the
-/// corpus's only one, F3B.2.1 b) and F5K's unbound <c>param("minRounds")</c>
-/// (5.5.10 states no rule, so the CD decides). F3J goes through the real
-/// DrawPhase; F3B and F5K cannot be drawn today (multi-task rounds and
-/// catalogue choice respectively), so their phase shape is applied directly as
-/// a PhaseDrawn, the way OpenEntryDecideTests does.
-/// </para>
-/// </summary>
+/// <summary>The <see cref="Competition.Finalise"/> validity gate on real seed shapes: F3J.3.1 a
+/// MinRounds, F3B.2.1 b MinTasks, F5K's CD-decided minRounds (5.5.10 states no rule).</summary>
 public class FinaliseDecideTests
 {
     private static readonly DateTimeOffset At = new(2026, 3, 14, 9, 0, 0, TimeSpan.Zero);
@@ -74,11 +61,8 @@ public class FinaliseDecideTests
         return competition;
     }
 
-    /// <summary>
-    /// A phase of one round holding one Complete task-round per named task —
-    /// applied as a PhaseDrawn rather than drawn, since neither F3B nor F5K is
-    /// drawable today. Groups are empty: Finalise reads state and TaskRef only.
-    /// </summary>
+    /// <summary>One round with a Complete task-round per named task, applied as a PhaseDrawn
+    /// since F3B and F5K cannot be drawn. Groups are empty: Finalise reads state and TaskRef.</summary>
     private static Competition WithOneFlownRound(Competition competition, params string[] taskCodes)
     {
         var taskRounds = taskCodes
@@ -96,13 +80,8 @@ public class FinaliseDecideTests
         return competition.Apply(new PhaseDrawn(0, PhaseType.Preliminary, draw, [round], At));
     }
 
-    /// <summary>
-    /// F3B with its MinTasks raised from 1 to 3 — a definition-level variation,
-    /// not a corpus shape. F3B's real MinTasks of 1 can never fail: a round only
-    /// counts once every task-round in it is Complete, so any round that counts
-    /// already contributes at least one distinct task. Raising it is the only
-    /// way to exercise the check at all.
-    /// </summary>
+    /// <summary>F3B with MinTasks raised to 3: its real 1 can never fail, since any
+    /// counted round already contributes a distinct task.</summary>
     private static ClassDefinition WithMinTasks(ClassDefinition definition, int minTasks)
     {
         var phase = definition.Phases[0];
@@ -155,9 +134,7 @@ public class FinaliseDecideTests
     [Fact]
     public void Finalise_against_an_already_finalised_competition_with_new_tie_break_outcomes_succeeds()
     {
-        // This test verifies the new re-finalisation behaviour:
-        // after a tie-break outcome is recorded post-finalisation,
-        // a new finalisation is allowed and appends updated results.
+        // After a tie-break outcome is recorded, a new finalisation appends updated results.
         var (competition, competitors) = BuildDrawnF5KForTieBreak();
 
         var first = competition.Finalise(OneResult, [], "CD Jane", At);
@@ -254,10 +231,8 @@ public class FinaliseDecideTests
     [Fact]
     public void Finalise_with_MinRounds_bound_after_being_unbound_passes_the_same_gate()
     {
-        // The other half of the F5K case: the CD's decision is what makes the
-        // competition finalisable, and nothing but the binding changed.
-        // Bound before the phase is applied: minRounds is a CompetitionSetup
-        // parameter, so it freezes at the draw like any other.
+        // The CD's binding is all that makes it finalisable. minRounds is a
+        // CompetitionSetup parameter, so it is bound before the phase is applied.
         var competition = CompetitionAdopting(SeedF5K.Definition, 10);
         var bound = competition.BindParameter("minRounds", MeasuredValue.Of(1m), "CD Jane", At);
         bound.IsSuccess.Should().BeTrue();
@@ -284,8 +259,7 @@ public class FinaliseDecideTests
     [Fact]
     public void Finalise_does_not_count_an_annulled_round_toward_validity()
     {
-        // The distinction WI-0 named: IsFullyFlown, not IsCompleteOrAnnulled.
-        // Nothing is left to fly here, and the competition is still invalid.
+        // Fully flown, not merely complete-or-annulled: nothing is left to fly, yet it is invalid.
         var competition = DrawnF3J(rounds: 4, complete: 3);
         competition = competition.Apply(new TaskRoundAnnulled(0, 4, 1, "Winch failure", At));
 
@@ -302,11 +276,8 @@ public class FinaliseDecideTests
 
         var result = competition.Finalise(OneResult, [], "CD Jane", At);
 
-        // The plan (WI-3) argued this needed no Phases.IsEmpty check of its
-        // own, because "an undrawn competition has zero complete rounds and
-        // fails notEnoughRounds". The reasoning was wrong — the gate is a loop
-        // over Phases, which with none simply never runs — so the check was
-        // added explicitly, under the same code. This test is what caught it.
+        // The gate loops over Phases, so with none it never runs: an undrawn competition
+        // needs its own check to fail as notEnoughRounds.
         result.IsFailure.Should().BeTrue();
         result.Code.Should().Be("finalise.notEnoughRounds");
     }
@@ -314,10 +285,8 @@ public class FinaliseDecideTests
     [Fact]
     public void Finalise_with_fewer_distinct_complete_tasks_than_MinTasks_fails_with_a_stable_code()
     {
-        // F3B is the corpus's only class populating MinTasks (F3B.2.1 b);
-        // raised to 3 here so the check can fail at all (see WithMinTasks).
-        // minRounds's declared default of 1 (SeedF3B.cs) is met by the single
-        // flown round, so the rounds gate passes and the tasks gate is reached.
+        // F3B.2.1 b: MinTasks, raised to 3 so it can fail. The default minRounds of 1
+        // is met by the single flown round, so the tasks gate is reached.
         var competition = CompetitionAdopting(WithMinTasks(SeedF3B.Definition, 3), 12);
         competition = WithOneFlownRound(competition, "A");
 
@@ -393,11 +362,8 @@ public class FinaliseDecideTests
         result.IsSuccess.Should().BeTrue();
     }
 
-    // ---------------------------------------------- team results (teams-mvp.md WI-7)
-
-    /// <summary>One full declared team standing, shaped exactly as
-    /// FinaliseCompetitionHandler maps a TeamStanding (teams-mvp.md decision 4:
-    /// total, place, contributors, placing sum, best individual placing).</summary>
+    // ---------------------------------------------- team results
+    /// <summary>One declared team standing, shaped as FinaliseCompetitionHandler maps one.</summary>
     private static ImmutableArray<DeclaredTeamResult> OneTeamResult =>
     [
         new()
@@ -459,10 +425,8 @@ public class FinaliseDecideTests
     [Fact]
     public void Finalise_with_classification_enabled_and_teams_defined_but_no_team_results_fails_with_teamResultsMissing()
     {
-        // The handler derives standings for EVERY defined team, so an empty
-        // declaration beside a running classification with teams can only be
-        // caller error — the decide refuses it rather than silently finalising
-        // without the team half of the declaration.
+        // The handler derives every defined team's standing, so an empty declaration
+        // with teams classified is caller error, not a silent omission.
         var competition = WithScoringTeam(WithTeamClassification(DrawnF3J(rounds: 4, complete: 4), enabled: true));
 
         var result = competition.Finalise(OneResult, [], "CD Jane", At);
@@ -474,9 +438,7 @@ public class FinaliseDecideTests
     [Fact]
     public void Finalise_with_classification_enabled_but_no_teams_defined_permits_empty_team_results()
     {
-        // No teams defined means there is nothing to declare — a state, not an
-        // error, matching the engine's own empty-standings stance. The missing
-        // check above is armed only when teams exist.
+        // No teams defined means nothing to declare: a state, not an error.
         var competition = WithTeamClassification(DrawnF3J(rounds: 4, complete: 4), enabled: true);
 
         var result = competition.Finalise(OneResult, [], "CD Jane", At);
@@ -510,9 +472,7 @@ public class FinaliseDecideTests
         result.IsSuccess.Should().BeTrue();
         var finalisation = result.Value.Finalisation;
 
-        // Field-by-field, not record equality: DeclaredTeamResult nests an
-        // ImmutableArray, whose equality is reference-based — the contributors
-        // are compared separately below.
+        // Field by field: the nested ImmutableArray makes record equality reference-based.
         finalisation.DeclaredTeamResults.Should().HaveCount(1);
         var declaredTeam = finalisation.DeclaredTeamResults[0];
         declaredTeam.TeamRef.Should().Be(teamResults[0].TeamRef);
@@ -530,11 +490,8 @@ public class FinaliseDecideTests
     [Fact]
     public void Phase_scope_finalisations_carry_no_team_results()
     {
-        // Phase-scope finalisation names who was PROMOTED, and never carries
-        // team results in the MVP (teams-mvp.md §Finalisation). No decide emits
-        // one today; the pin is the record's own default — a phase-scoped
-        // Finalisation without the field set carries an empty array, never a
-        // leftover from some competition-scope sibling.
+        // Phase-scope finalisation names who was promoted and carries no team results:
+        // its default is an empty array.
         var phaseScope = new Finalisation
         {
             Scope = FinalisationScope.Phase,

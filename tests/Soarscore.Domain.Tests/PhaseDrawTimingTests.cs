@@ -7,12 +7,8 @@ using Xunit;
 
 namespace Soarscore.Domain.Tests;
 
-/// <summary>
-/// A full-size draw finishes in seconds: 65 pilots over 16 rounds at every group size, and a
-/// 16-round F3B draw. Each draw also places every pilot once per round in groups of the requested
-/// sizes, the check that holds past the search step limit. The class runs apart from the other
-/// tests in this project, so their load cannot lengthen a measured draw.
-/// </summary>
+/// <summary>A full-size draw (65 pilots, 16 rounds, or 16-round F3B) finishes in seconds and places every
+/// pilot once a round. Runs apart from the other tests so their load cannot lengthen it.</summary>
 [Trait("Category", "Timing")]
 [Collection(TimingGuards.Name)]
 public class PhaseDrawTimingTests

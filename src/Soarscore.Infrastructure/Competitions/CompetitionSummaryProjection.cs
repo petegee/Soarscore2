@@ -1,15 +1,5 @@
-// The Inline projection for the `competitions` read model —
-// kanban/completed/create-competition-steel-thread-plan.md WI-1, LADR-0001 §2/§4.3.
-// Portable ballast: groups the raw events the store hands it back into
-// per-stream order and replays them through Application's
-// CompetitionProjection.Apply, which is the only part of this that would
-// survive a store swap. Mirrors CompetitionClasses/ClassDefinitionSummaryProjection.cs.
-//
-// kanban/completed/jasperfx-shared-store-contracts.md WI-3 split this in two:
-// a store-agnostic fold against JasperFx's IJasperFxProjection<TOperations> /
-// IDocumentWriteOperations, plus a per-store registration shim
-// (MartenCompetitionSummaryProjection, at the foot of this file) — the only thing
-// here that names Marten.
+// Inline projection for the `competitions` read model: a store-agnostic fold, with a per-store
+// registration shim below.
 
 using JasperFx.Events;
 using JasperFx.Events.Documents;
@@ -43,33 +33,24 @@ internal class CompetitionSummaryProjection<TOperations> : IJasperFxProjection<T
         }
     }
 
-    // The strong-typed-id seam — CompetitionSummary.Id is a CompetitionId, not a bare
-    // Guid. kanban/completed/jasperfx-shared-store-contracts.md WI-6. The full finding
-    // (why the shared contract's Guid-only identity overloads cannot express this, and
-    // how the acceptance suite proved it on 2026-08-16) is written down once, on
-    // People/PersonSummaryProjection.cs's LoadCurrentAsync. It applies verbatim here.
+    // Per-store load seam: CompetitionSummary.Id is a CompetitionId, which the shared contract's
+    // Guid-only overloads cannot express.
     protected virtual async Task<CompetitionSummary?> LoadCurrentAsync(
         TOperations operations, Guid streamId, CancellationToken cancellation)
         => await operations.LoadAsync<CompetitionSummary>(streamId, cancellation);
 }
 
-// Registration marker plus the one per-store override. Marten.Events.Projections.IProjection
-// is IJasperFxProjection<Marten.IDocumentOperations> plus IMartenRegistrable, which declares
-// no instance members — the base class above satisfies every member of both.
+// Registration marker plus the one per-store override.
 internal sealed class MartenCompetitionSummaryProjection
     : CompetitionSummaryProjection<Marten.IDocumentOperations>, Marten.Events.Projections.IProjection
 {
-    // Marten's runtime-dispatching LoadAsync<T>(object id) overload, which a CompetitionId
-    // binds to because it declares no conversion to Guid. Mirrors
-    // People/PersonSummaryProjection.cs's override exactly.
+    // Marten's LoadAsync<T>(object id) overload, which a CompetitionId binds to.
     protected override async Task<CompetitionSummary?> LoadCurrentAsync(
         Marten.IDocumentOperations operations, Guid streamId, CancellationToken cancellation)
         => await operations.LoadAsync<CompetitionSummary>(new CompetitionId(streamId), cancellation);
 }
 
-// The Fisher/SQLite shim — kanban/completed/multi-backend-deployment.md WI-3.
-// Mirrors the Marten shim above exactly; the full note on why both stores need a
-// strong-typed-id load override is on People/PersonSummaryProjection.cs.
+// The Fisher/SQLite shim, mirroring the Marten one.
 internal sealed class FisherCompetitionSummaryProjection
     : CompetitionSummaryProjection<Fisher.IDocumentSession>, Fisher.Projections.IProjection
 {

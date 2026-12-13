@@ -9,9 +9,7 @@ namespace Soarscore.Domain.Competitions;
 
 public sealed partial record Competition
 {
-    // The reflight rule's minimum new-group size, resolved against the round's
-    // bindings. A class that never forms a reflight group, or permits no
-    // re-flight at all, refuses; an unbound parameter refuses.
+    // Refuses when the class forms no reflight group, permits no re-flight, or a parameter is unbound.
     private Result<int> ResolveReflightMinGroupSize(string taskRef, int phaseOrdinal, int roundOrdinal)
     {
         // TaskRound.TaskRef is the task's Code — the one stable handle. The
@@ -90,9 +88,7 @@ public sealed partial record Competition
         return Result<bool>.Success(true);
     }
 
-    // Every drawn phase must have flown at least its class's MinRounds (fully
-    // flown, not merely complete — an annulled round produced no result) and, if
-    // the class sets one, MinTasks distinct tasks.
+    // Every drawn phase needs its class's MinRounds fully flown and, if set, MinTasks distinct tasks.
     private Result<bool> ValidatePhaseValidity()
     {
         // No round context: MinRounds is a phase-level datum, exactly as DrawPhase
@@ -101,9 +97,7 @@ public sealed partial record Competition
 
         foreach (var phase in Phases)
         {
-            // Positional index, matching ScoringService — Phase.Ordinal is the
-            // 0-based position PhaseDrawn assigned it, NOT a lookup by
-            // PhaseDefinition.Ordinal.
+            // Phase.Ordinal is the 0-based draw position, not a lookup by PhaseDefinition.Ordinal.
             var validity = AdoptedRules.Definition.Phases[phase.Ordinal].Validity;
 
             decimal minRounds;
@@ -118,9 +112,7 @@ public sealed partial record Competition
                     string.Create(CultureInfo.InvariantCulture, $"Phase {phase.Ordinal}: {ex.Message}"));
             }
 
-            // IsFullyFlown, not IsCompleteOrAnnulled: an annulled round resolved
-            // the competition's progress but produced no result, so it cannot
-            // make a contest valid.
+            // IsFullyFlown, not IsCompleteOrAnnulled: an annulled round produced no result.
             var flownRounds = phase.Rounds.Where(r => r.IsFullyFlown).ToImmutableArray();
 
             if (flownRounds.Length < minRounds)

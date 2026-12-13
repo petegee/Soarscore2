@@ -8,9 +8,8 @@ namespace Soarscore.Application.Queries.Scoring;
 
 public sealed partial class ScoreTaskRoundHandler
 {
-    // Aggregate-scoped Zero* penalties routed to this task-round, plus the
-    // discretionary zeros: the per-competitor map is shared by every group, so
-    // the provisional leaderboard shows the zeroing too.
+    // Aggregate-scoped Zero* penalties for this task-round plus the discretionary zeros. Every
+    // group shares the map, so the provisional leaderboard shows the zeroing too.
     private static Result<ZeroPenaltyRouting> ResolveZeroPenalties(
         Competition competition, ClassDefinition classDef, TaskRoundCoordinate coordinate)
     {
@@ -26,11 +25,8 @@ public sealed partial class ScoreTaskRoundHandler
             new ZeroPenaltyRouting(taskRoundZeroPenalties.Value, discretionaryZeros));
     }
 
-    // Resolve the task once per task-round — the group loop shares it — so
-    // MapGroupResult can project each row's Selection through both resolved term
-    // lists. ScoreGroup resolves internally too; this re-resolution is pure and
-    // cheap. Unreachable in normal operation (bindings were validated at
-    // declaration/adoption).
+    // Resolved once per task-round so MapGroupResult can project rows through both term lists.
+    // Failure is unreachable normally: bindings were validated at declaration.
     private static Result<ResolvedTermLists> ResolveScoringTerms(
         ClassDefinition classDef, TaskDefinition taskDefinition, IReadOnlyDictionary<string, MeasuredValue> bindings)
     {
@@ -53,10 +49,8 @@ public sealed partial class ScoreTaskRoundHandler
         foreach (var group in context.Groups)
         {
             var groupId = group.Id;
-            // Keyed BY ENTRY: a competitor may hold two live entries in one group
-            // (the reflight shape), so the competitor-string key would collide
-            // and drop a row. The side map decodes the results' entry keys back
-            // to the Entry for the view rows.
+            // Keyed by entry: after a reflight a competitor may hold two live entries in one group,
+            // which a competitor key would collapse into one row.
             var groupEntries = context.Entries.Values
                 .Where(e => e.PhaseOrdinal == context.Query.PhaseOrdinal
                          && e.RoundOrdinal == context.Query.RoundOrdinal
@@ -75,9 +69,7 @@ public sealed partial class ScoreTaskRoundHandler
             var groupResult = ScoringService.ScoreGroup(
                 groupId.ToString(), context.TaskDefinition, context.ClassDef, groupEntries, context.Bindings,
                 context.ZeroPenalties,
-                // Readings compose with the class table at resolution; distances
-                // naming none take the existing path. No declaration here means
-                // distances only.
+                // Declared instruments compose with the class table; none declared means distances only.
                 context.DeclaredInstruments,
                 context.DiscretionaryZeros);
 

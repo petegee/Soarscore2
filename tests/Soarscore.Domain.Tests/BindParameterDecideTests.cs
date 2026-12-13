@@ -8,15 +8,8 @@ using Xunit;
 
 namespace Soarscore.Domain.Tests;
 
-/// <summary>
-/// Decide-function tests for <see cref="Competition.BindParameter"/> —
-/// kanban/completed/bind-parameter-steel-thread-plan.md WI-1. Mirrors
-/// PhaseDrawnDecideTests's style: real seed-corpus ClassDefinitions
-/// (Soarscore.SeedData) wherever the corpus already has the shape a case
-/// needs, a hand-built fixture only for the one shape it does not — a class
-/// with both a CompetitionSetup and a BeforeFlying parameter that can also
-/// be drawn, needed to tell the freeze check's two branches apart.
-/// </summary>
+/// <summary>Decide tests for <see cref="Competition.BindParameter"/>, using seed classes where
+/// they have the shape and a fixture only for one with both binding points.</summary>
 public class BindParameterDecideTests
 {
     private static Competition CompetitionAdopting(ClassDefinition definition, int competitorCount)
@@ -45,14 +38,8 @@ public class BindParameterDecideTests
         return competition;
     }
 
-    /// <summary>
-    /// F3J plus one synthetic BeforeFlying parameter ("windSpeed"), so a
-    /// single drawable definition carries both binding points — F3J's own
-    /// Parameters are all CompetitionSetup (SeedF3J.cs), and F5K/NZ-N/F3F
-    /// (the corpus's BeforeFlying examples) cannot be drawn by today's draw
-    /// (catalogue choice) or carry no CompetitionSetup parameter to contrast
-    /// against.
-    /// </summary>
+    /// <summary>F3J plus a synthetic BeforeFlying parameter ("windSpeed"), so one drawable
+    /// definition carries both binding points.</summary>
     private static ClassDefinition WithBeforeFlyingParameter(ClassDefinition definition) =>
         definition with
         {
@@ -60,12 +47,8 @@ public class BindParameterDecideTests
                 new Parameter { Name = "windSpeed", Kind = MeasuredKind.Number, BoundAt = ParameterBindingPoint.BeforeFlying }),
         };
 
-    /// <summary>
-    /// Real corpus F3K (Soarscore.SeedData.SeedF3K), drawn 5 distinct
-    /// catalogue tasks A-E, one per round — the round-scope tests' fixture:
-    /// round 1's task (A) references workingTime.A, round 2's task (B) does
-    /// not (PhaseDrawnDecideTests.cs's own real-corpus draw pattern).
-    /// </summary>
+    /// <summary>Real F3K drawn with tasks A-E, one per round: round 1's task references
+    /// workingTime.A and round 2's does not.</summary>
     private static Competition DrawnF3K()
     {
         var competition = CompetitionAdopting(SeedF3K.Definition, 10);
@@ -109,10 +92,8 @@ public class BindParameterDecideTests
         result.Code.Should().Be("competition.parameter.valueNotAllowed");
     }
 
-    // kanban/completed/draw-acceptance-redraw.md D7: the CompetitionSetup
-    // freeze moved from "any phase drawn" to "the live draw accepted", so a
-    // rebind between reject and redraw stays possible. The accepted case folds
-    // a hand-built DrawAccepted directly — no handler exists at this layer.
+    // The CompetitionSetup freeze applies once the live draw is accepted, so a rebind between
+    // reject and redraw stays possible. DrawAccepted is hand-folded.
 
     [Fact]
     public void BindParameter_a_CompetitionSetup_parameter_succeeds_after_the_draw_but_fails_once_accepted()
@@ -172,9 +153,8 @@ public class BindParameterDecideTests
     [Fact]
     public void BindParameter_a_BeforeFlying_parameter_binds_even_after_acceptance_while_a_CompetitionSetup_one_freezes()
     {
-        // The pair's divergence is the whole point: after acceptance the
-        // BeforeFlying parameter still binds while the CompetitionSetup one
-        // refuses — acceptance freezes setup choices, never flying-day ones.
+        // Acceptance freezes setup choices, never flying-day ones: the BeforeFlying
+        // parameter still binds while the CompetitionSetup one refuses.
         var definition = WithBeforeFlyingParameter(SeedF3J.Definition);
         var competition = CompetitionAdopting(definition, 12);
         var drawn = competition.DrawPhase(1, [], DateTimeOffset.UtcNow);
@@ -190,7 +170,7 @@ public class BindParameterDecideTests
         competitionSetup.Code.Should().Be("competition.parameter.frozen");
     }
 
-    // Round-scope tests — kanban/completed/per-round-parameter-bindings-plan.md.
+    // Round-scope tests.
 
     [Theory]
     [InlineData(0, null)]
@@ -262,12 +242,8 @@ public class BindParameterDecideTests
     [Fact]
     public void BindParameter_round_scoped_against_a_still_Drawn_round_that_has_flights_open_fails_with_a_stable_code()
     {
-        // kanban/completed/task-round-lifecycle.md WI-9. The half the freeze
-        // rule was missing: a rebind after flying has started but before the
-        // round is marked complete used to be silently accepted. roundHasEntries
-        // is resolved by the handler (Competition holds no Entry data) and
-        // passed in, exactly as AdoptedRules is. A distinct code from
-        // roundFrozen — a CD can act on the difference.
+        // A rebind after flying starts but before the round completes is refused. roundHasEntries comes
+        // from the handler; the code differs from roundFrozen because a CD can act on the difference.
         var competition = DrawnF3K();
 
         var result = competition.BindParameter(
@@ -278,12 +254,8 @@ public class BindParameterDecideTests
         result.Code.Should().Be("competition.parameter.roundInProgress");
     }
 
-    /// <summary>
-    /// Real corpus F3B (three task-rounds per round, A/B/C) with three
-    /// synthetic PerRound parameters — the corpus's F3B declares none. A and C
-    /// each reference their own workingTime parameter; workingTime.Z is
-    /// declared but referenced by no task. Round 1 is drawn with all three.
-    /// </summary>
+    /// <summary>Real F3B (task-rounds A/B/C) with three synthetic PerRound parameters: A and C
+    /// each use their own workingTime; workingTime.Z is used by no task.</summary>
     private static Competition DrawnF3BWithRoundScopedParameters()
     {
         var definition = SeedF3B.Definition;
@@ -396,15 +368,8 @@ public class BindParameterDecideTests
     [Fact]
     public void A_round_scoped_binding_wins_for_its_own_round_and_the_unscoped_binding_still_governs_elsewhere()
     {
-        // Round 1's task is A; round 5's task is E — both consume a distinct
-        // workingTime.* parameter, so binding workingTime.A unscoped and then
-        // again scoped to round 1 lets one flattening query at round 1 prove
-        // the round-scoped value wins there, while a same-named query is
-        // meaningless at round 5 (E doesn't reference workingTime.A at all) —
-        // instead, resolve E's own PerRound parameter (workingTime.E) at round
-        // 5 with no round-scoped binding for IT, and see the unscoped default
-        // still stand: round-scoping one parameter for round 1 has zero effect
-        // on a different parameter's resolution at a different round.
+        // Round 1 flies task A and round 5 task E. Binding workingTime.A to round 1 must win
+        // there and have no effect on E's own PerRound parameter at round 5.
         var competition = DrawnF3K();
 
         var unscoped = competition.BindParameter("workingTime.A", MeasuredValue.Of(420m), "CD", DateTimeOffset.UtcNow);
@@ -419,9 +384,7 @@ public class BindParameterDecideTests
         var atRound1 = ScoringService.FlattenParameterBindings(competition.ParameterBindings, phaseOrdinal: 0, roundOrdinal: 1);
         atRound1["workingTime.A"].Number.Should().Be(600m);
 
-        // workingTime.E has no binding at all here — round 5's flatten falls
-        // straight through to the class's declared default (600, SeedF3K.cs),
-        // proving round 1's binding of a DIFFERENT parameter left it untouched.
+        // workingTime.E is unbound, so round 5 falls through to the declared default (600).
         var atRound5 = ScoringService.FlattenParameterBindings(competition.ParameterBindings, phaseOrdinal: 0, roundOrdinal: 5);
         atRound5.Should().NotContainKey("workingTime.E");
     }

@@ -1,7 +1,4 @@
-// kanban/completed/phase-drawn-steel-thread-plan.md WI-3. Covers DrawPhaseHandler
-// directly against a FakeEventStore — same style as
-// WithdrawCompetitorHandlerTests.cs: no cross-aggregate read, the adopted
-// class definition is already sitting in AdoptedRules.
+// DrawPhaseHandler against a FakeEventStore; the adopted definition is already in AdoptedRules.
 
 using AwesomeAssertions;
 using Soarscore.Application.Auth;
@@ -202,14 +199,8 @@ public class DrawPhaseHandlerTests
         var (store, competitionId) = SeedCompetition();
         SeedRegisteredCompetitors(store, competitionId, 6, startingVersion: 1);
 
-        // Another registration landed for real between this handler's read
-        // and its append — the append's ExpectedVersion.Exact, computed from
-        // the stale seven-event read below, no longer matches the store's
-        // actual eight-event stream. Two organisers drawing concurrently is
-        // the scenario this guards (WI-3): the loser's retry re-reads
-        // Phases non-empty and fails cleanly with drawPhase.alreadyDrawn,
-        // never a corrupted schedule — this test covers the append-race
-        // itself, one level below that.
+        // A registration lands between the handler's read and append, so its ExpectedVersion is stale:
+        // the append race behind two organisers drawing at once.
         var racingCompetitor = new Competitor
         {
             Id = CompetitorId.New(),
@@ -230,10 +221,8 @@ public class DrawPhaseHandlerTests
         result.Code.Should().Be("eventStore.concurrencyConflict");
     }
 
-    // per-task-group-sizes WI-2 — the array threads end-to-end through the
-    // handler (boundary conversion + decide), including null entries and the
-    // omitted list. F3B over 12 pilots: the blank oracle is A [6,6],
-    // B [3,3,3,3], C [12].
+    // The per-task array, with null entries and omission, threads through the handler.
+    // F3B over 12 pilots: the blank oracle is A [6,6], B [3,3,3,3], C [12].
 
     private static async Task<(FakeEventStore Store, CompetitionId CompetitionId)> SeedF3BCompetition()
     {
@@ -301,13 +290,8 @@ public class DrawPhaseHandlerTests
         result.Code.Should().Be("drawPhase.targetGroupSizesAndSizeBothSupplied");
     }
 
-    /// <summary>
-    /// Wraps a real FakeEventStore but truncates one stream's ReadStreamAsync
-    /// result — standing in for a read that happened before a concurrent
-    /// append landed, so the handler under test computes an
-    /// ExpectedVersion.Exact that is already stale by the time it appends.
-    /// Mirrors RegisterCompetitorHandlerTests's private double of the same name.
-    /// </summary>
+    /// <summary>Truncates one stream's reads, standing in for a read made before a concurrent append,
+    /// so the handler's ExpectedVersion is already stale.</summary>
     private sealed class StaleReadEventStore(IEventStore inner, Guid staleStreamId, int visibleCount) : IEventStore
     {
         public Task<Result<long>> AppendAsync(

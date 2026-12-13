@@ -6,12 +6,8 @@ using Xunit;
 
 namespace Soarscore.Domain.Tests;
 
-/// <summary>
-/// Black-box sociable tests for PenaltyEngine (WI-6).
-/// Tests raw-score penalties (ZeroFlight, ZeroRound, ZeroTask), aggregate
-/// penalties (DeductPoints, Disqualify), exclusion-group suppression,
-/// accrual, and single-pass semantics.
-/// </summary>
+/// <summary>Black-box tests for PenaltyEngine: raw-score and aggregate penalties,
+/// exclusion-group suppression, accrual and single-pass semantics.</summary>
 public class PenaltyEngineTests
 {
     // ------------------------------------------------------ ZeroFlight
@@ -151,10 +147,8 @@ public class PenaltyEngineTests
     [Fact]
     public void Single_pass_suppression_is_order_independent()
     {
-        // A in [X], B in [X, Y], C in [Y]. A=500, B=300, C=400.
-        // X group: A(500) > B(300) → B suppressed in X
-        // Y group: B(suppressed) vs C(400) → C wins.
-        // Survivors: A(500) + C(400) = 900
+        // A in [X], B in [X, Y], C in [Y]; 500, 300, 400.
+        // A suppresses B in X, so C wins Y; survivors A + C = 900.
         var penalties = new[]
         {
             new RecordedPenalty("a", null, 1),
@@ -245,23 +239,12 @@ public class PenaltyEngineTests
     }
 
     // --------------------- Entry-scoped DeductPoints at the raw stage
-    //
-    // WI-2 pins the D1 wiring landed by WI-1:
-    // kanban/completed/entry-scoped-deduct-points-penalties-inert.md#wi-2.
-    // Flight/Entry-scoped DeductPoints effects now act at the task-round stage,
-    // with accrual and exclusion-group semantics identical to the aggregate
-    // stage (shared Accrue path, D2).
-    //
-    // Behavioural-refactor guard (WI-2 last bullet): every aggregate-stage test
-    // above stays green unmodified through the extraction — nothing here
-    // replaces them.
+    // Same accrual and exclusion-group semantics as the aggregate stage.
 
     [Fact]
     public void DeductPoints_at_raw_stage_accrues_per_occurrence_per_record()
     {
-        // Mirrors how GetEntryPenalties groups by infraction type: two records
-        // of the same type, each OccurrenceCount 2, accruing through ONE
-        // definition instance → 100×2 + 100×2 = 400.
+        // Two records of one type, count 2 each, accrue through one definition: 400.
         var penalties = new[]
         {
             new RecordedPenalty("lateLanding", null, 2),
@@ -438,8 +421,7 @@ public class PenaltyEngineTests
     [Fact]
     public void NoResult_input_stays_untouched_even_with_matching_penalties()
     {
-        // WI-1 guard: penalties have nothing valid left to act on when the
-        // input already carries no result.
+        // Penalties have nothing to act on when the input carries no result.
         var penalties = new[] { new RecordedPenalty("lateLanding", null, 2) }.ToImmutableArray();
         var definitions = new[]
         {
@@ -463,28 +445,12 @@ public class PenaltyEngineTests
     }
 
     // --------------------- Disqualify at the raw stage
-    //
-    // WI-3 pins the D-B1..D-B3 wiring landed by WI-2:
-    // kanban/completed/aggregated-scoped-zero-effects-and-entry-scoped-disqualify-no-op.md#wi-3.
-    // Every declared effect now acts at the task-round stage: DeductPoints
-    // subtracts (parent D1, already pinned above), Disqualify sets the
-    // RawPenaltyApplication flag carried out of the walk (D-B1/D-B2), and the
-    // flag survives the Zero*-dominance early-out (D-B3).
-    //
-    // D-B4 pin (no engine change): every definition below is deliberately
-    // non-grouped. A Disqualify-carrying definition can never join an
-    // exclusion group — adoption check 16 admits only all-DeductPoints
-    // definitions (ClassDefinitionValidation.CheckExclusionGroupsAreDeductOnly,
-    // defect class-definition.check-16.exclusion-group-non-deduct-effect) — so
-    // ResolveExclusion's suppression can never hide the flag; these tests
-    // exercise the un-suppressible shape directly.
+    // Definitions are ungrouped: only all-DeductPoints definitions may join an exclusion group.
 
     [Fact]
     public void Pure_disqualify_at_raw_stage_flags_without_touching_the_score()
     {
-        // D-B2: the flag is flag-only — state stays Valid and RawScore is
-        // untouched (aggregate-stage Disqualify changes no arithmetic, so
-        // entry-scoped does not either). Non-grouped definition, D-B4 above.
+        // The flag is flag-only: state stays Valid and RawScore is untouched.
         var penalties = new[] { new RecordedPenalty("grossMisconduct", null, 1) }.ToImmutableArray();
         var definitions = new[]
         {
@@ -508,11 +474,7 @@ public class PenaltyEngineTests
     [Fact]
     public void DeductPoints_and_Disqualify_in_one_definition_reduces_and_flags()
     {
-        // Parent D1 + D-B1: every declared effect acts at the stage that owns
-        // the record — the deduction subtracts pre-normalisation AND the flag
-        // is carried out of the same call
-        // (kanban/completed/aggregated-scoped-zero-effects-and-entry-scoped-disqualify-no-op.md#wi-3).
-        // Non-grouped definition, D-B4 above.
+        // The deduction subtracts pre-normalisation and the flag is carried out of the same call.
         var penalties = new[] { new RecordedPenalty("unsafeLaunch", null, 1) }.ToImmutableArray();
         var definitions = new[]
         {
@@ -540,10 +502,7 @@ public class PenaltyEngineTests
     [Fact]
     public void Zero_effect_and_Disqualify_in_one_definition_zeroes_and_flags()
     {
-        // D-B3: the Disqualify accrual is computed BEFORE the Zero*-dominance
-        // scan, so the early-out carries the flag — a ZeroFlight + Disqualify
-        // definition yields NoResult AND the flag: both declared effects
-        // acted. Non-grouped definition, D-B4 above.
+        // Disqualify accrues before the Zero* scan, so the early-out yields NoResult and the flag.
         var penalties = new[] { new RecordedPenalty("grossMisconduct", null, 1) }.ToImmutableArray();
         var definitions = new[]
         {
@@ -569,13 +528,7 @@ public class PenaltyEngineTests
     }
 
     // ================== Cross-group dominance boundary (CD-1..CD-5) ==========
-    // kanban/completed/rem_penalty-cross-group-dominance-under-deducts.md:
-    // the conjunctive suppression boundary, pinned per the owner's Option A
-    // decision (2026-10-28) — a definition survives only if it is the chosen
-    // winner in EVERY exclusion group it belongs to, so a definition dominated
-    // in one group is suppressed from all of them and a group whose every
-    // member is suppressed deducts 0. Example tests state the boundary's
-    // arithmetic exactly; the property tests add generator visibility.
+    // A definition survives only if it wins every exclusion group it belongs to.
 
     private static PenaltyDefinition BoundaryDef(
         string infractionType, decimal points, params string[] exclusionGroups) => new()
@@ -591,11 +544,8 @@ public class PenaltyEngineTests
         new SelectedFlights([], new Dictionary<int, decimal?>()),
         RawScore: rawScore);
 
-    // CD-1 worked example: groupA = {x, y}; groupB = {x, y, z}; x = y = 100,
-    // z = 500. x wins groupA (tie-break, declared first) but loses groupB
-    // strictly; y loses both. Conjunctive rule: both suppressed → groupA has
-    // no survivor → groupA deducts 0 despite x and y being its largest
-    // contributions. Total = 500 (z only), not 700.
+    // CD-1: x, y (100) in groups A and B, z (500) in B. z beats both in B,
+    // so A deducts 0 and the total is 500, not 700.
     private static readonly ImmutableArray<PenaltyDefinition> StrictlyDominatedDefinitions =
     [
         BoundaryDef("xDominated", 100m, "groupA", "groupB"),
@@ -610,11 +560,8 @@ public class PenaltyEngineTests
         new("zWinner", null, 1),
     ];
 
-    // CD-2 tie geometry: tieGroup = {tieWinner, tieLoser} tie at 300
-    // (tieWinner = 100 × 3 = 300; tieLoser = 300 × 1 = 300); the declaration
-    // order tie-break gives tieGroup to tieWinner, so tieLoser — overlapGroup's
-    // sole and largest member — is suppressed from BOTH groups and overlapGroup
-    // deducts 0 despite tieLoser's 300. Total = 300 (tieWinner only), not 600.
+    // CD-2: tieWinner (100 x 3) and tieLoser (300) tie; declaration order picks tieWinner, so
+    // tieLoser's overlapGroup deducts 0. Total 300, not 600.
     private static readonly ImmutableArray<PenaltyDefinition> TieInducedDefinitions =
     [
         BoundaryDef("tieWinner", 100m, "tieGroup"),
@@ -627,13 +574,8 @@ public class PenaltyEngineTests
         new("tieLoser", null, 1),
     ];
 
-    // Tie-break direction fixture (CD-3(c)/CD-5): tieGroup = {early, late} tie
-    // at 300; overlapPair = {late, big}. The declaration-order tie-break gives
-    // tieGroup to early; late fails overlapPair too (big = 400 outranks it) →
-    // suppressed. Total = 700 (early 300 + big 400). Flipping the tie-break to
-    // "later wins" would charge nothing from the tie pair (late fails
-    // overlapPair on contribution, early loses tieGroup) → 400 — the
-    // assertion pins the direction.
+    // CD-3(c)/CD-5: early wins the 300 tie; late loses overlapPair to big (400): total 700.
+    // Breaking ties the other way would give 400, so this pins the direction.
     private static readonly ImmutableArray<PenaltyDefinition> TieBreakDirectionDefinitions =
     [
         BoundaryDef("early", 300m, "tieGroup"),
@@ -673,10 +615,8 @@ public class PenaltyEngineTests
     [Fact]
     public void Strictly_dominated_definition_is_suppressed_from_all_groups_leaving_its_other_group_at_zero()
     {
-        // CD-1 (F3K.4.3 "only the highest applies", conjunctive reading — owner
-        // decision Option A, 2026-10-28): x and y lose groupB strictly (z = 500)
-        // → both suppressed → groupA deducts 0 despite holding groupA's largest
-        // contributions (100 each). Total = 500 (z only).
+        // CD-1, F3K.4.3 "only the highest applies": x and y lose groupB to z,
+        // so groupA deducts 0. Total 500.
         PenaltyEngine.ApplyAggregatePenalties(
                 1000m, StrictlyDominatedPenalties, StrictlyDominatedDefinitions)
             .Deduction.Should().Be(500m);
@@ -685,10 +625,8 @@ public class PenaltyEngineTests
     [Fact]
     public void Tie_induced_group_hole_deducts_zero_despite_its_largest_contribution()
     {
-        // CD-2: tieLoser wins overlapGroup outright (its sole member, 300) but
-        // loses the tieGroup tie (declaration order) → suppressed from both →
-        // overlapGroup deducts 0 despite tieLoser being its largest (sole)
-        // contribution. Total = 300 (tieWinner's tieGroup win only), not 600.
+        // CD-2: tieLoser loses the tieGroup tie, so it is suppressed from both groups
+        // and overlapGroup deducts 0. Total 300, not 600.
         PenaltyEngine.ApplyAggregatePenalties(
                 1000m, TieInducedPenalties, TieInducedDefinitions)
             .Deduction.Should().Be(300m);
@@ -697,9 +635,7 @@ public class PenaltyEngineTests
     [Fact]
     public void Conjunctive_rule_member_must_win_every_group_or_is_suppressed_everywhere()
     {
-        // CD-3, direction (a): a member that wins one group but loses another is
-        // suppressed from BOTH — its one-group win is lost with it (soloGroup
-        // deducts 0 despite solo being its sole contribution; F3K.4.3).
+        // CD-3(a): winning one group but losing another suppresses a member from both (F3K.4.3).
         PenaltyEngine.ApplyAggregatePenalties(
                 1000m,
                 [
@@ -710,7 +646,7 @@ public class PenaltyEngineTests
                     BoundaryDef("solo", 100m, "soloGroup", "pairGroup"),
                     BoundaryDef("outranker", 500m, "pairGroup"),
                 ])
-            .Deduction.Should().Be(500m); // soloGroup's 100 lost with solo
+            .Deduction.Should().Be(500m);
 
         // CD-3, direction (b): a member that wins EVERY group it belongs to is
         // charged once — never once per group.
@@ -720,11 +656,8 @@ public class PenaltyEngineTests
                 [BoundaryDef("overlapWinner", 300m, "firstGroup", "secondGroup")])
             .Deduction.Should().Be(300m);
 
-        // CD-3, direction (c): ties break by declaration order — the earlier-
-        // declared definition wins. early wins tieGroup; late fails overlapPair
-        // on contribution (big = 400) → suppressed → total = 700. Flipping the
-        // tie-break to "later wins" would leave the tie pair with no survivor
-        // at all → 400 — this pins the direction.
+        // CD-3(c): ties go to the earlier declaration: early wins tieGroup and late loses
+        // overlapPair, total 700. The other direction would give 400.
         PenaltyEngine.ApplyAggregatePenalties(
                 1000m, TieBreakDirectionPenalties, TieBreakDirectionDefinitions)
             .Deduction.Should().Be(700m);
@@ -733,9 +666,7 @@ public class PenaltyEngineTests
     [Fact]
     public void Raw_and_aggregate_stages_agree_on_the_boundary_cases()
     {
-        // CD-4: both stages run the one shared Accrue + ResolveExclusion path,
-        // so the raw stage's deduction equals the aggregate stage's — including
-        // on the dominance boundary — modulo the ≥0 floor (not reached here).
+        // CD-4: both stages share Accrue and ResolveExclusion, so their deductions are equal.
         foreach (var (penalties, definitions) in new[]
                  {
                      (StrictlyDominatedPenalties, StrictlyDominatedDefinitions),
@@ -757,11 +688,7 @@ public class PenaltyEngineTests
     [Fact]
     public void Boundary_case_deduction_is_invariant_under_recording_order()
     {
-        // CD-5: the deduction is independent of the order the penalties were
-        // recorded in — winners come from contributions and declaration order,
-        // never from the recorded set's order. Sharp on the tie fixtures: a
-        // recording-order tie-break would move the tieGroup winner and change
-        // the totals.
+        // CD-5: the deduction does not depend on recording order.
         foreach (var (penalties, definitions, expected) in new[]
                  {
                      (StrictlyDominatedPenalties, StrictlyDominatedDefinitions, 500m),
@@ -780,19 +707,7 @@ public class PenaltyEngineTests
     }
 
     // --------------------- F3F.1.10 cap (MaxDeduction)
-    //
-    // kanban/completed/rem_f3f-penalty-cap-exceeds-1000.md. F3F.1.10: crossings
-    // "penalised by 100 points each"; person contact "1000 points"; "If there was
-    // an additional penalty of 100 points because of crossing the safety plane
-    // only 1000 points will be deducted." The cap binds PER FLIGHT ATTEMPT
-    // (owner decision 2026-10-28 — the story's Option B); the examples record all
-    // infractions on one attempt, where the per-attempt and per-round readings
-    // coincide, except where a test pins the per-attempt scope explicitly.
-    //
-    // Red-phase notes (WI-6): the cap tests fail on the pre-cap engine for the
-    // missing clamp; the ten-crossings tie test fails for the missing
-    // declaration-order tie-break (WI-8 — the per-attempt story's 4c1eb602 lost
-    // it); the guards marked below already pass and stay passing.
+    // F3F.1.10: 100 per crossing, 1000 for person contact, at most 1000 deducted; capped per flight attempt.
 
     private static ImmutableArray<PenaltyDefinition> F3FShapedSafety() =>
     [
@@ -824,9 +739,8 @@ public class PenaltyEngineTests
     [Fact]
     public void F3F_1_10_11_crossings_plus_person_contact_deduct_1000_not_1100()
     {
-        // 11 crossings accrue 1100; the cap clamps the attempt's contribution to
-        // 1000; the person contact (1000) ties at the cap and loses to the
-        // first-declared crossing (equal-penalties D1) — exactly 1000.
+        // 11 crossings accrue 1100, capped to 1000; person contact ties at the cap
+        // and loses to the first-declared crossing: exactly 1000.
         var penalties = Crossings(11, null).Add(new RecordedPenalty("safetyAreaPersonContact", null, 1));
 
         var result = PenaltyEngine.ApplyAggregatePenalties(2000m, penalties, F3FShapedSafety());
@@ -859,10 +773,7 @@ public class PenaltyEngineTests
     [Fact]
     public void F3F_1_10_10_crossings_plus_person_contact_tie_resolved_by_declaration_order()
     {
-        // 10 crossings accrue exactly 1000 and tie with the person contact in
-        // safetyMax; the first-declared definition (safetyPlaneCrossing) wins
-        // (equal-penalties story D1) — 1000, not the 2000 an all-tied-survive
-        // engine deducts. Red until WI-8 restores the tie-break.
+        // 10 crossings tie person contact at 1000; the first declared wins: 1000, not 2000.
         var penalties = Crossings(10, null).Add(new RecordedPenalty("safetyAreaPersonContact", null, 1));
 
         var result = PenaltyEngine.ApplyAggregatePenalties(2000m, penalties, F3FShapedSafety());
@@ -873,9 +784,7 @@ public class PenaltyEngineTests
     [Fact]
     public void F3F_1_10_2_crossings_object_and_person_contact_deduct_1000()
     {
-        // The person contact (1000) wins safetyMax over 2 crossings (200) and
-        // contact over the object contact (100) — exactly 1000. Regression
-        // guard: passes with and without the cap.
+        // Person contact (1000) beats 2 crossings and object contact: exactly 1000.
         var penalties = Crossings(2, null)
             .Add(new RecordedPenalty("safetyAreaObjectContact", null, 1))
             .Add(new RecordedPenalty("safetyAreaPersonContact", null, 1));

@@ -1,9 +1,5 @@
-// kanban/completed/pilot-groups.md WI-3. The RegisterCompetitor single-read
-// shape: the handler confirms the added person exists (PersonLoader) before
-// deciding — pilotGroup.unknownPerson on miss — because the decide cannot
-// read people. Owner isolation as in RenamePilotGroup.cs; append at
-// ExpectedVersion.Exact(version) — the arbiter for two concurrent edits to
-// one group, delete-vs-edit included. No retry loop (no other handler has one).
+// The decide cannot read people, so confirm the person exists first. ExpectedVersion.Exact
+// arbitrates concurrent edits, delete included.
 
 using Soarscore.Application.Auth;
 using Soarscore.Application.Common.People;

@@ -7,34 +7,8 @@ using Xunit;
 
 namespace Soarscore.Domain.Tests;
 
-/// <summary>
-/// <para>Invariant T (kanban/completed/tie-break-policy-in-class-definition.md,
-/// verbatim): "For any field of active competitors and any phase policy: (1)
-/// placings realise the total preorder induced by the full ladder — Score
-/// DESC, then each stated comparator rung in order — for any two active
-/// competitors a, b: ladder(a) &gt;lex ladder(b) ⇒ place(a) &lt; place(b); equal full
-/// ladders ⇒ equal place; placings drawn from 1..n with standard skip-ahead
-/// numbering; (2) regression clause — a phase whose TieBreaks is empty
-/// produces placings identical to the two-rung display ladder (Score DESC,
-/// PreDropScore DESC) and an empty PendingTieBreaks; (3) comparator rungs only
-/// refine Score ties — they never invert a Score ordering; (4) operational and
-/// ruling rungs never separate a tie and surface exactly one PendingTieBreak
-/// per halted group; an EqualPlaces rung is the stated settlement — it
-/// separates nothing and surfaces nothing."</para>
-/// <para>"Full ladder" is the evaluated ladder: Score, then the stated comparators
-/// before the first non-comparator rung — rungs after a
-/// halt stay dormant, so the preorder they leave is equality (shared places),
-/// which is what clause 4 pins. Generated entries have
-/// PreDropScore − Score = Σ dropped cells ≥ 0 and BestDroppedScore = max
-/// dropped cell, the engine's real input class; generator cells run 1..2 so
-/// both the single-drop (equivalence: max = sum) and multi-drop (divergence)
-/// input classes are covered. Keeps the Invariant R lineage
-/// (kanban/completed/ranking-secondary-rawscore-key.md), which it extends from
-/// the two-key ladder to the stated-policy ladder. RankingEngineTests already
-/// covers example cases (ties, disqualification, empty input); this is the
-/// general property CsCheck checks across generated inputs, alongside it
-/// rather than in it.</para>
-/// </summary>
+/// <summary>Invariant T: placings follow Score then the comparator rungs up to the first non-comparator; empty TieBreaks
+/// gives (Score, PreDropScore); operational and ruling rungs surface one PendingTieBreak per halted group.</summary>
 public class RankingEnginePropertyTests
 {
     private static readonly Gen<decimal> ScoreValue = Gen.Int[-100_000, 100_000].Select(i => i / 100m);
@@ -80,12 +54,8 @@ public class RankingEnginePropertyTests
         return builder.MoveToImmutable();
     }
 
-    /// <summary>
-    /// The expected preorder, computed independently of the engine: rung 1
-    /// Score DESC, then each evaluated comparator rung in order
-    /// (BestDroppedScore DESC — higher is better; QualifyingPosition ASC — a
-    /// better prior placing is the lower number). 0 means equal.
-    /// </summary>
+    /// <summary>The expected preorder, independent of the engine: Score DESC, then BestDroppedScore DESC
+    /// and QualifyingPosition ASC as stated. 0 means equal.</summary>
     private static int CompareExpected(Entry a, Entry b, ImmutableArray<TieBreakDirective> policy)
     {
         var c = b.Score.CompareTo(a.Score);
@@ -218,11 +188,8 @@ public class RankingEnginePropertyTests
                 }
             }
 
-            // (4) operational and ruling rungs never separate a tie, and
-            // exactly one PendingTieBreak per halted group — the group
-            // members' places are shared and the surfaced directive is the
-            // rung the engine halted at (the first non-comparator in the
-            // stated list, or none when the ladder is comparator-only).
+            // (4) operational and ruling rungs never separate a tie: one PendingTieBreak per halted
+            // group, naming the first non-comparator rung.
             var groups = ExpectedTieGroups(entries, policy);
             var halt = policy.FirstOrDefault(d => d is not BestDroppedScore and not QualifyingPosition);
             // EqualPlaces halts settled — the stated outcome, nothing pending.

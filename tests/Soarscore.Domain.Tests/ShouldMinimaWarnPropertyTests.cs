@@ -1,13 +1,5 @@
-// kanban/completed/should-level-minima-warn-dont-refuse.md WI-2.
-//
-// CsCheck property for the named invariant: "every SHOULD breach in [2, min)
-// prescribes + warns naming the group; every shall breach refuses; no group
-// < 2 ever prescribes". Generated over hardness x field x partition shape on
-// a synthetic definition (min 6, FixedSequence) — the corpus seeds are all
-// default-hard until WI-3, so the corpus itself cannot exhibit SHOULD.
-//
-// PD-P2's non-vacuity discipline applies: the unmutated (valid) partition
-// must prescribe cleanly, or a rejection proves nothing.
+// SHOULD breach in [2, min) prescribes and warns naming the group, shall refuses, no group < 2
+// prescribes; synthetic min-6 class. The valid partition must prescribe, or a rejection proves nothing.
 
 using System.Collections.Immutable;
 using AwesomeAssertions;
@@ -96,11 +88,8 @@ public class ShouldMinimaWarnPropertyTests
         return competition;
     }
 
-    /// <summary>
-    /// An even split of <paramref name="field"/> into the fewest groups the
-    /// minimum allows — every group clears the minimum, the valid base every
-    /// shape mutates from.
-    /// </summary>
+    /// <summary>An even split of <paramref name="field"/> into the fewest groups clearing the
+    /// minimum: the valid base every shape mutates.</summary>
     private static List<List<CompetitorId>> BasePartition(ImmutableArray<CompetitorId> field)
     {
         var groupCount = Math.Max(1, field.Length / MinPerGroup);
@@ -157,9 +146,7 @@ public class ShouldMinimaWarnPropertyTests
             switch (t.shape)
             {
                 case Shape.BelowMinimum:
-                    // Shrink the smallest group to a size in [2, min) —
-                    // overflow moves to another group, keeping the partition
-                    // exact — so exactly one group breaches.
+                    // Shrink the smallest group into [2, min), moving the overflow, so exactly one group breaches.
                     var donorIndex = 0;
                     foreach (var candidate in Enumerable.Range(1, groups.Count - 1))
                     {
@@ -182,9 +169,7 @@ public class ShouldMinimaWarnPropertyTests
                     break;
 
                 case Shape.Singleton:
-                    // Singleton goes FIRST so the size checks meet it before
-                    // any below-minimum donor — the code under test is
-                    // groupTooSmall on both hardnesses.
+                    // The singleton goes first so groupTooSmall is met before any below-minimum donor.
                     var loner = groups[0][0];
                     groups[0].RemoveAt(0);
                     groups.Insert(0, [loner]);

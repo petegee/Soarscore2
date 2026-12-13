@@ -1,6 +1,5 @@
-// Invariant 3 (CarrierFlightsMirrorSelection) at the LowerIsBetter raw-zero
-// backstop: a row zeroed before any ScoreNormalised term is evaluated carries
-// an empty per-flight carrier, while the negative winner is evaluated normally.
+// A row zeroed by the LowerIsBetter raw-zero backstop carries an empty
+// per-flight carrier, while the negative winner is evaluated normally.
 
 using System.Collections.Immutable;
 using AwesomeAssertions;

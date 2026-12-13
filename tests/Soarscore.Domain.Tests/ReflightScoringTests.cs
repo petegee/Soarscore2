@@ -9,15 +9,8 @@ using Xunit;
 
 namespace Soarscore.Domain.Tests;
 
-/// <summary>
-/// Reflight scoring through the pipeline — kanban/completed/reflight-groups.md
-/// WI-6. One competitor can hold two live Entries for one task-round (the
-/// reflight shape); the group can no longer key by competitor, and the
-/// entitled/filler selection collapses the two to ONE task-round score (R1).
-/// Mirrors ScoringServiceAnnulmentTests's synthetic-definition fixture style.
-/// The task is deliberately un-normalised (raw score pass-through), so the
-/// selection arithmetic is trivially readable.
-/// </summary>
+/// <summary>Reflight scoring through the pipeline: one competitor's two live entries in a task-round
+/// collapse to one score (R1), on a synthetic un-normalised task.</summary>
 public class ReflightScoringTests
 {
     private static readonly DateTimeOffset Now = new(2026, 8, 9, 9, 0, 0, TimeSpan.Zero);
@@ -112,11 +105,8 @@ public class ReflightScoringTests
     [Fact]
     public void An_entitled_reflight_in_the_same_group_replaces_the_original_without_throwing()
     {
-        // Priority (c): the entitled competitor re-flies with their ORIGINAL
-        // group — both entries in ONE group. This is the shape that used to
-        // throw in ScoreCompetition's group loop (duplicate competitor keys);
-        // it must now score, with the entitled entry replacing the original in
-        // the competitor's own aggregate (decision 3).
+        // Priority (c): the competitor re-flies with their original group, both entries in one
+        // group, and the entitled entry replaces the original in their aggregate.
         var definition = MakeClassDefinition(ReflightSelection.Replacement, ReflightSelection.BetterOf);
         var (competition, competitors, group) = BuildCompetition(definition);
 
@@ -215,9 +205,7 @@ public class ReflightScoringTests
     [Fact]
     public void An_UndefinedRequiresRuling_class_with_a_recorded_ruling_scores_the_ruled_application()
     {
-        // reflight-scoring-rulings.md WI-3b: the same shape as the refusal fact
-        // above, but with the CD's ruling folded onto the competition — NZ M's
-        // dead end becomes a decision and the leaderboard computes.
+        // The same shape with the CD's ruling folded in: NZ M's silence becomes a decision.
         var definition = MakeClassDefinition(ReflightSelection.UndefinedRequiresRuling, ReflightSelection.UndefinedRequiresRuling);
         var (competition, competitors, group) = BuildCompetition(definition);
 
@@ -288,9 +276,8 @@ public class ReflightScoringTests
         var original = OpenEntry(competition, group, competitors[0], ReflightRole.Original, 100m);
         var entitled = OpenEntry(competition, group, competitors[0], ReflightRole.Entitled, 400m);
 
-        // Folded directly, not through the decide — the decide would refuse a
-        // coordinate naming no task-round; this fact is about the SCORING side
-        // ignoring rulings addressed elsewhere.
+        // Folded directly (the decide refuses this coordinate): scoring ignores rulings
+        // addressed elsewhere.
         competition = competition.Apply(new ReflightRulingRecorded(new ReflightRuling
         {
             TaskRound = new TaskRoundCoordinate(0, 1, 99),

@@ -9,18 +9,8 @@ using Xunit;
 
 namespace Soarscore.Domain.Tests;
 
-/// <summary>
-/// <para>Decide-function tests for <see cref="Entry.AnnulEntry"/> —
-/// kanban/completed/annul-and-penalise-the-second-entry-thread.md WI-2. One
-/// example per defect code, the happy path asserting the emitted
-/// <see cref="Annulment"/> carries reason, by and the caller's instant, and a
-/// re-annulment fact. Mirrors AmendMeasurementDecideTests.cs: an annulment is a
-/// ruling, like an amendment is a correction, and the two share Reason/By
-/// validation.</para>
-/// <para>Home to the annulment property invariants P1 and P2 (named during planning).
-/// P1 pins the read side the write side exists to serve; P2 pins the overwrite
-/// fold that decision 7 relies on.</para>
-/// </summary>
+/// <summary>Decide tests for <see cref="Entry.AnnulEntry"/>: one per defect code, the happy
+/// path, a re-annulment, and properties that annulment dominates and the latest stands.</summary>
 public class AnnulEntryDecideTests
 {
     private static readonly EntryId SampleId = EntryId.New();
@@ -103,9 +93,7 @@ public class AnnulEntryDecideTests
         select new Annulment { Reason = $"reason {i}", By = $"jury {i % 5}", At = Base.AddSeconds(offset) };
 
     // ------------------------------------------------------- P2
-    // The latest ruling stands: for any non-empty sequence of annulments, the
-    // folded Entry.Annulment equals the last one's payload — decision 7's
-    // overwrite semantics, held true against an adversarial ordering.
+    // The latest ruling stands: the folded Annulment equals the last one's payload.
 
     [Fact]
     public void The_latest_ruling_stands()
@@ -126,12 +114,7 @@ public class AnnulEntryDecideTests
     }
 
     // ------------------------------------------------------- P1
-    // Annulment dominates capture: for any Entry state — any number of
-    // flights, any captured flight times — folding an EntryAnnulled makes
-    // FlightSelector.SelectAndScore return NoResult, even where the same
-    // Entry without the annulment would score Valid. The invariant
-    // FlightSelector.cs:40-42 encodes; this exercises it against adversarial
-    // capture density.
+    // Annulment dominates capture: any Entry, however many flights, folds to NoResult once annulled.
 
     private static readonly ResolvedTask MinimalTask = new(
         Code: "T", Name: "T",

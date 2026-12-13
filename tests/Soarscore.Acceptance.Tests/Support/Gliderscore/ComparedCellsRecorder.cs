@@ -3,10 +3,8 @@ using System.Text.Json;
 namespace Soarscore.Acceptance.Tests.Support.Gliderscore;
 
 /// <summary>
-/// Writes the live compared-cell counts of every GliderScore comparison to
-/// TestResults/gliderscore-compared-cells.json, keyed fixture / mode / grain,
-/// so a change to the harness can be shown to compare exactly as many cells.
-/// A key holds every distinct count seen, in ascending order.
+/// Writes each comparison's compared-cell counts (fixture, mode, grain) to a TestResults
+/// file, to show a harness change compares as many cells.
 /// </summary>
 public static class ComparedCellsRecorder
 {

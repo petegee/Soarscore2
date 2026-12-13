@@ -11,29 +11,8 @@ using ScoringTypes = Soarscore.Domain.Scoring;
 
 namespace Soarscore.Domain.Tests;
 
-/// <summary>
-/// <para>The minimum-score-floor story's pins (kanban/completed/minimum-score-floor.md WI-5):
-/// a task-round score floors at zero exactly where the task's
-/// <c>FloorAtZero</c> datum states it — the rulebook-stated route
-/// (F5J 5.5.11.12 f; NZ.7.8(c)(iv)), never an engine policy.</para>
-/// <para>The three facts the story names:
-/// (a) a task with the datum floors a negative sum to 0 and leaves a
-///     non-negative sum untouched;
-/// (b) a task without the datum is byte-identical to today — the negative
-///     raw passes through (deferred-decisions D4; comp 121's −2026 oracle);
-/// (c) the floor composes with recorded penalties — applied AFTER the raw
-///     penalties, so "any penalty points applied in the round will remain
-///     effective" (5.5.11.12 f): a penalty that pushed the score to the
-///     floor is embodied in the recorded 0, not cancelled.</para>
-/// <para>Driven through <see cref="ScoringService.ScoreGroup"/> — the grain the
-/// floor lives at — with the same synthetic-class style as
-/// ScoringServiceZeroRoutingTests (class-agnostic, NFR-1).</para>
-/// <para>The competition-grain extension below pins
-/// kanban/completed/competition-total-floor-and-fai-floor-audit.md WI-5 as
-/// reworked by owner decision 2026-09-30: the class-level
-/// <c>FloorTotalAtZero</c> datum (FAI F5J 5.5.11.12 n, corpus-wide) floors the
-/// post-deduction total through <see cref="ScoringService.ScoreCompetition"/>.</para>
-/// </summary>
+/// <summary>A task-round floors at zero only where <c>FloorAtZero</c> states it (F5J 5.5.11.12 f; NZ.7.8(c)(iv)),
+/// after raw penalties. <c>FloorTotalAtZero</c> floors the total after deductions (F5J 5.5.11.12 n).</summary>
 public class ScoreFloorTests
 {
     private static readonly DateTimeOffset Now = new(2026, 8, 9, 9, 0, 0, TimeSpan.Zero);
@@ -120,10 +99,7 @@ public class ScoreFloorTests
     [Fact]
     public void A_task_with_the_datum_floors_a_negative_task_round_score_to_zero()
     {
-        // The story's worked example: 240 s from 300 m scores 240 − 400 = −160
-        // at the flight grain; the floored task-round score is the rulebook's
-        // recorded 0 (5.5.11.12 f). The rate-1 synthetic reaches the same
-        // negative sum through a captured −160.
+        // 240 s from 300 m is -160 at flight grain; the recorded task-round score is 0 (5.5.11.12 f).
         var (group, subject, other) = ScoreTwo(
             MakeTask(floor: true), subjectValue: -160m, otherValue: 100m);
 
@@ -145,9 +121,7 @@ public class ScoreFloorTests
     [Fact]
     public void A_task_without_the_datum_passes_the_negative_raw_through_unchanged()
     {
-        // D4's identity pass-through, now pinned through ScoreGroup: no
-        // FloorAtZero datum → the negative raw is recorded as scored — the
-        // comp-121 (−2026) shape. The floor exists ONLY where the datum says.
+        // With no FloorAtZero datum the negative raw is recorded as scored.
         var (group, subject, other) = ScoreTwo(MakeTask(floor: null), subjectValue: -160m, otherValue: 100m);
 
         group.Results[subject.ToString()].RawScore.Should().Be(-160m);
@@ -193,10 +167,8 @@ public class ScoreFloorTests
     [Fact]
     public void The_floor_composes_after_recorded_penalties_in_both_arrival_orders()
     {
-        // The floor acts AFTER the raw penalties (5.5.11.12 f "any penalty
-        // points applied in the round will remain effective"): a penalty that
-        // pushed the score to the floor is embodied in the recorded 0, not
-        // cancelled. Subject: score → penalty → floor (−160 − 100 = −260 → 0).
+        // The floor acts after raw penalties (5.5.11.12 f: penalty points stay effective),
+        // so -160 - 100 records 0.
         var (group, subject, other) = ScoreTwoWithPenalty(
             MakeTask(floor: true), subjectValue: -160m, otherValue: 550m);
 
@@ -210,10 +182,7 @@ public class ScoreFloorTests
     [Fact]
     public void A_penalty_dragging_a_positive_score_below_zero_also_floors()
     {
-        // 50 − 100 = −50 → the floor records 0. Without the datum the
-        // PenaltyEngine's own Math.Max(0, …) already floors it — the datum
-        // changes nothing here, which is the point: the two floor placements
-        // agree.
+        // 50 - 100 floors to 0 with or without the datum, since PenaltyEngine already floors it.
         var (floored, subject, _) = ScoreTwoWithPenalty(
             MakeTask(floor: true), subjectValue: 50m, otherValue: 0m);
         var (unfloored, bareSubject, _) = ScoreTwoWithPenalty(
@@ -238,13 +207,8 @@ public class ScoreFloorTests
     [Fact]
     public void A_normalising_task_with_the_datum_floors_before_the_ratio()
     {
-        // The 30-f5j shape (the one normalising seed class that carries the
-        // datum): the floor acts at the raw stage, so normalisation consumes
-        // the floored zero. With a positive winner the final score is 0
-        // either way — the normalised-grain clamp would have caught it — but
-        // what normalisation CONSUMED differs, and PreNormalisationScores
-        // owes that truth (owner decision 2026-09-27): floored 0 with the
-        // datum, the true −160 without it.
+        // The floor acts before normalisation, so PreNormalisationScores records 0 with the datum
+        // and -160 without, though a positive winner gives a final 0 either way.
         var normalising = MakeTask(floor: true) with
         {
             Normalise = new Normalisation
@@ -309,9 +273,7 @@ public class ScoreFloorTests
 
     // ----------------------------------------------------- the named invariant
 
-    // Invariant (WI-5, property): for any task carrying FloorAtZero and any
-    // metric inputs, the emitted task-round score equals max(0, the unfloored
-    // sum) and satisfies score ≥ 0.
+    // With FloorAtZero the task-round score is max(0, unfloored sum), never negative.
     private static readonly Gen<decimal> SignedValue =
         Gen.Int[-200_000, 200_000].Select(i => i / 100m);
 
@@ -350,10 +312,7 @@ public class ScoreFloorTests
         });
     }
 
-    // Invariant (WI-5, property): for two competitors whose unfloored sums
-    // a < b ≤ 0, both record 0 — the floor merges the sub-zero tail into ties
-    // at zero (which is why a drop policy must still select exactly one cell;
-    // pinned by the aggregator test below).
+    // Unfloored sums a < b <= 0 both record 0: the sub-zero tail becomes ties at zero.
     [Fact]
     public void The_floor_merges_the_sub_zero_tail_into_ties_at_zero()
     {
@@ -373,11 +332,7 @@ public class ScoreFloorTests
     [Fact]
     public void A_drop_policy_still_selects_exactly_one_cell_when_floored_zeros_tie()
     {
-        // Floored zeros are ties, and a class that drops must still drop
-        // exactly DropCount cells among them — the tie-break (Latest default,
-        // GS parity) selects the LAST of the tied rounds, never zero cells
-        // and never two. 85c drops none, so this is pinned on the aggregator
-        // directly (PhaseAggregator, the drop mechanism the walk uses).
+        // A drop still removes exactly DropCount cells among floored ties, the latest first.
         var phase = new PhaseDefinition
         {
             Ordinal = 1,
@@ -410,15 +365,8 @@ public class ScoreFloorTests
         result.AllScores.Length.Should().Be(3);
     }
 
-    // --------------------------------- competition grain (WI-5 of the floor audit)
-    //
-    // Through ScoreCompetition with synthetic single-phase classes — the same
-    // class-agnostic style as above, with Competition/Entry scaffolding
-    // following ScoringServicePropertyTests.BuildCompetitionWithPenalties
-    // (AdoptedRules, DrawPhase, DrawAccepted, entries keyed by EntryId,
-    // Competition-scoped penalties carrying a CompetitorRef subject). The
-    // rate-1 task carries no normalisation, so each round score IS the
-    // captured value and the phase aggregate IS the plain sum.
+    // --------------------------------- competition grain
+    // Through ScoreCompetition with single-phase classes: un-normalised, so the aggregate is the plain sum.
 
     private static ClassDefinition MakeFlooredClassDefinition(
         TaskDefinition task,
@@ -457,12 +405,8 @@ public class ScoreFloorTests
             Effects = [new PenaltyEffectSpec(PenaltyEffect.DeductPoints, points)],
         };
 
-    /// <summary>
-    /// Two competitors, one round per element of <paramref name="subjectRounds"/>
-    /// (== <paramref name="otherRounds"/> in length), each round scoring exactly
-    /// its captured value. No competition penalties recorded — the caller sets
-    /// <c>Competition.Penalties</c> via <c>with</c> once it holds the ids.
-    /// </summary>
+    /// <summary>Two competitors, one round per element of <paramref name="subjectRounds"/> (as long as
+    /// <paramref name="otherRounds"/>), scoring the captured value; the caller adds penalties.</summary>
     private static (Competition Competition, Dictionary<EntryId, Entry> Entries, CompetitorId Subject, CompetitorId Other)
         BuildFlooredCompetition(
             bool? floorTotal,
@@ -576,9 +520,8 @@ public class ScoreFloorTests
     [Fact]
     public void Competition_floor_records_zero_when_floored_rounds_plus_aggregate_penalty_go_negative()
     {
-        // The 5.5.11.12 n shape: the round grain floors −160 → 0 (task datum),
-        // so the phase aggregate is 0; the aggregate 100 then takes it to −100
-        // and the competition floor records 0 — on BOTH keys.
+        // F5J 5.5.11.12 n: -160 floors to a round 0, then the 100 deduction takes -100
+        // and the competition floor records 0 on both keys.
         var defs = (ImmutableArray<PenaltyDefinition>)[AggregateDeductDef("safety", 100m)];
         var (competition, entries, subject, _) = BuildFlooredCompetition(
             floorTotal: true, subjectRounds: [-160m], otherRounds: [200m],
@@ -599,9 +542,7 @@ public class ScoreFloorTests
     [Fact]
     public void Without_the_datum_a_negative_total_passes_through()
     {
-        // D4's aggregate-grain identity, mirroring the comp-121 pin through
-        // ScoreCompetition: 100 − 300 = −200 is recorded as scored — the floor
-        // exists ONLY where the class datum states it.
+        // Without the class datum the negative total is recorded as scored.
         var defs = (ImmutableArray<PenaltyDefinition>)[AggregateDeductDef("safety", 300m)];
         var (competition, entries, subject, _) = BuildFlooredCompetition(
             floorTotal: null, subjectRounds: [100m], otherRounds: [100m], penalties: defs);
@@ -621,12 +562,8 @@ public class ScoreFloorTests
     [Fact]
     public void Competition_floor_applies_after_drops_with_a_dropped_rounds_penalty_retained()
     {
-        // 00-general sec 5: penalties are retained even when their round drops.
-        // The TaskRound-scoped 1200 names round 1 — the round the drop discards
-        // (500 < 1000) — yet still deducts at the aggregate stage. So the
-        // post-drop aggregate is 1000, 1000 − 1200 floors to 0, while the
-        // pre-drop 1500 − 1200 = 300 passes the floor untouched: the floor acts
-        // AFTER drops + deduction, on each key independently.
+        // 00-general sec 5: penalties are retained when their round drops. The floor acts after drops
+        // and deduction per key: post-drop 1000 - 1200 gives 0, pre-drop 1500 - 1200 gives 300.
         var drops = (ImmutableArray<DropPolicy>)[new DropPolicy
         {
             Dimension = DropDimension.ByRound,
@@ -661,9 +598,7 @@ public class ScoreFloorTests
     [Fact]
     public void Competition_floor_preserves_the_disqualified_flag()
     {
-        // The floor rewrites the FinalCompetitorScore the flag rides on — the
-        // rewrite must not drop it. Mixed-effect definition:
-        // Disqualify flags while DeductPoints 500 takes 100 → −400 → 0.
+        // The floor rewrites the FinalCompetitorScore and must keep its Disqualify flag.
         var defs = (ImmutableArray<PenaltyDefinition>)[new PenaltyDefinition
         {
             InfractionType = "misconduct",
@@ -690,11 +625,7 @@ public class ScoreFloorTests
 
     // ----------------------------------------------------- the named invariant
 
-    // Invariant (WI-5, property): for any competitor with any round scores and
-    // any aggregate penalties, under a class stating the competition floor,
-    // the final score is exactly max(0, sum − penalties) and satisfies
-    // score ≥ 0 — on BOTH keys (no drops in this class, so both keys share
-    // the one oracle).
+    // Under the competition floor the final score is max(0, sum - penalties) on both keys.
     [Fact]
     public void Competition_floor_is_exactly_max_of_zero_and_sum_minus_penalties()
     {
@@ -723,8 +654,7 @@ public class ScoreFloorTests
         });
     }
 
-    // Invariant (WI-5, property): the tail-merge pin — two competitors with
-    // sum − penalties at a < b ≤ 0 both record 0.
+    // Tail merge: sum - penalties a < b <= 0 both record 0.
     [Fact]
     public void Competition_floor_merges_the_sub_zero_tail_into_ties_at_zero()
     {

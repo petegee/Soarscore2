@@ -1,9 +1,5 @@
-// kanban/completed/gliderscore-replay-and-compare-harness.md WI-1 — loads
-// fixtures out of tests/GliderscoreFixtures/ for the replay harness (D1: the
-// corpus stays where it is; the harness resolves the directory from the test
-// assembly's location by walking up, so no build-output depth is hardcoded).
-//
-// corpus-registry.json is the one manifest of fixtures.
+// Loads fixtures from tests/GliderscoreFixtures, found by walking up from the test
+// assembly; corpus-registry.json lists them.
 
 using System.Text.Json;
 using Soarscore.Application.Commands.CompetitionClasses;
@@ -25,11 +21,8 @@ public static class FixtureLoader
         [.. CorpusReplayRegistry.ManifestEntries().Where(e => e.Status == "active").Select(e => e.Slug)];
 
     /// <summary>
-    /// The registry/folder completeness violations, one message per slug or
-    /// folder: an active entry without its folder, or a folder holding fixture
-    /// files (scores-raw.json) without an entry. Skipped entries may lack a
-    /// folder; folders without fixture files (extract, sources, webmine) are
-    /// ignored.
+    /// Registry/folder completeness violations: an active entry with no folder, or a folder
+    /// with scores-raw.json and no entry.
     /// </summary>
     public static IReadOnlyList<string> CompletenessViolations(
         string corpus, IReadOnlyList<CorpusManifestEntry> entries)
@@ -73,20 +66,16 @@ public static class FixtureLoader
                 File.ReadAllText(divergencesPath), FixtureJson)!.AsReadOnly()
             : [];
 
-        // Absent ⇒ null oracle (grow-corpus-team-parity-fixtures.md WI-1D):
-        // only team-bearing overlap fixtures carry the GS team ladder, and
-        // team-less fixtures must load exactly as before. Whether an overlap
-        // fixture HAS its oracle is the comparator's guard, never the
-        // loader's business — no content validation happens here.
+        // Absent means no oracle: only team overlap fixtures carry the ladder, and the
+        // comparator, not the loader, guards its presence.
         var expectedTeamsPath = Path.Combine(directory, "expected-teams.json");
         var expectedTeams = File.Exists(expectedTeamsPath)
             ? JsonSerializer.Deserialize<ExpectedTeamsFile>(
                 File.ReadAllText(expectedTeamsPath), FixtureJson)
             : null;
 
-        // The one file deserialised with the Api's own ingestion options —
-        // posting the result to /publish-class-definition must round-trip
-        // through exactly the binding path a human POST would take.
+        // Uses the Api's ingestion options, so posting it to /publish-class-definition binds
+        // as a human POST would.
         var definition = JsonSerializer.Deserialize<ClassDefinition>(
             File.ReadAllText(Path.Combine(directory, "class-definition.json")),
             ClassDefinitionIngestion.Options)
@@ -110,17 +99,14 @@ public static class FixtureLoader
         Path.Combine(ResolveCorpusDirectory(), "corpus-registry.json");
 
     /// <summary>
-    /// Walks up from AppContext.BaseDirectory until a tests/GliderscoreFixtures
-    /// directory hangs off the current level — the repository root's shape,
-    /// not a hardcoded number of ups (bin/Debug/net10.0 today, who knows when).
+    /// Walks up from AppContext.BaseDirectory to tests/GliderscoreFixtures, with no
+    /// hardcoded depth.
     /// </summary>
     public static string ResolveCorpusDirectory()
     {
         var current = new DirectoryInfo(AppContext.BaseDirectory);
 
-        // `var` infers a non-null DirectoryInfo, but the walk assigns
-        // DirectoryInfo.Parent (null at the filesystem root), so the loop
-        // condition is a real check.
+        // `var` infers non-null but Parent is null at the root, so the check is real.
         // ReSharper disable once ConditionIsAlwaysTrueOrFalseAccordingToNullableAPIContract
         while (current is not null)
         {

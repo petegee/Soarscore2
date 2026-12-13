@@ -1,5 +1,4 @@
-// kanban/completed/class-definition-adoption-steel-thread-plan.md WI-4. Mirrors
-// People/PersonQueriesTests.cs's shape.
+// FindClassDefinitions query tests.
 
 using AwesomeAssertions;
 using Soarscore.Application.Queries.CompetitionClasses;

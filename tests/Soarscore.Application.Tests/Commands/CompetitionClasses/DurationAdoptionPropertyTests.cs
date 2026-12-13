@@ -1,7 +1,5 @@
-// Checks 29 and 30 over generated tasks: any mix of metric kinds, units and
-// duration flags is refused exactly where the flag is not the task's single
-// seconds-number duration, and accepted otherwise. Expected defects are
-// recomputed here from the generated metrics, not from the validator.
+// Checks 29 and 30: a duration flag is accepted only on the task's single seconds Number.
+// Expected defects are recomputed from the generated metrics, not taken from the validator.
 
 using System.Collections.Immutable;
 using AwesomeAssertions;
@@ -15,9 +13,7 @@ namespace Soarscore.Application.Tests.Commands.CompetitionClasses;
 
 public class DurationAdoptionPropertyTests
 {
-    // Reaches: no flag, one valid flag, two or more flags (check 29), flags on
-    // Flag metrics (with or without a seconds unit) and on non-seconds or
-    // unit-less numbers (check 30), and an explicit false beside valid flags.
+    // Reaches zero, one and many flags, flags on Flag or non-seconds metrics, and explicit false.
     private static readonly Gen<MetricDefinition> Metric =
         from kind in Gen.OneOf(MeasuredKind.Number, MeasuredKind.Number, MeasuredKind.Flag)
         from unit in Gen.OneOf("s", "s", "m", null)

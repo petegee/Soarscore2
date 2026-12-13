@@ -1,30 +1,5 @@
-// WI-5 of kanban/completed/tape-points-landing-seeds.md — the shared prerequisite
-// proof: composition fidelity, refinement-iff, instrument equivalence and
-// eligibility invariance as named properties, plus membership / refusal /
-// three-way-distinction examples and the WI-3 declaration/capture/amendment
-// contract.
-//
-// Contract posture (read the story first):
-//   WI-1 (TapeComposition + ReadingScale) and WI-2 (TapeCorpus, 3 tapes) are
-//   REAL here — properties (a) and (b) target them directly, with class tables
-//   extracted from Corpus.All (never re-transcribed) and scales mapped from
-//   the catalogue (never re-transcribed).
-//   WI-3 (declaration / capture / amendment / correction) is REAL — its decide
-//   functions are asserted directly, with exact refusal codes.
-//   WI-4 (composition at resolution: scoring, completeness, reporting) is
-//   REAL: Measurement.Instrument rides resolution into the composed lookup,
-//   and every other lookup — and every predicate, gate and stage — is
-//   untouched. The two WI4Gap_ pins flipped with it (equivalence at the
-//   scoring grain; the off-scale reading composes to no bonus).
-// Recorded findings:
-//   F-WI4-1 (discharged by WI-4): a reading used to score as its raw number
-//     in metres (reading 98 on F3J scored 0, not 98; the off-tape 0 scored as
-//     the spot landing). Reading_scores_identically_whether_read_or_measured
-//     and the three-way distinction now assert the composed behaviour.
-//   F-WI4-2: completeness already counts either form (a reading satisfies the
-//     landing input) — conformance, asserted live.
-//   F-MAP-1: no production code maps TapeDefinition to the ReadingScale
-//     snapshot a declaration carries; this file maps the catalogue in-test.
+// Composition fidelity, refinement, instrument equivalence and eligibility invariance, with class
+// tables from Corpus.All, scales from the tape catalogue, and the declaration/capture contract.
 
 using System.Collections.Immutable;
 using AwesomeAssertions;
@@ -57,12 +32,8 @@ public class TapeLandingScaleProofTests
 
     // ------------------------------------------------------------ helpers
 
-    /// <summary>
-    /// The independent oracle for fidelity: the class table applied to a
-    /// distance directly (the existing inclusive-upper-bound walk). Production
-    /// composition (<see cref="TapeComposition"/>) must agree with it on every
-    /// distance whenever the pairing composes.
-    /// </summary>
+    /// <summary>Independent oracle: the class table applied to a distance (inclusive upper bound).
+    /// <see cref="TapeComposition"/> must agree whenever the pairing composes.</summary>
     private static decimal DirectAward(IReadOnlyList<LookupRow> rows, decimal d)
     {
         foreach (var row in rows)
@@ -128,11 +99,7 @@ public class TapeLandingScaleProofTests
         }
     }
 
-    /// <summary>
-    /// The NZ F3J-side snapshot, mapped from the WI-2 catalogue (finding
-    /// F-MAP-1): marks in order with the catalogue's off-scale reading. No
-    /// number is re-transcribed — the marks below ARE the catalogue's.
-    /// </summary>
+    /// <summary>The NZ F3J-side snapshot, mapped from the tape catalogue.</summary>
     private static ReadingScale NzF3JSideScale()
     {
         var tape = TapeCorpus.All.First(t => t.FileName == "tape-nz-f3j-side").Tape;
@@ -155,12 +122,7 @@ public class TapeLandingScaleProofTests
         };
     }
 
-    /// <summary>
-    /// The generic tape-measure snapshot, mapped from the WI-2 catalogue
-    /// like the ALES metre scale above (finding F-MAP-1): centimetre marks
-    /// 0.01..15.00 with the catalogue's off-scale reading 0. No number is
-    /// re-transcribed — the marks below ARE the catalogue's.
-    /// </summary>
+    /// <summary>The generic tape-measure snapshot from the catalogue: 0.01-15.00 marks, off-scale 0.</summary>
     private static ReadingScale TapeMeasureScale()
     {
         var tape = TapeCorpus.All.First(t => t.FileName == "tape-measure").Tape;
@@ -257,7 +219,7 @@ public class TapeLandingScaleProofTests
         ["annulledForInfraction"] = MeasuredValue.Of(false),
     };
 
-    // ============================================================ WI-2 catalogue
+    // ============================================================ tape catalogue
 
     [Fact]
     public void Tape_catalogue_is_counted_separately_from_the_class_catalogue()
@@ -278,13 +240,8 @@ public class TapeLandingScaleProofTests
     [Fact]
     public void Catalogue_F3J_side_inverts_the_corpus_F3J_table()
     {
-        // The scale IS the award table's measured bands read backwards: every
-        // mark's reading is the award the corpus F3J table gives the mark's band,
-        // and the mark set is the measured boundary set. The table's leading
-        // {0, 0} row is the paper convention (landing-zero-and-flyaway-encoding),
-        // not a measured band — the physical tape has no 0 m mark — so it is
-        // excluded here and pinned below. Asserted structurally, not by
-        // re-transcription.
+        // The marks' readings are the F3J table's awards for each measured band. The leading {0, 0}
+        // row is paper convention, not a band, so it is excluded and pinned below.
         var scale = NzF3JSideScale();
         var f3J = LandingTables().First(t => t.FileName == "50-f3j").Lookup.Rows;
         f3J[0].Should().Be(new LookupRow(0m, 0m), "the exact-zero convention row leads");
@@ -310,11 +267,8 @@ public class TapeLandingScaleProofTests
             composed.IsSuccess.Should().BeTrue(
                 $"{table.FileName}/{table.TaskCode}/{table.Stage} must compose: {composed.Code} {composed.Message}");
 
-            // Exact 0 is excluded from the sweep: on the tape path a nose on the
-            // spot reads the top mark (physical first-band semantics — the
-            // deferred tape carve-out of landing-zero-and-flyaway-encoding),
-            // while the direct award is the {0, 0} convention row. The
-            // divergence at exactly 0 is pinned deterministically below.
+            // Exact 0 is excluded: the tape reads the top mark there while the direct award is the
+            // {0, 0} row; the divergence is pinned below.
             (from cents in Gen.Int[1, 2500]
              select cents / 100m).Sample(d =>
              {
@@ -509,9 +463,7 @@ public class TapeLandingScaleProofTests
     [Fact]
     public void Ales_metre_tape_composes_where_it_covers_and_refuses_past_its_last_mark()
     {
-        // The catalogue's null off-scale (honest — no invented reading) means
-        // the composed rows end at the last mark, while an award boundary past
-        // it is a loud straddle refusal (the seed's own refusal list).
+        // With no off-scale reading the rows end at the last mark, so a boundary past it refuses.
         var scale = AlesMetreScale();
         scale.OffScaleReading.Should().BeNull("the catalogue withholds what the evidence does not state");
         var f5J = LandingTables().First(t => t.FileName == "30-f5j").Lookup.Rows;
@@ -531,17 +483,13 @@ public class TapeLandingScaleProofTests
     [Fact]
     public void Tape_measure_scale_starts_above_zero_with_off_scale_zero()
     {
-        // kanban/completed/tape-measure-scale.md: the scale must start
-        // above 0 so an entered 0.0 resolves off-scale → 0 landing points
-        // through the existing OffScaleReading machinery — no engine change.
+        // The scale starts above 0, so an entered 0.0 resolves off-scale to 0 landing points.
         var scale = TapeMeasureScale();
         scale.Marks.Should().HaveCount(1500);
         scale.Marks[0].UpTo.Should().Be(0.01m, "the first mark is above 0");
         scale.Marks[^1].UpTo.Should().Be(15.00m, "the tape covers every corpus landing boundary");
         scale.OffScaleReading.Should().Be(0m, "the catalogue carries an off-scale reading");
-        // d == 0 on the tape path reads the top mark (first-band semantics,
-        // the deferred tape carve-out of landing-zero-and-flyaway-encoding),
-        // while the entered 0.0 reading IS the off-scale one → 0 points.
+        // d == 0 reads the top mark, while an entered 0.0 reading is the off-scale one: 0 points.
         ReadingOf(scale, 0m).Should().Be(scale.Marks[0].Reading);
         var f3J = LandingTables().First(t => t.FileName == "50-f3j").Lookup.Rows;
         TapeComposition.Resolve(scale, "m", f3J, 0m).Value.Should().Be(0m);
@@ -552,9 +500,8 @@ public class TapeLandingScaleProofTests
     [Fact]
     public void Tape_measure_composes_with_every_distance_table_and_refuses_the_unitless_metric()
     {
-        // The seed's composition matrix (SeedTapeMeasure.cs header), asserted
-        // live: every distance-keyed boundary falls on a centimetre mark, so
-        // each pairing is the identity; a unitless metric refuses.
+        // Every distance-keyed boundary falls on a centimetre mark, so each pairing is the identity;
+        // a unitless metric refuses.
         var scale = TapeMeasureScale();
         var composers = new[]
         {
@@ -634,9 +581,7 @@ public class TapeLandingScaleProofTests
     [Fact]
     public void WI1_refused_pairings_refuse_loudly()
     {
-        // Story §"It also correctly fails where it should". The F3B side is
-        // the shipped catalogue tape (owner evidence 2026-09-09: printed in
-        // points) — the refusal is asserted against the real scale.
+        // The shipped F3B side, printed in points, must refuse.
         var f3BSide = NzF3BSideScale();
         var f3J = LandingTables().First(t => t.FileName == "50-f3j").Lookup.Rows;
         var f5L = LandingTables().First(t => t.FileName == "60-f5l").Lookup.Rows;
@@ -683,7 +628,7 @@ public class TapeLandingScaleProofTests
         unknown.Code.Should().Be("tapeComposition.unknownReading");
     }
 
-    // ============================================================ WI-3 declaration
+    // ============================================================ declaration
 
     [Fact]
     public void Declaration_accepts_a_composable_set_and_an_empty_set()
@@ -766,7 +711,7 @@ public class TapeLandingScaleProofTests
         competition.DeclaredInstruments!.Instruments.Should().BeEmpty("the correction replaces the set whole");
     }
 
-    // ============================================================ WI-3 capture + amendment
+    // ============================================================ capture + amendment
 
     [Fact]
     public void Capture_validates_readings_against_the_named_scale_without_precision()
@@ -886,10 +831,8 @@ public class TapeLandingScaleProofTests
     [Fact]
     public void Reading_scores_identically_whether_read_or_measured()
     {
-        // WI-4 landed: composition at resolution (owner decision 5). The same
-        // landing scores identically read off the declared tape (reading 98
-        // naming nz-f3j-side) or measured with a tape measure (0.5 m naming
-        // none) — the tape changes the observation's scale, never the rule.
+        // A landing scores the same read off the declared tape (98, nz-f3j-side) or measured (0.5 m):
+        // the tape changes the observation's scale, never the rule.
         var metrics = F3JDefinition.Phases[0].Tasks[0].Metrics;
         var declared = DeclaredNzF3JSide();
         var table = LandingTables().First(t => t.FileName == "50-f3j");
@@ -923,10 +866,7 @@ public class TapeLandingScaleProofTests
     [Fact]
     public void Property_c_Eligibility_gates_hold_for_both_forms()
     {
-        // Decision 7 at the current grain: the touch/overfly forfeit zeroes the
-        // bonus whether the landing was read or measured — composition (WI-4)
-        // rewrites only what the LookupTerm is evaluated against, inside the
-        // existing conditional.
+        // The touch/overfly forfeit zeroes the bonus whether the landing was read or measured.
         var metrics = F3JDefinition.Phases[0].Tasks[0].Metrics;
         var declared = DeclaredNzF3JSide();
         var table = LandingTables().First(t => t.FileName == "50-f3j");
@@ -1007,12 +947,8 @@ public class TapeLandingScaleProofTests
                  var metrics = BaseMetrics(t.d);
                  metrics["overflySeconds"] = MeasuredValue.Of(t.overfly);
                  metrics["restedWithin75m"] = MeasuredValue.Of(t.rested);
-                 // WI-1 kanban/completed/f5j-christchurch-parallel-run-witness.md:
-                 // canonical F5J's flightValidWhen also gates landedWithin75m
-                 // (5.5.11.7 d); hold it compliant so this property keeps
-                 // sweeping overfly against the landing value. Its
-                 // recordedness gate (5.5.11.7 e, Predicate.IsRecorded) passes
-                 // because BaseMetrics always captures startHeight.
+                 // F5J's flightValidWhen also gates landedWithin75m (5.5.11.7 d), held compliant here;
+                 // its recordedness gate (5.5.11.7 e) passes since startHeight is always captured.
                  metrics["landedWithin75m"] = MeasuredValue.Of(true);
                  var task = TaskWith([new ConstantTerm { Value = 1m }], [])
                      with
@@ -1031,12 +967,8 @@ public class TapeLandingScaleProofTests
     [Fact]
     public void Off_tape_zero_vs_zero_metres_vs_no_measurement_are_three_facts()
     {
-        // Decision 8, end to end (WI-4): the off-scale reading composes to no
-        // bonus; an exact 0 m direct entry scores zero (the paper convention of
-        // landing-zero-and-flyaway-encoding — physically impossible reading,
-        // reserved); no measurement pends awaiting landingDistance. The first
-        // two coincide in outcome but stay distinct facts: different capture
-        // paths (tape reading vs direct distance).
+        // The off-scale reading composes to no bonus and an exact 0 m entry scores zero, as distinct
+        // capture paths; no measurement pends awaiting landingDistance.
         var metrics = F3JDefinition.Phases[0].Tasks[0].Metrics;
         var declared = DeclaredNzF3JSide();
         var table = LandingTables().First(t => t.FileName == "50-f3j");
@@ -1069,9 +1001,7 @@ public class TapeLandingScaleProofTests
     [Fact]
     public void Reading_satisfies_landing_completeness_like_a_distance()
     {
-        // Decision 9's implemented half (finding F-WI4-2): a valid reading
-        // fulfils the landing input — the flight must not pend waiting for a
-        // distance as well.
+        // A valid reading fulfils the landing input; the flight must not pend for a distance too.
         var metrics = F3JDefinition.Phases[0].Tasks[0].Metrics;
         var declared = DeclaredNzF3JSide();
         var table = LandingTables().First(t => t.FileName == "50-f3j");

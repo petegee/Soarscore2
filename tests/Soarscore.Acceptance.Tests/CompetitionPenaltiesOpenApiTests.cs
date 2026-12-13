@@ -1,6 +1,4 @@
-// The penalty-list read is published: GET /competition-penalties is in the
-// OpenAPI document with a 200 response that is an array of penalty rows, the
-// shape the penalty-list scenarios assert on the wire.
+// GET /competition-penalties is published in the OpenAPI document as an array of penalty rows.
 
 using System.Text.Json;
 using AwesomeAssertions;

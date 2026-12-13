@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using System.Globalization;
 using AwesomeAssertions;
 using CsCheck;
 using Soarscore.Domain.Entries;
@@ -11,25 +12,8 @@ using ScoreTerm = Soarscore.Domain.PublishedClassDefinition.ScoreTerm;
 
 namespace Soarscore.Domain.Tests;
 
-/// <summary>
-/// <para>WI-6 of kanban/completed/landing-zero-and-flyaway-encoding.md: the pins
-/// for the two paper-convention encodings, driven through the real seed
-/// definitions in the NzNdcSeedArithmeticTests black-box style (seed
-/// TaskDefinitions resolved through ParameterResolver, evaluated by
-/// FlightInterpreter).</para>
-/// <para>(i) *zero row*: an entered 0 on landing scores zero landing points — the
-/// paper "beyond the tape" convention, reserving the physically-impossible
-/// exact-0 reading. A blank cell stays "no result" (unchanged).
-/// (ii) *horn*: a stopwatch reading that reaches the working time (600
-/// prelim / 900 fly-off / 540 F5L) means the model flew away — the flight
-/// caps at W−1 and earns no landing, so the flyaway never out-scores a
-/// landed W−1.</para>
-/// <para>Grain note: classes whose landing bonus lives in Score (every class but
-/// 80-nz-m-ales200) are pinned at the flight grain through
-/// <see cref="FlightInterpreter.Interpret"/> term contributions; 80 lands its
-/// bonus in ScoreNormalised, so its pin goes through
-/// <see cref="ScoringService.ScoreGroup"/>.</para>
-/// </summary>
+/// <summary>Two paper conventions on real seeds: an entered landing 0 scores zero points,
+/// and a stopwatch reading at the working time is a flyaway (cap W−1, no landing).</summary>
 public class LandingZeroAndFlyawayTests
 {
     // ------------------------------------------------------------ helpers
@@ -47,11 +31,8 @@ public class LandingZeroAndFlyawayTests
 
     private sealed record LandingTable(string FileName, string TaskCode, Predicate? When, LookupTerm Lookup);
 
-    /// <summary>
-    /// Every landing lookup in the corpus, extracted from
-    /// <see cref="Corpus.All"/> (never re-transcribed) — Score and
-    /// ScoreNormalised stages alike.
-    /// </summary>
+    /// <summary>Every landing lookup in <see cref="Corpus.All"/>, Score and
+    /// ScoreNormalised alike, never re-transcribed.</summary>
     private static ImmutableArray<LandingTable> LandingTables()
     {
         var builder = ImmutableArray.CreateBuilder<LandingTable>();
@@ -251,40 +232,34 @@ public class LandingZeroAndFlyawayTests
     }
 
     [Theory]
-    [InlineData("85c-nz-f5j-ndc", 1, 50)]
-    [InlineData("81-nz-m-ndc", 1, 50)]
-    [InlineData("30-f5j", 1, 50)]
-    [InlineData("50-f3j", 0.2, 100)]
-    [InlineData("20-f3b", 1, 100)]
-    [InlineData("60-f5l", 0.2, 100)]
-    [InlineData("83-nz-n-ales123", 1, 50)]
-    [InlineData("85-nz-p-radian", 1, 50)]
-    [InlineData("86-nz-x5j", 1, 50)]
-    [InlineData("87-nz-h-thermal-2m", 1, 50)]
+    [InlineData("85c-nz-f5j-ndc", "1", 50)]
+    [InlineData("81-nz-m-ndc", "1", 50)]
+    [InlineData("30-f5j", "1", 50)]
+    [InlineData("50-f3j", "0.2", 100)]
+    [InlineData("20-f3b", "1", 100)]
+    [InlineData("60-f5l", "0.2", 100)]
+    [InlineData("83-nz-n-ales123", "1", 50)]
+    [InlineData("85-nz-p-radian", "1", 50)]
+    [InlineData("86-nz-x5j", "1", 50)]
+    [InlineData("87-nz-h-thermal-2m", "1", 50)]
     public void Entered_zero_on_landing_scores_zero_while_the_top_award_is_unchanged(
-        string fileName, double topDistance, decimal topAward)
+        string fileName, string topDistance, decimal topAward)
     {
-        // The exact-0 reading is physically impossible, so the paper
-        // beyond-the-tape convention reserves it: distance 0 earns exactly 0
-        // landing points, while the first band above zero keeps its legacy
-        // award (50, or 100 on the F3J/F5L tenth-metre tables).
+        // Exact 0 is physically impossible, so it means beyond the tape and earns 0;
+        // the first band above zero keeps its award (50, or 100 on F3J/F5L).
         var (task, metrics) = LandingCase(fileName);
 
         LandingPoints(task, metrics(0m)).Should().Be(0m,
             $"{fileName}: an entered 0 is beyond the tape, not a spot landing");
-        LandingPoints(task, metrics((decimal)topDistance)).Should().Be(topAward,
+        LandingPoints(task, metrics(decimal.Parse(topDistance, CultureInfo.InvariantCulture))).Should().Be(topAward,
             $"{fileName}: the first band above zero keeps its legacy award");
     }
 
     [Fact]
     public void Entered_zero_on_landing_scores_zero_on_the_normalised_ales200_table()
     {
-        // 80-nz-m-ales200 lands its bonus in ScoreNormalised — past the
-        // flight grain FlightInterpreter scores — so this pins it through
-        // ScoreGroup instead: two identical 300 s flights (raw 300 each,
-        // normalised 1000 each) differing only in landing. 0 m must score
-        // exactly as 100 m (beyond the tape: Rest 0); 1 m must beat 100 m by
-        // exactly the 50-point top award.
+        // This class lands its bonus in ScoreNormalised, so it is pinned through ScoreGroup:
+        // 0 m scores as 100 m does, and 1 m beats it by exactly the 50-point top award.
         var definition = SeedNzMAles200.Definition;
         var task = definition.Phases[0].Tasks.Single(t => t.Code == "D");
         var bindings = new Dictionary<string, MeasuredValue> { ["groupSize"] = MeasuredValue.Of(10m) };
@@ -324,10 +299,8 @@ public class LandingZeroAndFlyawayTests
     [Fact]
     public void Blank_landing_still_yields_no_result()
     {
-        // The accepted half of the convention: a blank cell is not a zero, it
-        // is an absence. At the flight grain the flight pends awaiting
-        // landingDistance; at the task-round grain the row is NoResult —
-        // unchanged by the zero-row edit.
+        // A blank cell is an absence, not a zero: the flight pends awaiting
+        // landingDistance, and the task-round row is NoResult.
         var definition = SeedF5JNdc.Definition;
         var declared = definition.Phases[0].Tasks.Single(t => t.Code == "D");
         var task = ParameterResolver.ResolveTask(declared, new Dictionary<string, MeasuredValue>(), []);
@@ -398,9 +371,8 @@ public class LandingZeroAndFlyawayTests
     [Fact]
     public void Horn_85c_prelim_600_is_a_flyaway()
     {
-        // W−1 keeps the landing: 599 flight + 50 landing = 649. W is a
-        // flyaway: flight capped at 599, no landing — 599, which never
-        // out-scores the landed 599. W+1 pins the cap from above.
+        // W−1 keeps the landing: 599 + 50 = 649. W is a flyaway: capped at
+        // 599 with no landing. W+1 pins the cap from above.
         var task = ParameterResolver.ResolveTask(
             SeedF5JNdc.Definition.Phases[0].Tasks.Single(t => t.Code == "D"),
             new Dictionary<string, MeasuredValue>(), []);
@@ -477,11 +449,8 @@ public class LandingZeroAndFlyawayTests
     [InlineData(1, "fly-off")]
     public void Horn_60_f5l_540_is_a_flyaway(int phaseIndex, string _)
     {
-        // The 540 s horn on the 2 pt/s piecewise (780 − 2(s−390) past 390 s):
-        // 539 lands 482 + 100 = 582; 540 flies 480 with no landing; 541
-        // declines to 478 — the flyaway never out-scores the landed 539.
-        // The fly-off restates the same task (SeedF5L FlyoffTaskD), so both
-        // phases pin the same numbers.
+        // F5L's 540 s horn on 780 − 2(s−390): 539 lands 482 + 100, 540 flies 480 with no
+        // landing, 541 scores 478. Both phases restate the same task.
         var task = ResolveF5LTask(phaseIndex);
 
         Total(task, F5LHorn(539m, 0.2m)).Should().Be(582m);
@@ -494,11 +463,8 @@ public class LandingZeroAndFlyawayTests
     [Fact]
     public void Sub_second_overfly_lost_to_truncation_still_fails_the_horn_test()
     {
-        // 5.5.11.12 b truncates the flight to the second at capture: a 600.4 s
-        // stopwatch reading captures flightTime 600 — inside the [600, 601)
-        // defect band the story names — and scores the flyaway end to end:
-        // 599 flight, no landing, − 100 at a 200 m launch = 499, even though
-        // a 1 m landing was entered.
+        // 5.5.11.12 b truncates to the second at capture: 600.4 s captures 600,
+        // a flyaway: 599, no landing, −100 at 200 m launch = 499.
         var definition = SeedF5JNdc.Definition;
         var task = definition.Phases[0].Tasks.Single(t => t.Code == "D");
 
@@ -522,12 +488,7 @@ public class LandingZeroAndFlyawayTests
     }
 
     // ------------------------------------------------------------ named invariants (CsCheck)
-
-    // Invariant (i) *zero row*: for any distance d > 0 the award equals the
-    // legacy table's award — new(d) == old(d) — and new(0) == 0. The legacy
-    // table is the seed's own rows without the leading row, compared through
-    // the same inclusive-upper-bound walk the engine uses; the leading row
-    // itself is pinned inline as {UpTo: 0, Points: 0}.
+    // Zero row: for any d > 0 the award equals the table's without the {0, 0} row, and 0 earns 0.
     [Fact]
     public void Zero_row_leaves_every_positive_distance_untouched_and_zeroes_exact_zero()
     {
@@ -562,11 +523,8 @@ public class LandingZeroAndFlyawayTests
         string Label, ResolvedTask Task, int W,
         Func<decimal, Dictionary<string, MeasuredValue>> Metrics, decimal TopLanding,
         Func<decimal, decimal> ExpectedFlight,
-        // The story's "flight term never exceeds 599 × rate" half: true where
-        // the flight term is rate-capped (85c/30/50). F5L scores the flight
-        // piecewise — declining past 390 s by rule, so a below-horn flight
-        // term can exceed the W−1 term there; its never-out-scores guarantee
-        // holds at the total level (the lost 100-point landing dominates).
+        // "Flight term never exceeds 599 × rate" holds where the term is rate-capped. F5L's
+        // piecewise can exceed it below the horn; the lost 100-point landing dominates.
         bool FlightNeverExceedsLandedTerm);
 
     private static ImmutableArray<HornCase> HornCases() =>
@@ -601,9 +559,8 @@ public class LandingZeroAndFlyawayTests
                 new Dictionary<string, MeasuredValue>(), []),
             900, s => F3JHorn(s, 0.2m), 100,
             s => Math.Min(s, 899m), true),
-        // F5L scores the flight piecewise (2 pt/s to 390 s, −2 past it), so
-        // the flight term is stated, not capped: 780 − 2(s−390) across the
-        // swept band, which never exceeds the landed 539's 482.
+        // F5L's piecewise term is stated, not capped: 780 − 2(s−390)
+        // never exceeds the landed 539's 482 across the swept band.
         new("60-f5l/prelim",
             ResolveF5LTask(0),
             540, s => F5LHorn(s, 0.2m), 100,
@@ -614,14 +571,8 @@ public class LandingZeroAndFlyawayTests
             s => 780m - 2m * (s - 390m), false),
     ];
 
-    // Invariant (ii) *horn*: for stopwatch readings across [W−2, W+1] a
-    // reading ≥ W earns no landing, its flight term never exceeds the W−1
-    // flight term, and the flyaway total never out-scores the landed W−1.
-    // The sweep is integer seconds: every stopwatch-pair metric in the corpus
-    // declares integer-second precision (Truncate/1 on the 85c/30/60 flight
-    // times; F3J records flightTime at 0.1 s but integer readings are exact),
-    // so the integer sweep meets the horn boundary faithfully. The
-    // sub-second truncation band is pinned separately above, at capture.
+    // Horn: readings ≥ W earn no landing and the flyaway never out-scores a landed W−1.
+    // Integer seconds suffice here; sub-second truncation is pinned at capture above.
     [Fact]
     public void Horn_readings_earn_no_landing_and_never_outscore_a_landed_W_minus_1()
     {

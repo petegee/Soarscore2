@@ -1,13 +1,5 @@
-// kanban/completed/rem_pilot-groups-test-coverage-gaps.md WI-1. The fake
-// that stands in for the store's (Owner, Name) unique index over live pilot
-// groups (WI-6's read-model compound index is the real arbiter; the real
-// backend behaviour is proved in Infrastructure). Every append is checked
-// against the prospective rows — folded from the log, exactly as the real
-// index's trigger would — and a collision, create or rename, is refused with
-// the real store's unique-constraint code. The handler-level property
-// (PilotGroupUniqueNamePropertyTests) relies on this so each collision
-// surfaces where it really does: create through the handler's friendly
-// nameTaken pre-read, rename through this index.
+// Fakes the unique (Owner, Name) index over live pilot groups: a colliding create or rename is
+// refused with the real store's unique-constraint code.
 
 using Soarscore.Application.Auth;
 using Soarscore.Application.Tests.Common.People;
@@ -45,11 +37,7 @@ internal sealed class IndexSimulatingEventStore : IEventStore
     public async Task<Result<long>> AppendAsync(
         Guid streamId, ExpectedVersion expected, Actor actor, IReadOnlyList<IDomainEvent> events, CancellationToken cancellationToken = default)
     {
-        // The prospective row: this stream's folded row after these events
-        // land. Only a row from ANOTHER stream can collide with it — the
-        // stream's own current row is being replaced by the same append.
-        // A first append's stream is not in the log yet, so the default is
-        // the row the new events alone would mint (a create's whole row).
+        // The row this stream would have after the append. Only another stream's row can collide with it.
         var all = await this.inner.ReadAllAsync(0, int.MaxValue, cancellationToken);
         var prospective = FoldRow(events);
         var otherRows = new List<(PersonId Owner, string Name)>();
@@ -91,11 +79,8 @@ internal sealed class IndexSimulatingEventStore : IEventStore
         long fromPosition, int batchSize, CancellationToken cancellationToken = default) =>
         this.inner.ReadAllAsync(fromPosition, batchSize, cancellationToken);
 
-    /// <summary>
-    /// Folds one stream's events to its live row: the creation's (Owner, Name),
-    /// renamed along, and gone after a delete. Non-group events contribute
-    /// nothing — a person stream has no row.
-    /// </summary>
+    /// <summary>One stream's live (Owner, Name): follows renames, null after delete or for non-group
+    /// streams.</summary>
     private static (PersonId Owner, string Name)? FoldRow(IEnumerable<IDomainEvent> events)
     {
         (PersonId, string)? row = null;

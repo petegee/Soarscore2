@@ -1,16 +1,5 @@
-// kanban/completed/create-competition-steel-thread-plan.md WI-1's pass-through
-// property: CompetitionProjection.Apply's default arm (`_ => current`) must
-// hold for every CompetitionEvent subtype the projection does not read, not
-// just the one hand-picked example CompetitionProjectionTests.cs already
-// covers. Complements that file's fixed example the same way
-// ClassDefinitionProjectionPropertyTests.cs complements
-// ClassDefinitionProjectionTests.cs.
-//
-// task-round-lifecycle.md WI-8 gave the projection a State column, so PhaseDrawn
-// and competition-scope Finalised are no longer pass-through and leave this list.
-// The Finalised instance below stays, deliberately, at PHASE scope: freezing one
-// phase and naming who was promoted is not the competition being over, and this
-// property is what pins that distinction.
+// CompetitionProjection passes through every event type it does not read. Finalised is here at
+// phase scope only: freezing a phase is not the competition being over.
 
 using CsCheck;
 using Soarscore.Application.Queries.Competitions;
@@ -24,9 +13,7 @@ namespace Soarscore.Application.Tests.Queries.Competitions;
 
 public class CompetitionProjectionPropertyTests
 {
-    // One minimal-but-valid instance per non-CompetitionCreated event type —
-    // Gen.OneOf samples across these rather than needing a full
-    // generator per event shape, per WI-1's own suggestion.
+    // One minimal instance per non-CompetitionCreated event type, sampled by Gen.OneOf.
     private static readonly CompetitionEvent[] OtherEventTypes = BuildOtherEventTypes();
 
     private static readonly Gen<CompetitionEvent> AnyOtherEvent = Gen.OneOf(OtherEventTypes);

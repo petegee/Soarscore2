@@ -6,14 +6,8 @@ using Xunit;
 
 namespace Soarscore.Domain.Tests;
 
-/// <summary>
-/// JSON round-trips for the seven team events — kanban/completed/teams-mvp.md
-/// WI-3, following the existing CompetitionEventJsonTests pattern byte for
-/// byte: serialize as the union, assert the <c>$kind</c> discriminator,
-/// deserialize, re-emit, and require byte-for-byte stability
-/// (SoarscoreEventJson.Options — the single source both stores' conventions
-/// copy).
-/// </summary>
+/// <summary>JSON round-trips for the seven team events: check <c>$kind</c> and require byte-for-byte
+/// stability under SoarscoreEventJson.Options.</summary>
 public class TeamsEventJsonTests
 {
     private static readonly DateTimeOffset At = new(2026, 9, 2, 9, 0, 0, TimeSpan.Zero);
@@ -138,11 +132,8 @@ public class TeamsEventJsonTests
         AssertRoundTrip(@event, "teamClassificationConfigured");
     }
 
-    // kanban/completed/teams-mvp.md WI-7 — the Finalisation shape change. The
-    // declared team results ride inside the existing Finalised event, so the
-    // round-trip proof is about the payload: the decimal-as-string convention
-    // (LADR-0001 §4.6) reaches Total/Score through the generic converter, and
-    // the typed ids survive as Guids.
+    // Declared team results ride inside Finalised: decimal-as-string and the typed ids
+    // must survive the round-trip.
 
     [Fact]
     public void Finalised_event_round_trips_declared_team_results_through_SoarscoreEventJson_byte_for_byte()

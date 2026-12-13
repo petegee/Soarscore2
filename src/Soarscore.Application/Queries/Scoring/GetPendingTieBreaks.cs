@@ -1,11 +1,5 @@
-// operational-tie-break-resolution.md WI-3 (D8). The dedicated read surface for
-// pending ties — the surface CompetitionResult.PendingTieBreaks' doc comment
-// anticipated. The leaderboard view (CompetitionScoreView) is untouched.
-//
-// Handler: CompetitionLoader -> EntryCollector -> ScoringService.ScoreCompetition
-// (the identical pipeline ScoreCompetitionHandler runs) -> map
-// result.PendingTieBreaks. No person-name resolution: views carry refs (house
-// pattern; no name-resolution query exists).
+// The read surface for pending tie-breaks. Runs the same scoring pipeline as
+// ScoreCompetitionHandler; views carry refs, not person names.
 
 using System.Collections.Immutable;
 using Soarscore.Application.Common.Competitions;
@@ -51,9 +45,7 @@ public sealed class GetPendingTieBreaksHandler(IEventStore eventStore, IEntryQue
 
         var scored = ScoringService.ScoreCompetition(
             competitionLoaded.Value.Competition, entriesLoaded.Value,
-            // As ScoreCompetitionHandler — the declared instruments compose
-            // with the class table at resolution; no declaration here means
-            // distances only.
+            // Declared instruments compose with the class table; none declared means distances only.
             competitionLoaded.Value.Competition.DeclaredInstruments?.Instruments ?? []);
         if (scored.IsFailure)
         {

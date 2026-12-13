@@ -1,9 +1,5 @@
-// authentication-and-authorisation.md WI-5 — the Organiser role (glossary
-// "Role"): contest structure, rulings and CD authority for v1, the role the
-// trust model grants "can do everything" reach. An unauthenticated caller is
-// a 401 (mode table: anonymous callers get 401s, unauthorised ones 403s) —
-// D10's step-1 shape, same as SelfOrOrganiserPolicy. The role check is the
-// rest of the policy — auth.forbidden maps to 403 (WI-9's status-code table).
+// Contest structure and rulings need the Organiser role: 401 when unauthenticated,
+// otherwise auth.forbidden (403).
 
 using Soarscore.Domain.People;
 

@@ -1,11 +1,5 @@
-// kanban/completed/capture-a-score-steel-thread-plan.md WI-7's own "Verify": feed
-// EntryOpened and check the built summary, then feed one of the other five
-// event types against a non-null summary and assert the second call is a
-// no-op rather than a throw — EntryProjection.Apply's default arm is
-// `_ => current`, mirroring Competitions/CompetitionProjectionTests.cs, and
-// for the same reason: FlightOpened/MeasurementCaptured land on every Entry
-// stream this thread's own commands create (WI-8), so a throwing default
-// would crash the projection on ordinary use, not just future event types.
+// An event with no arm leaves the summary unchanged: FlightOpened and MeasurementCaptured
+// land on every Entry stream, so a throwing default would crash on ordinary use.
 
 using AwesomeAssertions;
 using Soarscore.Application.Queries.Entries;

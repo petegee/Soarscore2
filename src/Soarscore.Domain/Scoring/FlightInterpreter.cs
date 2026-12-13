@@ -1,9 +1,5 @@
-// FlightInterpreter — kanban/completed/scoring-service-plan.md WI-3.
-//
-// Evaluates one Flight's measurements through flightValidWhen and through the
-// raw score terms. This is a pure function — same inputs, same outputs.
-// Flight-local boundary: it sees one Flight's measurements + flight.sequence
-// intrinsic. It never sees sibling flights or task-level state.
+// Pure evaluation of one flight against flightValidWhen and the raw score terms. It sees only that
+// flight's measurements and sequence, never sibling flights or task-level state.
 
 using System.Collections.Immutable;
 using System.Globalization;
@@ -19,28 +15,9 @@ namespace Soarscore.Domain.Scoring;
 public static class FlightInterpreter
 {
     /// <summary>
-    /// Evaluate one flight: resolve measurements, apply flightValidWhen,
-    /// evaluate each raw score term, return score + per-term breakdown.
+    /// Evaluate one flight from its amendment-resolved measurements. A reading is composed with the class
+    /// table only inside lookups; predicates and other terms read the observation untouched.
     /// </summary>
-    /// <param name="task">The resolved task definition.</param>
-    /// <param name="flightSequence">The flight's 1-based sequence number.</param>
-    /// <param name="resolvedMetrics">
-    /// Pre-resolved effective measurements for this flight (amendments applied
-    /// — MeasurementDigest.Resolve is the orchestrator's job, not this one's).
-    /// </param>
-    /// <param name="instruments">
-    /// The effective instrument per metric (tape-points-landing-seeds.md WI-4),
-    /// from <see cref="ResolvedMeasurements.Instruments"/> — null (or absent
-    /// key) names no instrument: a distance. A reading is composed with the
-    /// class table through WI-1's <see cref="TapeComposition"/> inside the
-    /// lookup's own evaluation only; every predicate, validity gate and
-    /// non-lookup term reads the observation untouched (owner decision 7).
-    /// </param>
-    /// <param name="declaredInstruments">
-    /// The competition's declared set (WI-3) — the only scales a reading may
-    /// name. Default (empty) is the competition that declared nothing: every
-    /// measurement takes the existing distance path byte for byte.
-    /// </param>
     public static InterpretedFlight Interpret(
         ResolvedTask task,
         int flightSequence,
@@ -61,9 +38,7 @@ public static class FlightInterpreter
         if (instruments is not null && instruments.Count == 0)
             instruments = null;
 
-        // The declared unit per metric, for WI-1's unit-match check at
-        // composition time (the declaration already checked it — this is the
-        // scoring-time half of the same gate, never a guess).
+        // Declared unit per metric, for the unit-match check when a reading is composed with the table.
         Dictionary<string, string?>? metricUnits = null;
         if (!declaredInstruments.IsDefaultOrEmpty)
         {
@@ -104,8 +79,7 @@ public static class FlightInterpreter
     }
 
     /// <summary>
-    /// Evaluate a single ScoreTerm against resolved measurements.
-    /// Internal static — shared with WI-5 (NormalisationEngine) for ScoreNormalised terms.
+    /// Evaluate one ScoreTerm against resolved measurements; shared with normalisation.
     /// </summary>
     internal static TermContribution EvaluateTerm(
         ScoreTerm term,
@@ -139,7 +113,7 @@ public static class FlightInterpreter
         // Resolve cap: after ResolveTask, Cap is either null or a Literal
         decimal? capValue = term.Cap is NumberOrParam.Literal l ? l.Value : null;
 
-        // PerFlight: clamp the metric. PerTask: leave uncapped — WI-4 corrects.
+        // PerFlight: clamp the metric. PerTask: leave uncapped here; the cap is applied across flights.
         var effectiveMetric = rawMetric;
         if (capValue.HasValue && term.CapScope == CapScope.PerFlight)
             effectiveMetric = Math.Min(rawMetric, capValue.Value);
@@ -159,10 +133,8 @@ public static class FlightInterpreter
         ImmutableArray<DeclaredInstrument> declaredInstruments,
         IReadOnlyDictionary<string, string?>? metricUnits)
     {
-        // A reading names its instrument: compose it with the class table
-        // through WI-1's pure function, inside this lookup's own evaluation.
-        // A measurement naming none is a distance and takes the existing walk
-        // below, byte for byte — including the fallthrough.
+        // A reading names its instrument and is composed with the class table inside this lookup only.
+        // A measurement naming none is a distance and takes the walk below, fallthrough included.
         if (instruments is not null
             && instruments.TryGetValue(term.MetricRef, out var instrument))
         {
@@ -185,14 +157,8 @@ public static class FlightInterpreter
     }
 
     /// <summary>
-    /// The composed evaluation (tape-points-landing-seeds.md WI-4): the
-    /// reading's band, denoted by the named declared scale, awards what the
-    /// class table gives every distance in that band (owner decision 5). The
-    /// declaration gate already refused every pairing this function cannot
-    /// compose, so each throw below is unreachable through the write path —
-    /// a loud refusal, never a guess and never a distance fallback. The
-    /// contribution consumes the READING (the observation, decision 4), not a
-    /// reverse-mapped distance: there is no reverse-distance API.
+    /// A reading's band on its declared scale awards what the class table gives every distance in it.
+    /// Adoption refused any uncomposable pairing, so each throw is unreachable; never a distance fallback.
     /// </summary>
     private static TermContribution EvaluateComposedLookup(
         LookupTerm term,
@@ -245,15 +211,8 @@ public static class FlightInterpreter
         return new TermContribution(MetricConsumed: reading, Points: award.Value);
     }
 
-    // kanban/completed/signed-width-piecewise-integration.md. The walk from the
-    // origin to metric − origin is a SIGNED integral ∫rate·d(adjusted): the
-    // direction of travel (the sign of `adjusted`) multiplies the accumulated
-    // rate × width. A band above the origin contributes +width × rate; a band
-    // below it has its rate's sign flipped by the direction of travel, which is
-    // how a class writes a bonus: a negative rate over a negative portion is
-    // what makes a low launch a bonus. FAI F5K's
-    // Below(0, −0.5) is correct as written; NZ F5K NDC's below-origin bonus
-    // bands carry the same negative-rate encoding (NZ.3.16.29 g).
+    // A signed integral from the origin: a band below it flips its rate's sign, so a negative rate
+    // there is a low-launch bonus (F5K's Below(0, -0.5); NZ.3.16.29 g encodes its bonus the same way).
     private static TermContribution EvaluatePiecewise(PiecewiseTerm term, IReadOnlyDictionary<string, MeasuredValue> metrics)
     {
         var metricValue = GetNumberMetric(term.MetricRef, metrics);
@@ -302,10 +261,8 @@ public static class FlightInterpreter
         ImmutableArray<DeclaredInstrument> declaredInstruments,
         IReadOnlyDictionary<string, string?>? metricUnits)
     {
-        // The condition reads the observations untouched (owner decision 7):
-        // eligibility gates (F3J.10.8/.9 touch and overfly) still remove the
-        // bonus for either input form. Composition rewrites only what the
-        // branch's LookupTerm is evaluated against.
+        // The condition reads the observations untouched, so eligibility gates (F3J.10.8/.9 touch and
+        // overfly) remove the bonus for either input form; only the lookup is composed.
         if (PredicateEvaluator.Evaluate(term.When, metrics))
         {
             return EvaluateTerm(term.Then, metrics, instruments, declaredInstruments, metricUnits);

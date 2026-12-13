@@ -1,16 +1,6 @@
 using System.Collections.Immutable;
-// WI-2 of kanban/completed/flight-zeroing-vs-task-gate.md — failing tests first.
-//
-// Pins the WI-1 decision: a flight zeroed by `flightValidWhen` does NOT
-// participate in the `task.ValidWhen` gate. The task gate judges countable
-// selected flights only (countable = selected flights that passed the flight
-// gate); a task-void condition on a countable flight still voids the cell.
-// Named invariant: **a flightValidWhen failure zeroes exactly that flight's
-// contribution and never changes selection count or cell state; a
-// task.ValidWhen failure on a countable selected flight voids the cell.**
-//
-// All tests go through the real pipeline — FlightInterpreter.Interpret →
-// FlightSelector.SelectAndScore, no mocks between stages.
+// A flight zeroed by `flightValidWhen` does not take part in the `task.ValidWhen` gate, which judges countable
+// (flight-gate-passing) selected flights only. Invariant: a flightValidWhen failure zeroes just that flight; a task failure voids the cell.
 
 using AwesomeAssertions;
 using CsCheck;
@@ -29,12 +19,8 @@ public class FlightZeroingTaskGateTests
     [Fact]
     public void F5K_TaskA_one_flight_off_field_zeroes_only_that_flight()
     {
-        // 5.5.10.12 flight penalty b: "zero points for that flight only".
-        // Four selected flights (BestN 4 of 4), the 55 s flight off-field.
-        // The off-field flight stays selected with score 0; the cell stays
-        // Valid with the raw score of the other three. The 55 s flight sits
-        // below its 60 s target, so no clamping re-scores it (the clamp
-        // regression is pinned separately below).
+        // 5.5.10.12 flight penalty b: "zero points for that flight only". The off-field 55 s flight stays selected
+        // at 0 and the cell stays Valid; it is below its 60 s target, so no clamp re-scores it.
         var task = ResolveF5KTaskA();
 
         var flights = new List<InterpretedFlight>
@@ -87,12 +73,8 @@ public class FlightZeroingTaskGateTests
     [Fact]
     public void Both_gate_task_zeroed_flight_does_not_void_the_cell()
     {
-        // The WI-1 combination rule: a flight zeroed by flightValidWhen does
-        // not participate in the task.ValidWhen gate — even when its original
-        // metrics would fail that gate (they remain the record of what was
-        // flown, not live gate input). Here flight 2 is off-field (zeroed) AND
-        // its original metrics fail the task gate; the countable flight 1
-        // passes it, so the cell is Valid with flight 1's score.
+        // A flight zeroed by flightValidWhen is skipped by the task gate even when its original metrics would fail it.
+        // Flight 2 is zeroed and fails the task gate; countable flight 1 passes, so the cell is Valid with flight 1's score.
         var task = MakeTwoGateTask(new AllFlights());
 
         var flights = new List<InterpretedFlight>
@@ -137,10 +119,8 @@ public class FlightZeroingTaskGateTests
     [Fact]
     public void Both_gate_task_countable_flight_failing_task_gate_still_voids_cell()
     {
-        // Negative control: WI-1's carve-out must not defang the F3B-C/F3F
-        // semantics. A countable (flight-gate-passing) flight failing the task
-        // gate voids the whole cell even with the flight gate live beside it
-        // — the zeroed flight's task-gate compliance does not save it.
+        // Negative control: a countable flight failing the task gate voids the whole cell, even with a zeroed flight
+        // beside it that would have passed (the F3B-C/F3F semantics).
         var task = MakeTwoGateTask(new AllFlights());
 
         var flights = new List<InterpretedFlight>
@@ -185,19 +165,16 @@ public class FlightZeroingTaskGateTests
     [Fact]
     public void Clamp_recompute_does_not_un_zero_a_flight_zeroed_by_flight_gate()
     {
-        // F5K Task A: the off-field 300 s flight ranks longest, takes the 240 s
-        // target, and ClampAndRecompute re-scores every term on the clamped
-        // metrics WITHOUT re-checking flightValidWhen — silently un-zeroing it
-        // (240 instead of 0). The zero must survive the clamp: the zeroed
-        // flight contributes exactly 0 and the raw score is the other three.
+        // F5K Task A: the off-field 300 s flight ranks longest but, zeroed, takes no target, so the 200 s flight moves up
+        // to 240 s. The clamp re-score must not un-zero it: the other three score at their moved-up targets, 60 s left unfilled.
         var task = ResolveF5KTaskA();
 
         var flights = new List<InterpretedFlight>
         {
-            InterpretF5K(task, 1, flightTime: 300m, landedOnField: false), // clamped to 240
-            InterpretF5K(task, 2, flightTime: 200m),                       // clamped to 180
-            InterpretF5K(task, 3, flightTime: 110m),                       // under 120 target
-            InterpretF5K(task, 4, flightTime: 50m),                        // under 60 target
+            InterpretF5K(task, 1, flightTime: 300m, landedOnField: false), // zeroed: takes no target
+            InterpretF5K(task, 2, flightTime: 200m),                       // takes the 240 s target
+            InterpretF5K(task, 3, flightTime: 110m),                       // takes the 180 s target
+            InterpretF5K(task, 4, flightTime: 50m),                        // takes the 120 s target
         };
 
         var result = FlightSelector.SelectAndScore(
@@ -206,21 +183,17 @@ public class FlightZeroingTaskGateTests
         result.State.Should().Be(TaskResultState.Valid);
         result.Selection!.Flights.Should().HaveCount(4);
         ScoreOf(result, 1).Should().Be(0m);
-        ScoreOf(result, 2).Should().Be(180m); // clamping still applies to countable flights
+        ScoreOf(result, 2).Should().Be(200m); // clamping still applies to countable flights
         ScoreOf(result, 3).Should().Be(110m);
         ScoreOf(result, 4).Should().Be(50m);
-        result.RawScore.Should().Be(340m); // 180 + 110 + 50
+        result.RawScore.Should().Be(360m); // 200 + 110 + 50
     }
 
     // ------------------------------------------------------ the invariant as a property
 
     /// <summary>
-    /// The WI-2 invariant over random flag-vectors on a fixed two-gate task:
-    /// raw == the sum over countable (flight-gate-passing) flights of their
-    /// scores, every zeroed selected flight scores 0 and stays selected, and
-    /// the cell is NoResult iff some countable selected flight fails the task
-    /// gate. Fails today for vectors where a zeroed flight's original metrics
-    /// fail the task gate — the unwitnessed conflict this story exists to fix.
+    /// Over random flag-vectors on a fixed two-gate task: raw is the sum of countable flights' scores, zeroed flights score 0
+    /// and stay selected, and the cell is NoResult iff a countable selected flight fails the task gate.
     /// </summary>
     [Fact]
     public void Zeroing_and_task_gate_invariant_holds_over_random_flag_vectors()
@@ -266,18 +239,11 @@ public class FlightZeroingTaskGateTests
         });
     }
 
-    // ------------------------------------ recordedness zeroing (add-recorded-predicate.md WI-5)
+    // ------------------------------------ recordedness zeroing
 
     /// <summary>
-    /// The recordedness zero stays selected at zero (settled decision 5's
-    /// re-evaluation consistency, kanban/completed/add-recorded-predicate.md
-    /// WI-5): the flight with no start height recorded (5.5.11.7 e) is FLOWN —
-    /// it interprets to State Valid at score 0 and is the entry's selected
-    /// flight for the round, consuming its slot. Under LastFlight selection the
-    /// zeroed flight IS the selection and its predecessor is not promoted (the
-    /// F3K.9.3 precedent); under AllFlights it sits in the selection at 0.
-    /// Proved through the real pipeline (ScoreGroup → InterpretAllFlights →
-    /// SelectAndScore), not asserted from the interpreter.
+    /// The flight with no start height recorded (5.5.11.7 e) is flown: it is Valid at 0 and consumes its slot. Under LastFlight
+    /// it is the selection and its predecessor is not promoted (F3K.9.3); under AllFlights it sits in the selection at 0.
     /// </summary>
     [Fact]
     public void Recordedness_gate_zeroed_flight_is_the_selected_flight_at_zero()
@@ -302,13 +268,8 @@ public class FlightZeroingTaskGateTests
     }
 
     /// <summary>
-    /// ... and the clamp cannot un-zero it: ranked by flightTime the
-    /// height-less 300 s flight ranks longest, takes the 240 s target, and
-    /// ClampAndRecompute's guard re-evaluates the gate on the flight's
-    /// post-insertion metrics — where the assumption loop can never have
-    /// inserted a start height (check 24), so the recordedness arm is still
-    /// false and the zero stands whatever the clamped flight time would have
-    /// scored.
+    /// The recordedness zero takes no target: the height-less 300 s flight ranks longest but consumes none, so the 200 s flight
+    /// takes the freed 240 s target. Its zero stands because the gate re-evaluates on metrics where no start height was inserted.
     /// </summary>
     [Fact]
     public void Recordedness_gate_zeroed_flight_survives_the_target_clamp()
@@ -326,9 +287,8 @@ public class FlightZeroingTaskGateTests
         };
         var classDef = RecordednessFixtures.Class(task);
 
-        // Three flights, ranked by flightTime: the height-less 300 s flight
-        // ranks longest and is selected BestN-2 beside the 200 s flight —
-        // whose 200 s clamps to its 120 s target.
+        // Ranked by flightTime: the zeroed height-less 300 s flight takes no target, so the 200 s flight takes the freed
+        // 240 s target and the 100 s flight goes unselected.
         var entry = MetricAbsenceFixtures.OpenEntry(flightCount: 3);
         entry = CaptureRecordednessRound(entry, 1, flightTime: 200m, startHeight: 0m, landing: 1m);
         entry = CaptureRecordednessRound(entry, 2, flightTime: 100m, startHeight: 0m, landing: 1m);
@@ -338,20 +298,17 @@ public class FlightZeroingTaskGateTests
 
         row.State.Should().Be(TaskResultState.Valid);
         row.Selection!.Flights.Should().HaveCount(2, "the zeroed flight is FLOWN and consumes a BestN slot");
-        ScoreOf(row, 3).Should().Be(0m, "the clamp re-evaluates the gate on the post-insertion metrics — no height was inserted, so the zero stands");
-        ScoreOf(row, 1).Should().Be(170m, "the countable flight clamps 200→120: 120 flight + 0 height + 50 landing");
-        row.RawScore.Should().Be(170m);
+        ScoreOf(row, 3).Should().Be(0m, "the gate re-evaluates on the post-insertion metrics — no height was inserted, so the zero stands");
+        ScoreOf(row, 1).Should().Be(250m, "the 200 s flight takes the freed 240 s target: 200 flight + 0 height + 50 landing");
+        row.RawScore.Should().Be(250m);
         row.AwaitingCapture.Should().BeEmpty();
     }
 
     // ------------------------------------------------------ helpers
 
     /// <summary>
-    /// Capture one recordedness-shape flight's demands through the Entry
-    /// decide function; a null startHeight is the blank — the recordedness
-    /// absence the gate judges. The exception metrics are left blank too: the
-    /// shape's assumptions resolve them compliant, exactly as capture leaves
-    /// them.
+    /// Captures one recordedness-shape flight; a null startHeight is the blank the gate judges. The exception metrics are
+    /// left blank too, so the shape's assumptions resolve them compliant.
     /// </summary>
     private static Entry CaptureRecordednessRound(Entry entry, int sequence, decimal flightTime, decimal? startHeight, decimal landing)
     {
@@ -367,10 +324,8 @@ public class FlightZeroingTaskGateTests
             (int)f.Metrics["flight.sequence"].Number!.Value == sequence).Score;
 
     /// <summary>
-    /// A synthetic task carrying BOTH gates on disjoint flag metrics: the
-    /// flight gate reads "onField" (zeroes one flight), the task gate
-    /// reads "inZone" (voids the cell). No class-specific knowledge —
-    /// both gates are plain class data the engine reads generically.
+    /// A synthetic task with both gates on disjoint flag metrics: the flight gate reads "onField" (zeroes one flight),
+    /// the task gate reads "inZone" (voids the cell).
     /// </summary>
     private static ResolvedTask MakeTwoGateTask(FlightSelection flights) => new(
         Code: "ZT", Name: "Two-gate synthetic",

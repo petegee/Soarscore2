@@ -1,17 +1,5 @@
-// kanban/completed/turn-around-window-score-validation.md WI-4 — step
-// definitions for Features/TurnaroundWindowWarnings.feature. Real HTTP against
-// the real Soarscore.Api (AcceptanceFixture.Client), the same discipline
-// CapturingAScoreSteps.cs established.
-//
-// A self-contained Steps class with deliberately distinct Given phrasing
-// (ScoringACompetitionSteps.cs's header records why: Reqnroll binds step
-// regexes assembly-wide, so this class must not reuse another feature's step
-// text). F3K Task D (SeedF3K.cs: two flights, AllFlights, 600 s window,
-// cap 300/flight): the organiser's worked example, verbatim.
-//
-// F3K's two validity flags (launchedInWorkingTime, landedWithinWindow) are
-// recorded exceptions — absence resolves to compliance (SeedF3K.cs) — so
-// capturing flightTime alone yields Valid flights.
+// F3K Task D (two flights, 600 s window, 300 cap each) as the organiser's worked example.
+// Both validity flags default to compliance, so flightTime alone is Valid.
 
 using System.Globalization;
 using AwesomeAssertions;
@@ -84,9 +72,7 @@ public sealed class TurnaroundWindowWarningsSteps
             new PublishClassDefinition(ClubClass.Build(metricName, declaration == "declares a duration")));
     }
 
-    // For a ChooseFromCatalogue phase (F3K): the table names the task the CD
-    // picked for each round — DrawPhase's taskRefs. Distinct text from
-    // CapturingAScoreSteps' "a drawn preliminary phase with these tasks".
+    // The table names each round's task (DrawPhase's taskRefs); text differs from the other step.
     [Given("^the preliminary phase is drawn with these tasks$")]
     public async Task GivenThePreliminaryPhaseIsDrawnWithTheseTasks(Table table)
     {
@@ -163,8 +149,7 @@ public sealed class TurnaroundWindowWarningsSteps
         row.State.Should().Be(TaskResultState.Valid);
         row.Warnings.Should().ContainSingle($"competitor {competitorOrdinal}'s row carries exactly one warning");
         row.Warnings[0].Code.Should().Be(code);
-        // The message names the summed seconds — the verbatim readout the CD
-        // sees (WI-1's format, asserted here only for its load-bearing fact).
+        // The message names the summed seconds.
         row.Warnings[0].Message.Should().NotBeNullOrWhiteSpace();
     }
 
@@ -197,9 +182,7 @@ public sealed class TurnaroundWindowWarningsSteps
     public void ThenTheGroupsNormalisedScoresAre(Table table)
     {
         ArgumentNullException.ThrowIfNull(table);
-        // Warn-through: the winner-takes-1000 ratio is computed over the
-        // recorded raws exactly as without the story — a silent clamp or
-        // refusal would move every row here.
+        // Warnings do not block: the normalisation uses the recorded raws unchanged.
         this.views![0].WinnerRef.Should().Be(this.competitors[0]);
         this.views[0].Results.Single(r => r.CompetitorRef == this.competitors[0]).RawScore.Should().Be(1000m);
         foreach (var row in table.Rows)

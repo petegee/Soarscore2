@@ -126,7 +126,7 @@ Development is agent-assisted, in Claude Code or opencode. Both read
 and offer the same commands. Work is tracked as stories on the `kanban/` board.
 
 One-time setup per clone, to install the pre-commit hook (it checks board
-citations and refreshes `graphify-out/` when C# is staged):
+citations):
 
 ```sh
 git config core.hooksPath build/git-hooks

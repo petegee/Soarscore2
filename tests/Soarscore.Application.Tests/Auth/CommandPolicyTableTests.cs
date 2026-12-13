@@ -1,9 +1,5 @@
-// authentication-and-authorisation.md WI-10 — the companion unit test for the
-// enforcement-totality property: the table's mapping is pinned against the
-// documented §Per-command policy table, so a flipped row (e.g. an Organiser
-// row flipped to Authenticated) fails here before the property test's
-// principal-state sweep gets a chance. The property remains the totality
-// oracle over the pipeline; this test is the *mapping* oracle over the table.
+// Pins the runtime table to the documented policy per command, so a flipped row fails here
+// before the pipeline property test sweeps principal states.
 
 using AwesomeAssertions;
 using Soarscore.Application.Auth;
@@ -14,12 +10,7 @@ namespace Soarscore.Application.Tests.Auth;
 
 public class CommandPolicyTableTests
 {
-    // The documented §Per-command policy table — "O" = OrganiserPolicy,
-    // "A" = AuthenticatedPolicy, "S" = SelfOrOrganiserPolicy,
-    // "C" = CapturePolicyPolicy, "K" = ContactDetailsPolicy.
-    // The documented §Per-command policy table lives in DocumentedPolicyTable —
-    // the one oracle both the mapping test and the enforcement-totality
-    // property read (rem_auth-test-coverage-gaps WI-1/I1).
+    // O = Organiser, A = Authenticated, S = SelfOrOrganiser, C = CapturePolicy, K = ContactDetails.
     private static readonly IReadOnlyDictionary<Type, string> Expected = DocumentedPolicyTable.Expected;
 
     private static string Kind(ICommandPolicy policy) => policy switch

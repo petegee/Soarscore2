@@ -1,11 +1,5 @@
-// Example-based facts for the destination-aware scoring law —
-// kanban/completed/reflight-aggregate-destination.md WI-1. One competitor's
-// score may be produced by a task-round other than the round it aggregates
-// into (a make-up flight: role Entitled, CountsForRoundOrdinal naming the
-// missed round), and each D7 refusal fires on its own shape. Mirrors
-// ScoringServiceAnnulmentTests' fixture style: a small synthetic class whose
-// task is un-normalised (raw pass-through), so a competitor's total is exactly
-// the sum of their collapsed cells and every arithmetic expectation is exact.
+// Destination-aware scoring facts: a make-up flight (Entitled, CountsForRoundOrdinal) and
+// each refusal, on an un-normalised synthetic task so totals are exact.
 
 using System.Collections.Immutable;
 using AwesomeAssertions;
@@ -64,12 +58,8 @@ public class ReflightDestinationTests
         ],
         };
 
-    /// <summary>
-    /// Three registered competitors; one Drawn group per round holding all of
-    /// them, one task-round (ordinal 1) per round at the given task code.
-    /// Returns the competition, the competitors in registration order, and the
-    /// hosting group of each round.
-    /// </summary>
+    /// <summary>Three competitors, one Drawn group and task-round per round; returns the competition,
+    /// the competitors in registration order and each round's hosting group.</summary>
     private static (Competition Competition, List<CompetitorId> Competitors, IReadOnlyDictionary<int, GroupId> GroupByRound) BuildCompetition(
         IReadOnlyList<(int RoundOrdinal, string TaskCode)> rounds,
         ReflightSelection entitled = ReflightSelection.Replacement,
@@ -148,14 +138,8 @@ public class ReflightDestinationTests
         return entry.Apply(captured.Value);
     }
 
-    /// <summary>
-    /// CaptureEntry's twin for shapes the write side refuses since WI-2's
-    /// decide validations (destination not found / not earlier) but which D7's
-    /// scoring law must still refuse loudly — the belt over the write-side
-    /// braces exists for events already in a log, and these are the shapes
-    /// such an event carries. Builds the EntryOpened directly, bypassing the
-    /// decide.
-    /// </summary>
+    /// <summary>Builds EntryOpened directly, bypassing the decide, for shapes it refuses but that
+    /// events already in a log can carry and scoring must refuse loudly.</summary>
     private static Entry UnwritableEntry(
         Competition competition,
         GroupId group,
@@ -182,15 +166,8 @@ public class ReflightDestinationTests
 
     // ========================================================== the make-up cell
 
-    /// <summary>
-    /// The jerilderie-2010 shape in miniature: pilot 29 missed R12 and flew the
-    /// make-up inside R13's group. Here the competitor misses round 2 and makes
-    /// it up inside round 3. The destination-keyed cell must fill round 2's
-    /// ladder slot with the real score, so the ByRound drop walk removes the
-    /// genuinely worst round (round 1's 100) — total 400 + 700 = 1100. A
-    /// synthesised zero (the pre-story behaviour) would drop round 2's 0 and
-    /// total 800; a cell keyed to the hosting round would total 1200.
-    /// </summary>
+    /// <summary>Round 2 is made up inside round 3: its cell fills round 2's slot, so the drop removes round
+    /// 1's 100: total 400 + 700 = 1100 (a synthesised zero gives 800, a hosting-round cell 1200).</summary>
     [Fact]
     public void A_makeup_cell_fills_the_destination_rounds_slot_and_the_drop_walk_consumes_it()
     {
@@ -222,12 +199,8 @@ public class ReflightDestinationTests
         Total(result, competitors[2]).Should().Be(200m);
     }
 
-    /// <summary>
-    /// The comp-135 shape (pilot 128, round 5): an Original plus two make-ups
-    /// with distinct destinations in ONE task-round — three live entries, three
-    /// legitimate cells, the two destination slots filled. The old two-role
-    /// shape law refused this outright.
-    /// </summary>
+    /// <summary>An Original plus two make-ups with distinct destinations in one task-round:
+    /// three live entries, three legitimate cells.</summary>
     [Fact]
     public void An_original_plus_two_makeups_in_one_task_round_scores_three_cells()
     {
@@ -269,9 +242,8 @@ public class ReflightDestinationTests
         var entries = Entries(
             CaptureEntry(competition, groups[1], pilot, 1, raw: 100),
             CaptureEntry(competition, groups[3], pilot, 3, raw: 700),
-            // Counts-for 2 is no longer writable (the decide refuses it,
-            // openEntry.destinationNotFound) — D7's scoring-side refusal is
-            // the belt, tested here via UnwritableEntry.
+            // Counts-for 2 is unwritable (openEntry.destinationNotFound); the scoring refusal
+            // is tested via UnwritableEntry.
             UnwritableEntry(competition, groups[3], pilot, 3, raw: 400,
                 countsForRoundOrdinal: 2),
             CaptureEntry(competition, groups[1], competitors[1], 1, raw: 100),
@@ -285,11 +257,8 @@ public class ReflightDestinationTests
         result.Code.Should().Be("score.reflightDestinationUnresolved");
     }
 
-    /// <summary>
-    /// D7 row 1, trap 8: the destination round exists in the structure but was
-    /// not walked — no entries anywhere in it, so the finding-5 filter dropped
-    /// it and the cell would vanish silently inside Aggregate.
-    /// </summary>
+    /// <summary>The destination round exists but has no entries so was never walked:
+    /// the cell would vanish silently inside Aggregate.</summary>
     [Fact]
     public void A_counts_for_naming_an_unflown_round_fails_unresolved()
     {
@@ -312,11 +281,8 @@ public class ReflightDestinationTests
         result.Code.Should().Be("score.reflightDestinationUnresolved");
     }
 
-    /// <summary>
-    /// D7 row 2: the destination round's task-round at the make-up's (task
-    /// ordinal, task code) does not match the hosting task-round's — the F3B
-    /// multi-task shape the story refuses loudly instead of modelling.
-    /// </summary>
+    /// <summary>The destination's task-round at the make-up's (task ordinal, code) does not match the
+    /// hosting one: the F3B multi-task shape is refused loudly.</summary>
     [Fact]
     public void A_destination_task_mismatch_fails_loudly()
     {
@@ -343,11 +309,8 @@ public class ReflightDestinationTests
         result.Code.Should().Be("score.reflightDestinationTaskMismatch");
     }
 
-    /// <summary>
-    /// D7 row 3 (the D8 shape at score time): the pilot flew the destination
-    /// round too, so two walked task-rounds contribute cells for one
-    /// (competitor, destination round, task) slot.
-    /// </summary>
+    /// <summary>The pilot also flew the destination round, so two task-rounds fill one
+    /// (competitor, destination round, task) slot.</summary>
     [Fact]
     public void A_makeup_for_a_round_the_pilot_also_flew_fails_destination_conflict()
     {
@@ -370,11 +333,8 @@ public class ReflightDestinationTests
         result.Code.Should().Be("score.reflightDestinationConflict");
     }
 
-    /// <summary>
-    /// Two make-ups for ONE destination in one task-round — per destination the
-    /// two-role law holds, so a destination holding two reflight-role entries
-    /// is shape corruption (D3: refuse loudly, never merge).
-    /// </summary>
+    /// <summary>Two make-ups for one destination in one task-round is corruption:
+    /// refused loudly, never merged.</summary>
     [Fact]
     public void Two_makeups_for_one_destination_in_one_task_round_fail_shape()
     {
@@ -400,13 +360,8 @@ public class ReflightDestinationTests
 
     // ========================================================== the ruling
 
-    /// <summary>
-    /// A CD ruling is keyed to the hosting task-round and maps to the unique
-    /// two-candidate destination: the own-round Original + reflight pair takes
-    /// the ruled BetterOf, while the single-candidate make-up destination
-    /// passes Select unchanged — the ruling cannot reach it, which is what
-    /// makes the ruling's destination never ambiguous (D6).
-    /// </summary>
+    /// <summary>A ruling is keyed to the hosting task-round and reaches only the two-candidate destination;
+    /// the single-candidate make-up passes Select unchanged, so it is never ambiguous.</summary>
     [Fact]
     public void The_ruling_maps_to_the_unique_two_candidate_destination()
     {

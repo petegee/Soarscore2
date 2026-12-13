@@ -1,9 +1,4 @@
-// RoundingSupport — extracted per kanban/completed/capture-a-score-steel-thread-plan.md
-// finding 4. ApplyRounding was a private method duplicated identically in
-// FlightSelector.cs and NormalisationEngine.cs; Entry.CaptureMeasurement
-// (Soarscore.Domain.Entries) needed a third copy, so it is a shared internal
-// helper instead. No behaviour change — both prior call sites are unchanged
-// in effect, only in where the code lives.
+// Rounding shared by flight selection, normalisation and measurement capture.
 
 using Soarscore.Domain.PublishedClassDefinition;
 

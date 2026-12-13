@@ -1,7 +1,4 @@
-// The task-round-result read is published: GET /openapi/v1.json describes each
-// flight with the post-normalisation `normalisedTerms` array beside the
-// pre-normalisation `terms`, the widened shape the normalised-term scenarios
-// read on the wire.
+// OpenAPI must describe each task-round-result flight with `normalisedTerms` beside `terms`.
 
 using System.Text.Json;
 using AwesomeAssertions;
@@ -23,10 +20,7 @@ public sealed class TaskRoundResultOpenApiTests
         using var document = JsonDocument.Parse(await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
         var root = document.RootElement;
 
-        // Walk the response's own chain to the flight schema — GroupScoreView
-        // -> results -> CompetitorTaskResultView -> flights -> FlightScoreView
-        // — rather than assume a component name, so the assertion fails if the
-        // read stops carrying flights rather than if a schema is renamed.
+        // Walk from the response to the flight schema, so renaming a component does not fail the test.
         var responseSchema = root.GetProperty("paths").GetProperty("/task-round-result")
             .GetProperty("get").GetProperty("responses").GetProperty("200")
             .GetProperty("content").GetProperty("application/json").GetProperty("schema");

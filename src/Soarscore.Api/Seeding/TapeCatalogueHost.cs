@@ -1,24 +1,5 @@
-// Tape catalogue startup load, policy half — ss_tape-catalogue-on-the-wire.md
-// WI-3. TapeCatalogueLoader (Application) is the mechanics; this hosted service
-// is the deployment policy around it, mirroring ClassCorpusSeederHost:
-//
-//   - Gate: Soarscore:SeedTapes (default true) — a deployment that manages its
-//     own instruments can turn loading off (the catalogue then stays empty).
-//   - Directory: Soarscore:SeedTapesDirectory, default <SeedCorpusDirectory>/tapes
-//     — what the Dockerfile copies tools/Soarscore.SeedData/json/tapes to
-//     (/app/seed/tapes). A missing directory logs a warning and skips, rather
-//     than failing: a bare `dotnet run` from the repo has no seed directory and
-//     must still start, with an EMPTY catalogue.
-//   - Scope: the catalogue is a Singleton (Composition.cs), resolved here from
-//     a scope created for this pass like the class seeder's.
-//   - Timing: registered hosted services start before GenericWebHostService
-//     (Kestrel), so the catalogue is loaded before the API accepts a request.
-//     A defective file throws naming the file (the loader's fail-fast) and the
-//     host fails fast with it.
-//
-// Re-boot reloads from disk — a safe no-op: wholesale replacement, no store
-// appends (there is no store to append to, unlike the class seeder's idempotent
-// command).
+// Loads the tape catalogue before the API takes requests, unless Soarscore:SeedTapes is off.
+// A missing directory leaves it empty; a defective file stops the host.
 
 using Soarscore.Application.Tapes;
 
@@ -65,10 +46,7 @@ internal sealed partial class TapeCatalogueHost(
 
     public Task StopAsync(CancellationToken cancellationToken) => Task.CompletedTask;
 
-    // CA1848/CA1873: source-generated logging — the templates and their
-    // placeholders are byte-identical to the LoggerExtensions calls they
-    // replace; the arguments (the details string above) now evaluate only
-    // when the level is enabled.
+    // Source-generated logging, so arguments are evaluated only when the level is enabled.
     [LoggerMessage(EventId = 1, Level = LogLevel.Information, Message = "Tape catalogue loading disabled (Soarscore:SeedTapes) — the catalogue will stay empty.")]
     private static partial void LogLoadingDisabled(ILogger logger);
 

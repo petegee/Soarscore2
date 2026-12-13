@@ -1,20 +1,5 @@
-// kanban/completed/rem_protect-scoring-team-test-coverage-gaps.md — the named
-// property invariants of the ProtectScoringTeam decide, over a competition
-// built through the real decides.
-//
-// The generators are built to reach the cases the 2026-10-27 retrospective
-// found missing, and each one is listed in the generator comment below:
-// 2-16 competitors, competitor numbers deliberately out of step with
-// registration (ID) order, one or more scoring teams, a withdrawn member
-// already inside the linked group, a team member who also sits in another
-// protection group, colliding group names, and drawn/unknown/empty-team states
-// for the refusal branch.
-//
-// No property returns early on a refusal it did not expect: the first-press
-// properties generate at least one live member, so success is asserted
-// outright; PT2 and PT8 derive the expected branch from the state and assert
-// both the outcome and the refusal code. A silently refused scenario can no
-// longer satisfy any of them.
+// Property invariants of the ProtectScoringTeam decide over competitions built through real decides.
+// No property returns early on an unexpected refusal: expected outcomes are asserted outright.
 
 using System.Collections.Immutable;
 using System.Globalization;
@@ -50,12 +35,8 @@ public class ProtectScoringTeamPropertyTests
         Withdraw,
     }
 
-    /// <summary>
-    /// One single-team state. <paramref name="NumberOrder"/> holds each
-    /// competitor's number in registration order, so number order and ID order
-    /// routinely disagree (A3). <see cref="Members"/>, <see cref="Withdrawn"/>
-    /// and <see cref="Spare"/> are indexes into that registration order.
-    /// </summary>
+    /// <summary>One single-team state. <paramref name="NumberOrder"/> is each number in registration order, so number
+    /// and ID order disagree; <see cref="Members"/>, <see cref="Withdrawn"/>, <see cref="Spare"/> index that order.</summary>
     private sealed record Scenario(
         int[] NumberOrder,
         string TeamName,
@@ -73,11 +54,8 @@ public class ProtectScoringTeamPropertyTests
         public bool HasWithdrawnMemberInGroup => WithdrawnInGroup && Withdrawn.Length > 0;
     }
 
-    /// <summary>
-    /// A state with two or three scoring teams; <see cref="Pressed"/> is always
-    /// a non-first team. <see cref="TeamOf"/> is the team index per competitor,
-    /// or -1 for a competitor on no team.
-    /// </summary>
+    /// <summary>Two or three scoring teams; <see cref="Pressed"/> is never the first.
+    /// <see cref="TeamOf"/> is each competitor's team index, or -1 for none.</summary>
     private sealed record MultiTeamScenario(
         int[] NumberOrder,
         string[] TeamNames,
@@ -97,11 +75,8 @@ public class ProtectScoringTeamPropertyTests
         Gen.Shuffle(Enumerable.Range(1, count).ToArray())
             .Where(numbers => !numbers.SequenceEqual(numbers.Order()));
 
-    /// <summary>
-    /// Single-team states. Always leaves one competitor off the team (so the
-    /// "add" transition has someone to add) and at least one team member live
-    /// (so the first press must succeed).
-    /// </summary>
+    /// <summary>Single-team states with at least one competitor off the team and one member
+    /// live, so both "add" and the first press can succeed.</summary>
     private static readonly Gen<Scenario> ScenarioGen =
         from competitorCount in Gen.Int[2, 16]
         from numbers in ShuffledNumbers(competitorCount)
@@ -131,13 +106,8 @@ public class ProtectScoringTeamPropertyTests
             withdrawnInGroup,
             memberInOtherGroup);
 
-    /// <summary>
-    /// Two or three teams. The pressed team always owns <c>order[0]</c>, which
-    /// is never withdrawn, so its press must succeed; the other teams own at
-    /// least one competitor each. <see cref="MultiTeamScenario.OtherLinked"/>
-    /// gives a DIFFERENT team a linked group, so "adopt any linked group" has
-    /// something wrong to adopt.
-    /// </summary>
+    /// <summary>The pressed team owns <c>order[0]</c>, never withdrawn, so its press succeeds;
+    /// <see cref="MultiTeamScenario.OtherLinked"/> gives another team a linked group to adopt wrongly.</summary>
     private static readonly Gen<MultiTeamScenario> MultiTeamScenarioGen =
         from competitorCount in Gen.Int[4, 16]
         from numbers in ShuffledNumbers(competitorCount)
@@ -183,12 +153,8 @@ public class ProtectScoringTeamPropertyTests
             otherLinked);
     }
 
-    /// <summary>
-    /// Refusal states: twelve registered competitors, a varying team (empty,
-    /// partly or wholly withdrawn), an optional unknown team, and an optional
-    /// drawn phase. The expectation is derived from the built state, never
-    /// from the generator's intent.
-    /// </summary>
+    /// <summary>Refusal states: twelve competitors, a varying team, optional unknown team and drawn
+    /// phase. The expectation derives from the built state, not the generator's intent.</summary>
     private static readonly Gen<(int Members, int Withdrawn, bool Drawn, bool UnknownTeam)> RefusalScenarioGen =
         from members in Gen.Int[0, 6]
         from withdrawn in Gen.Int[0, members]
@@ -237,9 +203,7 @@ public class ProtectScoringTeamPropertyTests
 
         if (scenario.PreLinked || scenario.HasWithdrawnMemberInGroup)
         {
-            // A group already linked to the team. The non-virgin case PT3's
-            // containment half is about (the press tops it up; the extra
-            // member stays).
+            // A group already linked to the team; the press tops it up and its extra member stays.
             var linked = ProtectionGroupId.New();
             competition = competition.Apply(new ProtectionGroupDefined(
                 new ProtectionGroup { Id = linked, Name = "Legacy Helpers", ScoringTeamRef = teamRef }, At));
@@ -489,9 +453,7 @@ public class ProtectScoringTeamPropertyTests
             // Containment always: every live team member is kept apart.
             liveTeamMembers.Should().BeSubsetOf(liveGroupMembers);
 
-            // Equality holds only for a VIRGIN group — one this command
-            // created, with no manual edit and no team departure since. A
-            // pre-linked group keeps its extra members by design (D1/D6).
+            // Equality holds only for a group this command created: a pre-linked one keeps extras.
             if (!scenario.PreLinked && !scenario.HasWithdrawnMemberInGroup)
             {
                 liveGroupMembers.Should().BeEquivalentTo(liveTeamMembers);
@@ -642,11 +604,8 @@ public class ProtectScoringTeamPropertyTests
         });
     }
 
-    /// <summary>
-    /// PT-Refusal-Classification: success exactly when the team exists, has a
-    /// live member and no phase is drawn; otherwise the decide's own code
-    /// precedence — drawExists, then teamNotFound, then noLiveMembers.
-    /// </summary>
+    /// <summary>PT-Refusal-Classification: success iff the team exists, has a live member and no phase is
+    /// drawn; otherwise drawExists, then teamNotFound, then noLiveMembers.</summary>
     [Fact]
     public void PT8_the_outcome_is_success_only_for_a_live_team_with_no_draw_and_otherwise_names_the_refusal()
     {
@@ -701,11 +660,7 @@ public class ProtectScoringTeamPropertyTests
         });
     }
 
-    /// <summary>
-    /// PT-CrossTeam-Isolation: protecting team T touches only the group linked
-    /// to T, and puts in it only T's live members — never another team's, never
-    /// by adopting another team's group.
-    /// </summary>
+    /// <summary>PT-CrossTeam-Isolation: protecting T touches only T's linked group and adds only T's live members.</summary>
     [Fact]
     public void PT9_protecting_one_team_touches_only_that_teams_linked_group_and_only_its_live_members()
     {
@@ -720,9 +675,7 @@ public class ProtectScoringTeamPropertyTests
 
             var folded = Fold(competition, press.Value);
 
-            // Exactly one group is linked to the pressed team, and it is the one
-            // the decision named. A press that adopted another team's group
-            // leaves the pressed team with none.
+            // Exactly one group is linked to the pressed team, the one the decision named.
             var linkedToPressed = folded.ProtectionGroups.Where(g => g.ScoringTeamRef == pressedRef).ToArray();
             linkedToPressed.Should().ContainSingle();
             linkedToPressed[0].Id.Should().Be(press.Value.GroupRef);
@@ -761,11 +714,8 @@ public class ProtectScoringTeamPropertyTests
         });
     }
 
-    /// <summary>
-    /// PT-Ordering-By-CompetitorNumber: adds and advisories follow the
-    /// competitor number, which the fixture deliberately puts out of step with
-    /// registration (and so ID) order.
-    /// </summary>
+    /// <summary>PT-Ordering-By-CompetitorNumber: adds and advisories follow competitor number,
+    /// which the fixture puts out of step with registration order.</summary>
     [Fact]
     public void PT10_adds_and_advisories_follow_competitor_number_not_id_order()
     {
@@ -806,11 +756,8 @@ public class ProtectScoringTeamPropertyTests
         });
     }
 
-    /// <summary>
-    /// PT-MemberInOtherProtectionGroup-StillAdded: membership is many-to-many,
-    /// so a team member kept apart by another group is still kept apart by the
-    /// team's own group.
-    /// </summary>
+    /// <summary>PT-MemberInOtherProtectionGroup-StillAdded: membership is many-to-many,
+    /// so the team's own group still gets the member.</summary>
     [Fact]
     public void PT12_a_team_member_already_in_another_protection_group_is_still_added()
     {

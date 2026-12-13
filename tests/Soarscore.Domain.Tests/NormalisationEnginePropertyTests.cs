@@ -7,19 +7,14 @@ using Xunit;
 
 namespace Soarscore.Domain.Tests;
 
-/// <summary>
-/// Property-based tests for NormalisationEngine (LADR-0003: CsCheck, for
-/// scoring-engine invariants). Complements the example-based tests in
-/// NormalisationEngineTests with invariants checked across generated inputs.
-/// </summary>
+/// <summary>NormalisationEngine invariants across generated inputs, complementing
+/// the examples in NormalisationEngineTests.</summary>
 public class NormalisationEnginePropertyTests
 {
     private static readonly Gen<decimal> RawScore =
         Gen.Int[1, 100_000].Select(i => i / 100m);
 
-    // Negative-capable raws for the lower-clamp properties — deliberately
-    // separate from RawScore so the five pre-clamp properties keep their
-    // positive-only domain (kanban/completed/normalisation-lower-clamp.md WI-3).
+    // Signed raws for the lower-clamp properties; the others keep a positive-only domain.
     private static readonly Gen<decimal> SignedRawScore =
         Gen.Int[-100_000, 100_000].Select(i => i / 100m);
 
@@ -46,10 +41,8 @@ public class NormalisationEnginePropertyTests
         from raw in RawScore
         select (state, raw);
 
-    // Signed counterpart of Entry for the pre-normalisation-map properties:
-    // RawScore (positive cents) never produces 0 or a negative, which would
-    // leave the zero-winner guard and the LowerIsBetter zero-backstop
-    // unreachable through generated inputs.
+    // Signed counterpart of Entry: positive-only raws would leave the zero-winner
+    // guard and the LowerIsBetter backstop unreachable.
     private static readonly Gen<(TaskResultState state, decimal raw)> SignedEntry =
         from state in ResultState
         from raw in SignedRawScore
@@ -75,9 +68,8 @@ public class NormalisationEnginePropertyTests
             var group = NormalisationEngine.Normalise(
                 "G1", results.ToImmutableDictionary(), task);
 
-            // The entry whose raw score equals winnerRaw always normalises to
-            // exactly WinnerScore, regardless of direction — because for that
-            // entry raw == winnerRaw, so the ratio is 1.
+            // The entry whose raw equals winnerRaw always normalises to exactly WinnerScore,
+            // in either direction, since its ratio is 1.
             return group.WinnerRef is not null
                 && group.Results[group.WinnerRef].RawScore == t.winnerScore;
         });
@@ -204,12 +196,7 @@ public class NormalisationEnginePropertyTests
     }
 
     // ------------------------------------------------------------ clamp
-
-    // Invariant: with a Normalisation present, every emitted normalised value
-    // is ≥ 0, whatever the raws. A positive basis raw coexists with signed
-    // raws; the winner's own result is exactly WinnerScore whenever the
-    // winning raw > 0 (a winnerRaw ≤ 0 group is zeroed wholesale before the
-    // clamp is even reached).
+    // With a Normalisation every emitted value is ≥ 0, and a positive winner still gets WinnerScore.
     [Fact]
     public void No_normalised_cell_is_negative()
     {
@@ -247,14 +234,8 @@ public class NormalisationEnginePropertyTests
         });
     }
 
-    // Invariant: the clamp collapses but never inverts — for raws a ≥ b the
-    // normalised pair satisfies n(a) ≥ n(b) (HigherIsBetter) / n(a) ≤ n(b)
-    // (LowerIsBetter), signed raws included; strict order may collapse to
-    // equality at the floor but never flips. Guarded on winnerRaw > 0: that is
-    // the domain where the pre-clamp transform is order-preserving (a negative
-    // winnerRaw inverts the ratio formula itself — unreachable for today's
-    // metrics, whose raws cannot go negative below a positive winner, and out
-    // of scope for the clamp per normalisation-lower-clamp.md D1).
+    // The clamp may collapse order to equality but never inverts it. Guarded on winnerRaw > 0,
+    // since a negative winner inverts the ratio formula itself.
     [Fact]
     public void Clamping_preserves_weak_order()
     {
@@ -292,21 +273,8 @@ public class NormalisationEnginePropertyTests
         });
     }
 
-    // ------------------------------------------- pre-normalisation map (WI-1)
-
-    // P1 — pre-normalisation preservation
-    // (kanban/completed/pre-normalisation-score-view-field.md, "Property-based
-    // testing"): for any group of arbitrary task results under any task
-    // definition, Normalise preserves every row's received raw score —
-    // ∀k: output.PreNormalisationScores[k] == input[k].RawScore — with the
-    // map's key set EQUAL to the results' key set, while Results[k].RawScore
-    // legitimately changes. TaskResults are built DIRECTLY from the generated
-    // (state, raw) pairs so NoResult rows can carry non-zero raws (story trap
-    // 1); raws come from the signed domain so 0 and negatives are reachable,
-    // exercising all four branches (pass-through, valid-scale, zero-winner
-    // guard, LowerIsBetter backstop). Signed raws are sound here: P1 pins
-    // map-vs-input, orthogonal to the final-value arithmetic that the
-    // negative-winner "inverted domain" caveat concerns.
+    // P1: PreNormalisationScores[k] equals input[k].RawScore with the same key set.
+    // NoResult rows carry non-zero and signed raws to reach every branch.
     [Fact]
     public void PreNormalisationScores_preserve_every_received_raw_score()
     {
@@ -350,11 +318,7 @@ public class NormalisationEnginePropertyTests
         });
     }
 
-    // P2 — pass-through transparency: when task.Normalise is null the map
-    // equals the final results — ∀k: PreNormalisationScores[k] ==
-    // Results[k].RawScore; they are the same number there (story D1). Added
-    // as a distinct invariant from P1 on explicit user request: P1 pins
-    // map-vs-input, P2 pins map-vs-output for the identity branch.
+    // P2: with no Normalise, PreNormalisationScores equal the final Results raws.
     [Fact]
     public void Pass_through_map_equals_final_results()
     {
@@ -385,23 +349,7 @@ public class NormalisationEnginePropertyTests
     }
 
     // ------------------------------------------- normalised-term carrier
-    //
-    // CarrierKeysMatchResults, CarrierFlightsMirrorSelection and
-    // AbsenceNeverZero checked across generated inputs, and
-    // SurfacedPointsAreEngineAwards against an independent
-    // FlightInterpreter.EvaluateTerm call. The pre-existing MakeTask/ValidResult
-    // pair couple an empty ScoreNormalised to an empty Selection and would take
-    // step 7's "did not evaluate" branch, so these generators are separate and
-    // are built to reach it:
-    //   * terms cover every ScoreTerm shape — rate, lookup, piecewise and
-    //     constant, plus a conditional both with and without an Else;
-    //   * a flight may name the declared tape instrument on the tape-read
-    //     metric, so a lookup there composes (the oracle is handed the same
-    //     declaredInstruments and metric-unit map Normalise built);
-    //   * direction is HigherIsBetter or LowerIsBetter;
-    //   * rows mix Valid (each with 1..3 selected flights) and NoResult, with
-    //     signed non-zero raws so the winner is never zero, every Valid row
-    //     reaches step 7, and at least one row always has a non-empty carrier.
+    // Own generators reach step 7: every ScoreTerm shape, tape reads, both directions, signed raws.
 
     private const string CarrierTapeMetric = "m2";
 
@@ -412,9 +360,8 @@ public class NormalisationEnginePropertyTests
         new() { Name = CarrierTapeMetric, Kind = MeasuredKind.Number, Unit = "m" },
     ];
 
-    // The class table the tape composes against. Every generated lookup on the
-    // tape-read metric carries these rows, so the composed path never straddles
-    // and never throws.
+    // The class table the tape composes against; every lookup on the tape
+    // metric carries these rows, so the composed path never straddles.
     private static readonly ImmutableArray<LookupRow> CarrierTapeRows =
         [new(5, 50), new(10, 25), new(null, 0)];
 
@@ -536,9 +483,8 @@ public class NormalisationEnginePropertyTests
             .Select(i => i / 10m)
             .Select(raw => new CarrierRow(true, raw, []));
 
-    // At least one Valid row, so the winner's raw is never zero: every sample
-    // reaches step 7 and the coverage assertion below fails rather than passes
-    // vacuously.
+    // At least one Valid row, so every sample reaches step 7 and the
+    // coverage assertion cannot pass vacuously.
     private static readonly Gen<ImmutableArray<CarrierRow>> CarrierRows =
         from anchor in CarrierValidRow.Array[1, 1]
         from rest in Gen.OneOf(CarrierValidRow, CarrierNoResultRow).Array[0, 4]
@@ -605,9 +551,7 @@ public class NormalisationEnginePropertyTests
                             CarrierDeclaredInstruments,
                             metricUnits);
 
-                        // SurfacedPointsAreEngineAwards: exact decimal equality
-                        // against the engine's own evaluation — never re-derived,
-                        // rounded, rescaled or recomposed.
+                        // Exact decimal equality against the engine's own evaluation, never re-derived or rounded.
                         if (carrier[flightIndex][termIndex].Points != expected.Points
                             || carrier[flightIndex][termIndex].MetricConsumed != expected.MetricConsumed)
                         {

@@ -1,9 +1,5 @@
-// kanban/completed/tape-points-landing-seeds.md WI-3 — the store-backed proof
-// that declaration, mixed-form capture, amendment and correction round-trip
-// with their instruments on BOTH backends. Generic over the fixture
-// (IStoreFixture), run unchanged against Marten/PostgreSQL (Trait Category
-// Storage) and Fisher/SQLite — the EntryCaptureEventStoreTests pattern: real
-// handlers, raw-stream reads folded with the public Apply, no dispatcher.
+// Instrument declaration, mixed-form capture, amendment and correction round-trip
+// with their instruments on both backends.
 
 using AwesomeAssertions;
 using Soarscore.Application.Auth;
@@ -178,9 +174,8 @@ public abstract class InstrumentDeclarationEventStoreTests<TFixture>(TFixture fi
             new CorrectInstrumentDeclaration(competitionId, [], "the tapes never arrived", "CD Jane"), ct);
         corrected.IsSuccess.Should().BeTrue();
 
-        // The declaration is replaced whole — retroactive by re-derivation —
-        // while the measurement still names the instrument it was read on: an
-        // audit never depends on the current declaration.
+        // The declaration is replaced whole, but each measurement keeps the instrument it
+        // was read on, so an audit never depends on the current declaration.
         var competition = await LoadCompetitionAsync(fixture, competitionId);
         competition.DeclaredInstruments!.Instruments.Should().BeEmpty();
 

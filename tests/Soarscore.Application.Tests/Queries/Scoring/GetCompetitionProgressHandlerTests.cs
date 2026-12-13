@@ -1,7 +1,5 @@
-// Application handler test for GetCompetitionProgress: the handler maps the
-// scoring walk's per-round running totals, and a competitor's last round equals
-// their final score (here the raw prefix sum, since the synthetic class neither
-// normalises nor drops).
+// A competitor's last running total equals their final score: the raw prefix sum here,
+// since the synthetic class neither normalises nor drops.
 
 using AwesomeAssertions;
 using Soarscore.Application.Queries.Entries;

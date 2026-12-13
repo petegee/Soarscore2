@@ -1,6 +1,4 @@
-// kanban/completed/create-competition-steel-thread-plan.md WI-3. Covers
-// CreateCompetitionHandler directly against a FakeEventStore, no dispatcher
-// needed — same style as PublishClassDefinitionPropertyTests.cs.
+// CreateCompetitionHandler against a FakeEventStore, without a dispatcher.
 
 using AwesomeAssertions;
 using Soarscore.Application.Auth;
@@ -22,12 +20,8 @@ public class CreateCompetitionHandlerTests
     private static readonly DateOnly StartDate = new(2026, 9, 12);
     private static readonly DateOnly EndDate = new(2026, 9, 13);
 
-    // Returns the exact same ClassDefinition instance that was published, not
-    // a fresh call to ClassDefinitionFixtures.Minimal(): ClassDefinition's
-    // ImmutableArray-typed properties compare by underlying-array reference,
-    // not by element content, so two separately constructed but
-    // content-identical definitions are not AwesomeAssertions .Be()-equal —
-    // only the same instance (or an explicit content-hash comparison) is.
+    // Returns the published instance itself: ImmutableArray members compare by reference, so an
+    // equal-content rebuild would not be Be()-equal.
     private static (FakeEventStore Store, string Hash, ClassDefinition Definition) SeedPublishedClassDefinition()
     {
         var definition = ClassDefinitionFixtures.Minimal();

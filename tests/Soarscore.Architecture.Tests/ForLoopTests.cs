@@ -1,9 +1,5 @@
-// `for (var i = ...)` loops invite off-by-one and mutation mistakes that
-// Select/Where/Aggregate or foreach rule out by construction. This is a syntax
-// scan of src/, tools/ and tests/: every `for` statement must be listed in
-// for-loop-allowlist.txt (one `path::member` line per loop). The list can only
-// shrink: a listed loop that no longer exists fails the test, so removing a
-// loop forces its entry out.
+// `for` loops invite off-by-one and mutation mistakes. Every one in src/, tools/ and tests/ must
+// be in for-loop-allowlist.txt, which only shrinks: a stale entry fails the test.
 
 using AwesomeAssertions;
 using Microsoft.CodeAnalysis;

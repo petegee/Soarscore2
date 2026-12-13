@@ -1,12 +1,5 @@
-// NormalisationEngine.
-//
-// Normalises task results within a group, applies post-normalisation score
-// terms (ScoreNormalised), rounds, floors the result at zero, and checks
-// minValidResults for group annulment. If the task has no Normalisation, raw
-// scores pass through unchanged. Each row's incoming raw score is captured
-// into GroupResult.PreNormalisationScores before the overwrite, and the
-// per-flight ScoreNormalised contributions are carried into
-// GroupResult.NormalisedTermScores.
+// Normalises results within a group, applies post-normalisation terms, rounds, floors at zero and
+// annuls a group below minValidResults. With no Normalisation, raw scores pass through.
 
 using System.Collections.Immutable;
 using Soarscore.Domain.Competitions;
@@ -19,24 +12,9 @@ namespace Soarscore.Domain.Scoring;
 public static partial class NormalisationEngine
 {
     /// <summary>
-    /// Normalise a group's task results. If the task has no Normalisation,
-    /// raw scores pass through unchanged. NoResult entries are excluded
-    /// from winner finding. Populates <see cref="GroupResult.PreNormalisationScores"/>
-    /// with each row's incoming raw score and
-    /// <see cref="GroupResult.NormalisedTermScores"/> with the per-flight
-    /// ScoreNormalised contributions the engine folded in.
+    /// Normalise one group's task results; NoResult entries are excluded from winner finding.
+    /// Post-normalisation terms compose readings as the raw stage does (NZ-M ALES lands its bonus after).
     /// </summary>
-    /// <param name="groupRef">Which group (informational — not used in computation).</param>
-    /// <param name="taskResults">CompetitorRef → TaskResult.</param>
-    /// <param name="task">The resolved task definition.</param>
-    /// <param name="declaredInstruments">
-    /// The competition's declared set (tape-points-landing-seeds.md WI-3) for
-    /// ScoreNormalised terms (WI-4): NZ-M ALES lands its landing bonus AFTER
-    /// normalising, so the post-normalisation stage composes a reading through
-    /// the same evaluation the raw stage used — same function, same refusal,
-    /// no second implementation. Default (empty) is the competition that
-    /// declared nothing.
-    /// </param>
     public static GroupResult Normalise(
         string groupRef,
         ImmutableDictionary<string, TaskResult> taskResults,
@@ -66,9 +44,7 @@ public static partial class NormalisationEngine
         var norm = task.Normalise;
         var (winnerRef, winnerRaw) = FindWinner(validEntries, norm.Direction);
 
-        // Capture each row's incoming raw score from the incoming taskResults —
-        // never from post-modification copies — so every overwrite below leaves
-        // the original value in the map.
+        // Taken from the incoming results, so the overwrites below leave the original raw scores intact.
         var preNormalisationScores = taskResults.ToImmutableDictionary(
             kv => kv.Key,
             kv => kv.Value.RawScore);
@@ -96,8 +72,7 @@ public static partial class NormalisationEngine
     }
 
     /// <summary>
-    /// The declared unit per metric, for WI-1's unit-match check wherever a
-    /// post-normalisation term is re-evaluated (tape-points-landing-seeds.md WI-4).
+    /// Declared unit per metric, for the unit-match check when a post-normalisation term composes.
     /// </summary>
     private static Dictionary<string, string?> UnitsOf(ResolvedTask task)
     {

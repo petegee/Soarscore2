@@ -1,10 +1,5 @@
-// kanban/completed/pilot-groups.md WI-3. The RenamePerson
-// read→fold→decide→append template, plus the owner-isolation check
-// (invariant 4): the folded Owner against ICurrentUser.PersonId, denying with
-// auth.forbidden on mismatch — a handler-resolved fact, the
-// ContactDetailsPolicy precedent, not an auth gate. No IsAuthenticated
-// consult and no principal-shape branch: anonymous (null PersonId under none)
-// and unlinked callers fail the same lifted comparison.
+// Owner isolation: the folded Owner must equal the caller's PersonId, else auth.forbidden.
+// Anonymous and unlinked callers fail the same comparison.
 
 using Soarscore.Application.Auth;
 using Soarscore.Application.Common.PilotGroups;
@@ -33,9 +28,7 @@ public sealed class RenamePilotGroupHandler(IEventStore eventStore, ICurrentUser
             return Result<PilotGroupId>.Failure("auth.forbidden", "This pilot group belongs to another organiser.");
         }
 
-        // Renames name no person and take no extra read — the decide owns the
-        // blank check unconditionally (a blank rename refused here spends no
-        // further store contact beyond the load above).
+        // No extra read: the decide owns the blank check.
         var decision = group.Rename(command.Name, clock.GetUtcNow());
         if (decision.IsFailure)
         {

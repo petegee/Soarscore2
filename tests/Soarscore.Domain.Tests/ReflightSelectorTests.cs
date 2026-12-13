@@ -6,10 +6,7 @@ using Xunit;
 
 namespace Soarscore.Domain.Tests;
 
-/// <summary>
-/// Pure facts for <see cref="ReflightSelector.Select"/> — kanban/in-progress/
-/// reflight-groups.md WI-6a, one fact per ReflightSelection × role.
-/// </summary>
+/// <summary>Pure facts for <see cref="ReflightSelector.Select"/>: each ReflightSelection by role.</summary>
 public class ReflightSelectorTests
 {
     private static ReflightRule Rule(ReflightSelection entitled, ReflightSelection others) => new()
@@ -121,7 +118,7 @@ public class ReflightSelectorTests
     }
 
     // --------------------------------------------- ruled selections (RR1/RR2′)
-    // reflight-scoring-rulings.md WI-3a: a ruling fills silences only.
+    // A ruling fills silences only.
 
     [Fact]
     public void A_ruled_Replacement_for_an_entitled_pair_over_a_silent_rule_takes_the_re_flight()
@@ -174,9 +171,8 @@ public class ReflightSelectorTests
     [Fact]
     public void A_ruling_is_ignored_where_the_role_applicable_slot_is_defined()
     {
-        // RR1: F3F's shape — OthersScore silent, EntitledScores Replacement.
-        // A ruled BetterOf against an ENTITLED pair changes nothing: the
-        // rulebook always beats the CD.
+        // RR1, F3F's shape: a ruled BetterOf against an entitled pair changes nothing,
+        // because the rulebook beats the CD.
         var rule = Rule(ReflightSelection.Replacement, ReflightSelection.UndefinedRequiresRuling);
 
         var withoutRuling = ReflightSelector.Select(
@@ -204,9 +200,7 @@ public class ReflightSelectorTests
     [Fact]
     public void Omitting_or_passing_null_for_the_ruled_selection_behaves_as_before()
     {
-        // The default-parameter calls are byte-identical to the pre-ruling
-        // behaviour — every existing fact above already exercises the omitted
-        // form; this pins the explicit-null form too.
+        // An explicit null ruling behaves like the omitted parameter.
         var candidates = new List<(ReflightRole, decimal)> { (ReflightRole.Original, 500m), (ReflightRole.Filler, 700m) };
         var rule = Rule(ReflightSelection.UndefinedRequiresRuling, ReflightSelection.BetterOf);
 

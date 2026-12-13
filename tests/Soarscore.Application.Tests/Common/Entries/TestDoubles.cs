@@ -1,9 +1,4 @@
-// Hand-written fakes (LADR-0003 "Doubles") for the WI-6/WI-7 handler tests —
-// a real DI container and a real store are Infrastructure/Api's composition
-// concerns (WI-9), not something a handler test needs. Local to this
-// namespace rather than reused from People/TestDoubles.cs or
-// Competitions/TestDoubles.cs, following the same precedent
-// Competitions/TestDoubles.cs's header records for not sharing People's copy.
+// Hand-written fakes, local to this namespace.
 
 using System.Diagnostics.CodeAnalysis;
 using Soarscore.Application.Auth;
@@ -31,9 +26,7 @@ internal sealed class FakeEventStore : IEventStore
         Guid streamId, ExpectedVersion expected, Actor actor, IReadOnlyList<IDomainEvent> events, CancellationToken cancellationToken = default)
         => AppendCoreAsync(streamId, expected, actor, events);
 
-    // WI-5: append with no actor header — the shape of a pre-existing row (or
-    // an absent header). The port always stamps (WI-3), so the endpoint's
-    // null-actor rendering needs a fake-only way to write a headerless row.
+    // Appends with no actor header, so tests can show how a headerless row renders.
     public Task<Result<long>> AppendWithoutActorAsync(
         Guid streamId, ExpectedVersion expected, IReadOnlyList<IDomainEvent> events, CancellationToken cancellationToken = default)
         => AppendCoreAsync(streamId, expected, null, events);
@@ -57,8 +50,7 @@ internal sealed class FakeEventStore : IEventStore
         updated.AddRange(events);
         this.streams[streamId] = updated;
 
-        // WI-4: record the actor per appended event so the fake round-trips it
-        // through RecordedEvent like a real store does.
+        // The actor is recorded per event, so RecordedEvent round-trips it like a real store.
         var streamActors = this.actors.GetValueOrDefault(streamId) ?? [];
         streamActors.AddRange(events.Select(_ => actor));
         this.actors[streamId] = streamActors;
@@ -96,7 +88,7 @@ internal sealed class FakeEventStore : IEventStore
     }
 }
 
-/// <summary>In-memory stand-in for the Marten-backed `entry_index` read model (WI-9).</summary>
+/// <summary>In-memory stand-in for the `entry_index` read model.</summary>
 internal sealed class FakeEntryQuery : IEntryQuery
 {
     private readonly List<EntrySummary> entries = [];
@@ -113,9 +105,7 @@ internal sealed class FakeEntryQuery : IEntryQuery
         EntryId? entryRef = null,
         CancellationToken cancellationToken = default)
     {
-        // entryRef (authentication-and-authorisation.md WI-5) is a complete
-        // key on its own — mirrored from IEntryQuery.cs/DocumentEntryQuery.cs
-        // so the fake and the adapter cannot drift.
+        // entryRef is a complete key on its own, mirroring the adapter.
         var query = entryRef is { } singleEntry
             ? this.entries.Where(e => e.Id == singleEntry)
             : this.entries.Where(e => e.CompetitionRef == competitionRef);

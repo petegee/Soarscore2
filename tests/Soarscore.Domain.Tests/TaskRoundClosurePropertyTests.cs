@@ -1,26 +1,5 @@
-// kanban/completed/task-round-lifecycle.md WI-10, invariant C, stated there
-// verbatim as:
-//
-//   **Invariant C — closure is scoped, and always revocable.** For any drawn
-//   shape and any task-round: after `TaskRoundCompleted` or `TaskRoundAnnulled`
-//   folds, `OpenEntry` into that task-round fails for every competitor drawn
-//   into it, while `OpenEntry` into every *other* task-round is unaffected —
-//   and after `TaskRoundReopened` folds, `OpenEntry` succeeds again for exactly
-//   the competitors it would have accepted before the closure. Generated over
-//   the shape, the target ordinal, and the close/reopen sequence, so no
-//   arrangement of closures can strand a task-round. The second half is the
-//   governing principle expressed as a test: a late score is never permanently
-//   locked out.
-//
-// "Unaffected" and "exactly the competitors it would have accepted" are both
-// checked against a probe of the whole drawn shape taken BEFORE any closure —
-// every (round, group, competitor) coordinate, recorded as either success or
-// the defect code OpenEntry returned — so the property compares three complete
-// pictures rather than spot-checking one coordinate.
-//
-// A small synthetic class, like ScoringServicePropertyTests: the invariant is
-// about Competition.OpenEntry's closure check (Competition.cs's
-// openEntry.taskRoundClosed), not about any class's rules.
+// Closure is scoped and revocable: Completed or Annulled blocks OpenEntry only for that task-round,
+// and Reopened restores it. Compared as whole-shape probes on a synthetic class.
 
 using AwesomeAssertions;
 using CsCheck;

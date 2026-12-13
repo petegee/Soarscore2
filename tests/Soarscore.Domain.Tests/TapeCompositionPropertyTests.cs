@@ -1,15 +1,5 @@
-// WI-1 of tape-points-landing-seeds.md — generated-scale properties over the
-// Domain composition function (CsCheck where it adds value beyond the
-// corpus examples in TapeCompositionTests).
-//
-// (a) Inversion fidelity: any strictly-decreasing award table inverts to a
-// reading scale whose composition is the identity, and every in-band distance
-// agrees with the direct award — the tape changes the observation's scale,
-// never the rule (story decision 5).
-// (b) Coarsening straddles: dropping an interior mark merges two bands around
-// a class boundary, so composition must refuse with straddledBand —
-// refinement is exactly the condition, and near-misses refuse rather than
-// approximate (story decision 2).
+// Composition properties: (a) a decreasing award table inverts to an identity reading scale;
+// (b) dropping an interior mark straddles a boundary and must refuse with straddledBand.
 
 using System.Collections.Immutable;
 using AwesomeAssertions;
@@ -32,12 +22,8 @@ public class TapeCompositionPropertyTests
         throw new InvalidOperationException("Generated tables are terminally unbounded; unreachable.");
     }
 
-    /// <summary>
-    /// A generated award table: 2..6 strictly increasing boundaries with
-    /// strictly decreasing positive awards and a terminal unbounded row, plus
-    /// its inversion — a reading scale whose readings are the awards and whose
-    /// off-scale reading is the club's 0.
-    /// </summary>
+    /// <summary>An award table (2-6 increasing boundaries, decreasing awards, unbounded last row)
+    /// plus its inversion as a reading scale, off-scale reading 0.</summary>
     private static (ImmutableArray<LookupRow> Rows, ReadingScale Tape) GeneratedPair(int start, int[] gaps)
     {
         var bounds = new List<decimal>();

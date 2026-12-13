@@ -1,11 +1,5 @@
-// kanban/completed/tape-points-landing-seeds.md WI-3 (owner decision 3). The
-// first declaration of the competition's set of instruments in use — possibly
-// empty — each binding a reading scale to a named metric. The BindParameter
-// read->fold->decide->append template: `By` is validated here, not in
-// Competition.DeclareInstruments, because the trust model has no auth
-// (AGENTS.md) — By is a self-declared CD name, an audit breadcrumb rather
-// than an authorisation claim, so its only handler-level obligation is
-// "non-empty", checked before the decide function runs.
+// First declaration of the instruments in use, possibly empty. By is a self-declared CD name,
+// an audit breadcrumb, so it need only be non-empty.
 
 using System.Collections.Immutable;
 using Soarscore.Application.Auth;

@@ -1,14 +1,4 @@
-// kanban/completed/create-competition-steel-thread-plan.md WI-3. Served by folding
-// the stream, never from the `competitions` read model —
-// high-level-architecture.md: "If querying by ID, then you must use load the
-// stream." This is the one query ICompetitionsQuery deliberately has no
-// method for (ICompetitionsQuery.cs). Mirrors People/GetPerson.cs.
-//
-// kanban/completed/phase-drawn-steel-thread-plan.md WI-6a extended the result with
-// PairwiseCoOccurrence — computed here, on read, from the folded Competition;
-// not stored or denormalised, and not a new query (the plan's explicit
-// stance: GET /competition gains a field, rather than growing a sibling
-// endpoint).
+// Folds the stream, never the read model; co-occurrence is derived here on read, not stored.
 
 using System.Collections.Immutable;
 using Soarscore.Application.Common.Competitions;
@@ -34,10 +24,7 @@ public sealed class GetCompetitionHandler(IEventStore eventStore) : IQueryHandle
 
         var competition = loaded.Value.Competition;
 
-        // Flattened across every phase this competition has, rather than
-        // hardcoded to Phases[0]: correct today (this thread only ever
-        // produces one phase) and stays correct once a flyoff-phase draw
-        // exists, with nothing here to revisit.
+        // Flattened across every phase, not just Phases[0], so a fly-off draw needs no change.
         var rounds = competition.Phases.SelectMany(p => p.Rounds).ToImmutableArray();
         var pairwiseCoOccurrence = PairwiseCoOccurrence.ComputeEntries(rounds);
 

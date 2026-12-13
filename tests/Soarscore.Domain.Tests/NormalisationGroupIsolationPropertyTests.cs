@@ -1,22 +1,5 @@
-// Group-isolation of normalisation — kanban/completed/multi-group-normalisation-coverage.md.
-//
-// The invariant these tests name: a competitor's normalised score depends only
-// on their OWN group's raw scores. Perturbing any other group in the same
-// round must leave it untouched, and each group must crown its own winner on
-// the normalisation target.
-//
-// Stated at ScoringService.ScoreCompetition, deliberately, not at
-// NormalisationEngine: the engine is handed one group's results and cannot
-// see another group even in principle, so a property there would be true by
-// construction and would prove nothing. ScoreCompetition is where the
-// partition is actually made (its `foreach (var group in taskRound.Groups)`),
-// so it is the only level at which "per group, not per round" is a claim that
-// can fail.
-//
-// A synthetic class, in ScoringServicePropertyTests' style: MinPerGroup 3 so
-// small fields split into several groups, one metric scoring at rate 1 so the
-// raw score IS the captured value and every expected number is computable by
-// hand.
+// A normalised score depends only on the competitor's own group. Stated at ScoreCompetition,
+// where the per-group partition is made; a synthetic rate-1 class with MinPerGroup 3.
 
 using System.Collections.Immutable;
 using AwesomeAssertions;
@@ -42,14 +25,8 @@ public class NormalisationGroupIsolationPropertyTests
         [new() { Name = Metric, Kind = MeasuredKind.Number }];
 
     // =========================================================== invariants
-
-    /// <summary>
-    /// Perturbing one group's flight times leaves every OTHER group's scores
-    /// bit-identical. The generator moves only the scores of the competitors
-    /// drawn into one chosen group; if normalisation reached across the round
-    /// — taking the round's best time as the divisor — every other group's
-    /// scores would move with it.
-    /// </summary>
+    /// <summary>Perturbing one group's flight times leaves every other group's scores identical;
+    /// normalising across the round would move them.</summary>
     [Fact]
     public void A_competitors_score_depends_only_on_their_own_groups_scores()
     {
@@ -90,13 +67,8 @@ public class NormalisationGroupIsolationPropertyTests
         });
     }
 
-    /// <summary>
-    /// Every group crowns its own winner on the normalisation target: in a
-    /// one-round competition, the count of competitors scoring exactly 1000
-    /// equals the number of groups drawn — not one for the whole round. Ties
-    /// are excluded by generating distinct times, so "the group's best" is
-    /// unambiguous.
-    /// </summary>
+    /// <summary>Competitors scoring exactly 1000 equal the number of groups drawn.
+    /// Distinct times keep "the group's best" unambiguous.</summary>
     [Fact]
     public void Every_group_has_its_own_winner_on_the_normalisation_target()
     {
@@ -112,9 +84,7 @@ public class NormalisationGroupIsolationPropertyTests
             result.Scores.Values.Count(s => s.Score == WinnerScore)
                 .Should().Be(world.Groups.Length);
 
-            // And it is the right competitor in each group: the one with that
-            // group's longest flight time, computed from the group's own
-            // members alone.
+            // It is the right competitor: the one with that group's longest flight.
             foreach (var group in world.Groups)
             {
                 var groupWinner = group.CompetitorRefs
@@ -169,19 +139,15 @@ public class NormalisationGroupIsolationPropertyTests
 
         var groups = competition.Phases[0].Rounds[0].TaskRounds[0].Groups;
 
-        // The premise of both properties: a field of 6..12 against MinPerGroup 3
-        // really does split. If the draw ever stopped splitting, these tests
-        // would silently degenerate into single-group tests that prove nothing.
+        // The premise: 6..12 against MinPerGroup 3 really does split, or these
+        // tests would silently prove nothing.
         groups.Length.Should().BeGreaterThan(1);
 
         return new World(competition, field.ToImmutable(), groups);
     }
 
-    /// <summary>
-    /// Scores the whole competition with one flight per competitor, the flight
-    /// time chosen by <paramref name="timeFor"/> — raw score == that time
-    /// (single rate-1 term), so the normalised expectation is arithmetic.
-    /// </summary>
+    /// <summary>Scores the competition with one flight per competitor timed by
+    /// <paramref name="timeFor"/>, so raw score equals that time.</summary>
     private static CompetitionResult ScoreWith(World world, Func<CompetitorId, decimal> timeFor)
     {
         var entries = new Dictionary<EntryId, Entry>();

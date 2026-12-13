@@ -1,10 +1,5 @@
-// authentication-and-authorisation.md WI-7 (D10). Covers
-// ConfigureCapturePolicyHandler directly against the People + Competitions
-// fakes: the cross-aggregate read (every allow-listed capturer must be a
-// registered person — Competition cannot read people itself) refuses with
-// competition.capturePolicy.unknownPerson, and the decide's own shape
-// refusals surface verbatim. The shared BindParameterHandlerTests seeding
-// shape: a CompetitionCreated stream from SeedF3J's definition.
+// Covers ConfigureCapturePolicyHandler against the People and Competitions fakes: an allow-listed capturer who is not a registered
+// person refuses with competition.capturePolicy.unknownPerson, and the decide's shape refusals surface verbatim.
 
 using AwesomeAssertions;
 using Soarscore.Application.Commands.Competitions;
