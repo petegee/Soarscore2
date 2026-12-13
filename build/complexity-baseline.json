@@ -42,7 +42,7 @@
     },
     "src/Soarscore.Api/Composition.cs": {
       "cyclomatic": 5,
-      "lines": 390
+      "lines": 391
     },
     "src/Soarscore.Api/Program.cs": {
       "cyclomatic": 1,
@@ -126,7 +126,7 @@
     },
     "src/Soarscore.Application/CapturePolicyModeJson.cs": {
       "cyclomatic": 3,
-      "lines": 21
+      "lines": 22
     },
     "src/Soarscore.Application/Commands/CompetitionClasses/ClassDefinitionHashing.cs": {
       "cyclomatic": 1,
@@ -862,7 +862,7 @@
     },
     "src/Soarscore.Infrastructure/FisherConfig.cs": {
       "cyclomatic": 3,
-      "lines": 82
+      "lines": 83
     },
     "src/Soarscore.Infrastructure/FisherEventStore.cs": {
       "cyclomatic": 3,
