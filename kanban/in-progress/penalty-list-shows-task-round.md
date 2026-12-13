@@ -28,8 +28,9 @@ competition-stream penalty it is `Penalty.TaskRound`.
   reason. The UI shows penalty notes only to organisers, because the one read
   that places a penalty is organiser-only. Pilots, Scorers and other viewers
   see the matrix with no notes.
-- A name is not enough to place a row: two competitors can share one, and a
-  penalty with no task-round cannot go in a column.
+- A name is not enough to place a row: the label is "Name (#number)" and two
+  people can share a name, so a client places a row by id, never by parsing
+  the label; and a penalty with no task-round cannot go in a column.
 
 Example: Sam is zeroed for a landing infraction in round 3, task-round 1. Today
 a non-organiser sees "Sam, Flight scope, 'overfly'" with no round; after this
@@ -76,9 +77,13 @@ refinement; reopen if wrong:
   - An entry-stream row's `TaskRound` equals that entry's phase/round/task-round.
   - A competition-stream row's `TaskRound` equals the penalty's `TaskRound`, and
     is null exactly when the penalty has none.
-  - Two competitors sharing a display name yield rows with different
-    `CompetitorRef`.
+  - Two competitors whose people share a name ("Sam Smith (#3)" and
+    "Sam Smith (#7)") yield rows with different `CompetitorRef`.
   - Order, count and every existing field are unchanged by the addition.
+- **Generators:** each entry is opened at a different round and task-round
+  (rounds 1-3, task-rounds 1-2), and competition penalties name task-rounds
+  that differ from the entries' own, so a handler that mixes them up fails the
+  properties. Acceptance scenarios draw more than round 1.
 - **Scenarios** (`Features/PenaltyList.feature`):
   - A flight penalty on an entry shows its competitor and the task-round the
     entry was flown in.
