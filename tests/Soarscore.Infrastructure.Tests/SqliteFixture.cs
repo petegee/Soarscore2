@@ -50,6 +50,9 @@ public sealed class SqliteFixture : IStoreFixture, IAsyncLifetime
         await session.SaveChangesAsync(cancellationToken);
     }
 
+    public TDocument ReadStoredDocument<TDocument>(string json) =>
+        DocumentStore.Options.Serializer.FromJson<TDocument>(new MemoryStream(System.Text.Encoding.UTF8.GetBytes(json)));
+
     public async ValueTask InitializeAsync()
     {
         var configuration = new ConfigurationBuilder()

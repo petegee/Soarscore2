@@ -5,7 +5,12 @@ using System.Net;
 using AwesomeAssertions;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
+using Microsoft.Extensions.DependencyInjection;
 using Soarscore.Acceptance.Tests.Support;
+using Soarscore.Application.Queries.Competitions;
+using Soarscore.Domain.Competitions;
+using Soarscore.Domain.People;
 using Xunit;
 
 namespace Soarscore.Acceptance.Tests;
@@ -108,6 +113,44 @@ public sealed class CorsPreflightSmokeTests
         }
     }
 
+    [Fact]
+    public async Task An_unhandled_query_failure_is_a_readable_500_that_still_carries_the_allow_origin_header()
+    {
+        var (factory, dbPath) = await FactoryAsync(
+            services => services.AddSingleton<ICompetitionsQuery, ThrowingCompetitionsQuery>(),
+            ("Soarscore:Cors:Origins:0", SpaOrigin));
+        try
+        {
+            var client = factory.CreateClient();
+
+            using var request = new HttpRequestMessage(HttpMethod.Get, "/competitions");
+            request.Headers.Add("Origin", SpaOrigin);
+            var response = await client.SendAsync(request, TestContext.Current.CancellationToken);
+
+            response.StatusCode.Should().Be(HttpStatusCode.InternalServerError);
+            response.Headers.GetValues("Access-Control-Allow-Origin").Should().ContainSingle()
+                .Which.Should().Be(SpaOrigin);
+            response.Content.Headers.ContentType!.MediaType.Should().Be("application/problem+json");
+        }
+        finally
+        {
+            await factory.DisposeAsync();
+            DeleteDatabase(dbPath);
+        }
+    }
+
+    private sealed class ThrowingCompetitionsQuery : ICompetitionsQuery
+    {
+        public Task<IReadOnlyList<CompetitionSummary>> SearchAsync(DateOnly? onOrAfter, string? classContentHash, CancellationToken cancellationToken = default) =>
+            throw new InvalidOperationException("boom");
+
+        public Task<CapturePolicy?> FindCapturePolicyAsync(CompetitionId competitionRef, CancellationToken cancellationToken = default) =>
+            throw new InvalidOperationException("boom");
+
+        public Task<CompetitorLookup?> FindCompetitorForPersonAsync(CompetitionId competitionRef, PersonId personId, CancellationToken cancellationToken = default) =>
+            throw new InvalidOperationException("boom");
+    }
+
     private static HttpRequestMessage Preflight(string path, string? origin = null)
     {
         var request = new HttpRequestMessage(HttpMethod.Options, path);
@@ -121,7 +164,11 @@ public sealed class CorsPreflightSmokeTests
     /// cannot leak origins. The caller disposes the factory, then deletes the database.
     /// </summary>
     private static async Task<(WebApplicationFactory<ApiAsm::Program> Factory, string DbPath)> FactoryAsync(
-        params (string Key, string Value)[] settings)
+        params (string Key, string Value)[] settings) =>
+        await FactoryAsync(null, settings);
+
+    private static async Task<(WebApplicationFactory<ApiAsm::Program> Factory, string DbPath)> FactoryAsync(
+        Action<IServiceCollection>? configureServices, params (string Key, string Value)[] settings)
     {
         // The shared fixtures set process-wide auth variables while initialising; a host built in that
         // window boots half-configured.
@@ -142,14 +189,14 @@ public sealed class CorsPreflightSmokeTests
             }
         }
 
-        return (new CorsSmokeFactory(dbPath, settings), dbPath);
+        return (new CorsSmokeFactory(dbPath, settings, configureServices), dbPath);
     }
 
     /// <summary>
     /// Configured via ConfigureWebHost: WithWebHostBuilder leaves a seed factory undisposed (CA2000),
     /// and disposing it would dispose the derived one too.
     /// </summary>
-    private sealed class CorsSmokeFactory(string dbPath, (string Key, string Value)[] settings)
+    private sealed class CorsSmokeFactory(string dbPath, (string Key, string Value)[] settings, Action<IServiceCollection>? configureServices)
         : WebApplicationFactory<ApiAsm::Program>
     {
         protected override void ConfigureWebHost(IWebHostBuilder builder)
@@ -160,6 +207,11 @@ public sealed class CorsPreflightSmokeTests
             foreach (var (key, value) in settings)
             {
                 builder.UseSetting(key, value);
+            }
+
+            if (configureServices is not null)
+            {
+                builder.ConfigureTestServices(configureServices);
             }
         }
     }
