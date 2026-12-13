@@ -14,12 +14,16 @@ for the final commit named below; never push.
 the subagent/task tool with agent `X` in opencode. Brief each one as the
 `start-story` skill's "Briefing a subagent" section says.
 
-## 0. Be on the story's branch
+## 0. Be in the story's worktree
 
-The story lives on `story/<story>` (cut by `/start-story`). Confirm
-`git branch --show-current` names it before anything else; if not, switch to it,
-and if no such branch exists stop and ask the owner. Never finish a story on
-`master`.
+The story lives on `story/<story>` in the worktree
+`.claude/worktrees/<story>` (made by `/product-owner` or `/start-story`). Work
+from that directory: confirm `git rev-parse --show-toplevel` is the worktree and
+`git branch --show-current` names the branch before anything else. If the
+worktree is missing but the branch exists, add it
+(`git worktree add .claude/worktrees/<story> story/<story>`); if neither exists
+stop and ask the owner. Never finish a story in the main checkout or on
+`master`. Subagent briefs state the worktree's absolute path.
 
 ## 1. The full gate — once
 
@@ -92,5 +96,7 @@ Re-run a gate only if its fixes were substantial.
 4. Commit the green work, the review fixes and the move together:
    `Complete <story>`, listing in the body the track, each gate's verdict and
    every recorded follow-up.
-5. Leave the branch as it is: do not merge it into `master`, delete it or push
-   it. Tell the owner it is ready to merge, naming `story/<story>`.
+5. Leave the branch and worktree as they are: do not merge into `master`,
+   delete the branch, remove the worktree or push. Tell the owner it is ready to
+   merge, naming `story/<story>` and its worktree path; after the merge,
+   `git worktree remove .claude/worktrees/<story>` cleans up.
