@@ -52,6 +52,9 @@ public sealed class PostgresFixture : IStoreFixture, IAsyncLifetime
         await session.SaveChangesAsync(cancellationToken);
     }
 
+    public TDocument ReadStoredDocument<TDocument>(string json) =>
+        DocumentStore.Options.Serializer().FromJson<TDocument>(new MemoryStream(System.Text.Encoding.UTF8.GetBytes(json)));
+
     public async ValueTask InitializeAsync()
     {
         await this.container.StartAsync(TestContext.Current.CancellationToken);

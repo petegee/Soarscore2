@@ -11,10 +11,12 @@ namespace Soarscore.Application;
 public sealed class CapturePolicyModeConverter : JsonConverter<CapturePolicyMode>
 {
     public override CapturePolicyMode Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options) =>
-        reader.TokenType == JsonTokenType.String
-        && Enum.TryParse(reader.GetString(), ignoreCase: true, out CapturePolicyMode mode)
+        reader.TokenType == JsonTokenType.String && IsKnownName(reader.GetString(), out var mode)
             ? mode
             : CapturePolicyMode.OrganisersOnly;
+
+    private static bool IsKnownName(string? name, out CapturePolicyMode mode) =>
+        Enum.TryParse(name, ignoreCase: true, out mode) && Enum.IsDefined(mode);
 
     public override void Write(Utf8JsonWriter writer, CapturePolicyMode value, JsonSerializerOptions options)
     {

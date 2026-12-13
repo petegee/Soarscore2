@@ -284,6 +284,7 @@ internal static class Composition
             app.UseCors();
         }
 
+        app.UseUnhandledExceptionProblem();
         UseRequestBodyCap(app);
 
         if (auth.Mode is AuthMode.Mock or AuthMode.Oidc)

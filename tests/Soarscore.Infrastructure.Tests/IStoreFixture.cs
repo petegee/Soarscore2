@@ -42,4 +42,10 @@ public interface IStoreFixture
     /// </summary>
     Task AppendWithoutActorHeaderAsync(
         Guid streamId, IReadOnlyList<IDomainEvent> events, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Reads a stored document's JSON through the store's own serializer, as a query does,
+    /// so legacy documents can be replayed without raw SQL.
+    /// </summary>
+    TDocument ReadStoredDocument<TDocument>(string json);
 }

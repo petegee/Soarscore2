@@ -56,9 +56,10 @@ public static class FisherConfig
                 json.PropertyNamingPolicy = SoarscoreEventJson.Options.PropertyNamingPolicy;
                 json.DefaultIgnoreCondition = SoarscoreEventJson.Options.DefaultIgnoreCondition;
                 json.AllowOutOfOrderMetadataProperties = SoarscoreEventJson.Options.AllowOutOfOrderMetadataProperties;
-                foreach (var converter in SoarscoreEventJson.Options.Converters)
+                // First, so they win over the string-enum converter EnumStorage.AsString registers.
+                foreach (var (converter, position) in SoarscoreEventJson.Options.Converters.Select((c, i) => (c, i)))
                 {
-                    json.Converters.Add(converter);
+                    json.Converters.Insert(position, converter);
                 }
             });
     }

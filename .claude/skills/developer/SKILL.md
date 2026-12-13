@@ -132,3 +132,9 @@ through every async call; no new routing outside `MapCommand`/`MapQuery`.
 The pre-commit hook runs the citation check; if hooks are not installed
 (`git config core.hooksPath` is not `build/git-hooks`), run
 `build/check-citations.sh --staged` yourself before committing.
+
+## Removing or renaming a stored value
+
+Removing an enum member or renaming a stored field is a data change: the deployed database still holds the old
+name. Grep for the stored name, make the read fail closed, and add a test that reads old-shaped JSON through each
+store's own serializer (`CapturePolicyStoredDocumentTests` is the pattern).
