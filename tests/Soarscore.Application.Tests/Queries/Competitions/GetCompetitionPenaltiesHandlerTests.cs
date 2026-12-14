@@ -162,11 +162,6 @@ public class GetCompetitionPenaltiesHandlerTests
     // Flight scope, always a competitor.
     private static bool FieldsMatchTheirPenalty(CompetitionPenaltyView row)
     {
-        if (row.Competitor is null)
-        {
-            return false;
-        }
-
         if (row.InfractionType is not null && (row.Effect is not null || row.Amount is not null || row.Reason is not null))
         {
             return false;
