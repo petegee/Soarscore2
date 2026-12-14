@@ -22,16 +22,18 @@ production code.
 
 ## When writing or refining a story
 
-0. **Branch first — the story's branch starts here.** For `new` and `refine`
-   (not `audit` or `accept`, which only read), work on `story/<story-file-name-
-   without-.md>`, never on `master`. If you are not already on it: switch to
-   `master` (if the tree holds uncommitted changes that are not this story's,
-   stop and ask the owner), run `git pull --ff-only origin master` (if it cannot
-   fast-forward, stop and ask the owner), then
-   `git switch -c story/<story-file-name-without-.md>`. If the branch already
-   exists (a later refinement pass), switch to it instead. Commit the stub or
-   refinement there; `/start-story` carries on from the same branch. Never push
-   or merge.
+0. **Worktree first — the story's worktree starts here.** For `new` and
+   `refine` (not `audit` or `accept`, which only read), work in the story's own
+   git worktree, `.claude/worktrees/<story-file-name-without-.md>` on branch
+   `story/<story-file-name-without-.md>`, never in the main checkout or on
+   `master`. If `git worktree list` shows it, work there. If the branch exists
+   without a worktree (a later refinement pass):
+   `git worktree add .claude/worktrees/<name> story/<name>`. Otherwise
+   `git fetch origin master` then
+   `git worktree add .claude/worktrees/<name> -b story/<name> origin/master`.
+   Write the stub or refinement inside the worktree (absolute paths; the main
+   checkout is not touched) and commit it there; `/start-story` carries on in
+   the same worktree. Never push or merge.
 1. **Cross-reference before it lands (house rule 2).** Check the requirement
    against `docs/users.md`, the NFRs and the rule docs for anything it
    contradicts or duplicates, and against `deferred-decisions.md` for anything
