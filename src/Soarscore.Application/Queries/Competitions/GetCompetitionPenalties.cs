@@ -13,18 +13,20 @@ using EntryPenaltyRecorded = Soarscore.Domain.Entries.PenaltyRecorded;
 namespace Soarscore.Application.Queries.Competitions;
 
 /// <summary>
-/// One penalty: InfractionType if declared, Effect and Reason if discretionary, Amount only for
-/// points, FlightSequence when one is named, By if supplied.
+/// One penalty, placed by CompetitorRef and TaskRound (null when a competition penalty names none);
+/// Competitor is the label. Other fields appear only where the penalty has them.
 /// </summary>
 public sealed record CompetitionPenaltyView(
-    string? Competitor,
+    CompetitorId CompetitorRef,
+    string Competitor,
     PenaltyScope Scope,
     int? FlightSequence,
     string? InfractionType,
     PenaltyEffect? Effect,
     decimal? Amount,
     string? Reason,
-    string? By);
+    string? By,
+    TaskRoundCoordinate? TaskRound);
 
 /// <summary>GET /competition-penalties: the penalties of one competition, oldest first.</summary>
 public readonly record struct GetCompetitionPenalties(CompetitionId Id) : IQuery<IReadOnlyList<CompetitionPenaltyView>>;
@@ -54,7 +56,7 @@ public sealed class GetCompetitionPenaltiesHandler(
         var names = await EventLogNames.LoadAsync(competition, peopleQuery, cancellationToken);
 
         var rows = new List<PenaltyRow>();
-        AddPenalties(rows, competitionEvents, entryCompetitor: null);
+        AddPenalties(rows, competitionEvents, entry: null);
 
         var entries = await entryQuery.FindAsync(query.Id, null, null, null, null, null, cancellationToken: cancellationToken);
         foreach (var entry in entries)
@@ -65,7 +67,7 @@ public sealed class GetCompetitionPenaltiesHandler(
                 return Result<IReadOnlyList<CompetitionPenaltyView>>.Failure(entryRead.Code!, entryRead.Message!, entryRead.Defects);
             }
 
-            AddPenalties(rows, entryRead.Value, entry.CompetitorRef);
+            AddPenalties(rows, entryRead.Value, entry);
         }
 
         // Ties on append time fall to stream id, then version, so the order is total and stable.
@@ -79,11 +81,14 @@ public sealed class GetCompetitionPenaltiesHandler(
         return Result<IReadOnlyList<CompetitionPenaltyView>>.Success(listed);
     }
 
-    private sealed record PenaltyRow(RecordedEvent Recorded, Penalty Penalty, CompetitorId? EntryCompetitor);
+    private sealed record PenaltyRow(RecordedEvent Recorded, Penalty Penalty, CompetitorId? EntryCompetitor, TaskRoundCoordinate? EntryTaskRound);
 
-    // An entry's penalties name no competitor themselves, so the entry's competitor is passed in.
-    private static void AddPenalties(List<PenaltyRow> rows, IReadOnlyList<RecordedEvent> stream, CompetitorId? entryCompetitor)
+    // An entry's penalties name no competitor or task-round themselves, so the entry's are passed in.
+    private static void AddPenalties(List<PenaltyRow> rows, IReadOnlyList<RecordedEvent> stream, EntrySummary? entry)
     {
+        var entryTaskRound = entry is null
+            ? null
+            : new TaskRoundCoordinate(entry.PhaseOrdinal, entry.RoundOrdinal, entry.TaskRoundOrdinal);
         foreach (var recorded in stream)
         {
             var penalty = recorded.Event switch
@@ -94,7 +99,7 @@ public sealed class GetCompetitionPenaltiesHandler(
             };
             if (penalty is not null)
             {
-                rows.Add(new PenaltyRow(recorded, penalty, entryCompetitor));
+                rows.Add(new PenaltyRow(recorded, penalty, entry?.CompetitorRef, entryTaskRound));
             }
         }
     }
@@ -102,15 +107,17 @@ public sealed class GetCompetitionPenaltiesHandler(
     private static CompetitionPenaltyView View(PenaltyRow row, EventLogNames names)
     {
         var penalty = row.Penalty;
-        var competitor = penalty.CompetitorRef ?? row.EntryCompetitor;
+        var competitor = (penalty.CompetitorRef ?? row.EntryCompetitor)!.Value;
         return new CompetitionPenaltyView(
-            competitor is { } c ? names.Competitor(c) : null,
+            competitor,
+            names.Competitor(competitor),
             penalty.Scope,
             penalty.FlightSequence,
             penalty.InfractionType,
             penalty.Discretionary?.Effect,
             penalty.Discretionary?.Points,
             penalty.Reason,
-            penalty.By);
+            penalty.By,
+            row.EntryTaskRound ?? penalty.TaskRound);
     }
 }

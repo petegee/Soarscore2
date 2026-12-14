@@ -43,14 +43,16 @@ public class GetCompetitionPenaltiesHandlerTests
     }
 
     [Fact]
-    public async Task A_declared_penalty_carries_its_competitor_infraction_and_recorder_only()
+    public async Task A_declared_penalty_carries_its_competitor_infraction_and_recorder_with_a_null_task_round()
     {
         var world = await WorldAsync(competitionPenalties: [DeclaredPenalty(1, by: "the contest director")]);
 
         var listed = await ListAsync(world);
 
         listed.Should().ContainSingle().Which.Should().Be(
-            new CompetitionPenaltyView("Pilot 1 (#1)", PenaltyScope.Competition, null, DeclaredInfraction, null, null, null, "the contest director"));
+            new CompetitionPenaltyView(
+                CompetitorFor(1), "Pilot 1 (#1)", PenaltyScope.Competition, null, DeclaredInfraction, null, null, null, "the contest director", null));
+        listed.Single().TaskRound.Should().BeNull();
     }
 
     [Fact]
@@ -61,19 +63,20 @@ public class GetCompetitionPenaltiesHandlerTests
         var listed = await ListAsync(world);
 
         listed.Should().ContainSingle().Which.Should().Be(new CompetitionPenaltyView(
-            "Pilot 2 (#2)", PenaltyScope.Competition, null, null, PenaltyEffect.DeductPoints, 250m,
-            "unsporting conduct at the launch point", "the contest director"));
+            CompetitorFor(2), "Pilot 2 (#2)", PenaltyScope.Competition, null, null, PenaltyEffect.DeductPoints, 250m,
+            "unsporting conduct at the launch point", "the contest director", null));
     }
 
     [Fact]
     public async Task A_flight_penalty_on_an_entry_names_the_entries_competitor_and_its_flight()
     {
-        var world = await WorldAsync(entryPenalties: [(2, [FlightPenalty(2)])]);
+        var world = await WorldAsync(entryPenalties: [(2, [FlightPenalty(2)], new TaskRoundCoordinate(1, 3, 2))]);
 
         var listed = await ListAsync(world);
 
         listed.Should().ContainSingle().Which.Should().Be(
-            new CompetitionPenaltyView("Pilot 2 (#2)", PenaltyScope.Flight, 2, DeclaredInfraction, null, null, null, null));
+            new CompetitionPenaltyView(
+                CompetitorFor(2), "Pilot 2 (#2)", PenaltyScope.Flight, 2, DeclaredInfraction, null, null, null, null, new TaskRoundCoordinate(1, 3, 2)));
     }
 
     [Fact]
@@ -88,6 +91,20 @@ public class GetCompetitionPenaltiesHandlerTests
         listed.Should().ContainSingle().Which.Competitor.Should().Be("Pilot 1 (#1)");
     }
 
+    [Fact]
+    public async Task Two_pilots_with_the_same_name_are_told_apart_by_competitor_ref()
+    {
+        var world = await WorldAsync(
+            competitionPenalties: [DeclaredPenalty(3, by: null)],
+            entryPenalties: [(1, [FlightPenalty(1)], new TaskRoundCoordinate(0, 1, 1))],
+            sameName: true);
+
+        var listed = await ListAsync(world);
+
+        listed.Select(r => r.Competitor).Should().BeEquivalentTo("Sam Smith (#1)", "Sam Smith (#3)");
+        listed.Select(r => r.CompetitorRef).ToHashSet().Should().BeEquivalentTo(new HashSet<CompetitorId> { CompetitorFor(1), CompetitorFor(3) });
+    }
+
     // Property over generated penalties: the listing, order and row fields. Pilots are drawn from
     // all three, so single-pilot and empty streams occur.
     [Fact]
@@ -96,15 +113,17 @@ public class GetCompetitionPenaltiesHandlerTests
         var gen =
             from competitionPenalties in CompetitionPenaltyShape.Array[0, 4]
             from entryPenalties in EntryPenaltyShape.Array[0, 3].Array[0, 3]
+            from entryCoordinates in DistinctEntryCoordinates
             from otherPenalties in CompetitionPenaltyShape.Array[0, 2]
-            select (competitionPenalties, entryPenalties, otherPenalties);
+            select (competitionPenalties, entryPenalties, entryCoordinates, otherPenalties);
 
         gen.Sample(generated =>
         {
             var world = WorldAsync(
                 competitionPenalties: [.. generated.competitionPenalties.Select(s => Build(s.Kind, s.Pilot, s.Recorder, s.Flight))],
                 entryPenalties: [.. generated.entryPenalties.Select((flights, i) =>
-                    (Pilot: i + 1, Penalties: flights.Select(f => FlightOrEntry(f.Kind, f.Flight, f.Recorder)).ToArray()))],
+                    (Pilot: i + 1, Penalties: flights.Select(f => FlightOrEntry(f.Kind, f.Flight, f.Recorder)).ToArray(),
+                        At: generated.entryCoordinates[i]))],
                 otherCompetitionPenalties: [.. generated.otherPenalties.Select(s => Build(s.Kind, s.Pilot, s.Recorder, s.Flight))]).Result;
 
             var result = new GetCompetitionPenaltiesHandler(world.Store, world.Entries, world.People)
@@ -117,10 +136,10 @@ public class GetCompetitionPenaltiesHandlerTests
             // The fake stamps stream index i as epoch + i seconds, counted after the opening events.
             var expected = new List<(DateTimeOffset At, Guid StreamId, long Version, CompetitionPenaltyView View)>();
             AddExpected(expected, world.Id.Value, openingEvents: 1 + CompetitorIds.Length,
-                world.CompetitionPenalties, world.Labels, entryCompetitor: null);
+                world.CompetitionPenalties, world.Labels, entryCompetitor: null, entryTaskRound: null);
             foreach (var stream in world.EntryStreams)
             {
-                AddExpected(expected, stream.Id.Value, openingEvents: 1, stream.Penalties, world.Labels, stream.Competitor);
+                AddExpected(expected, stream.Id.Value, openingEvents: 1, stream.Penalties, world.Labels, stream.Competitor, stream.At);
             }
 
             var expectedViews = expected
@@ -128,9 +147,16 @@ public class GetCompetitionPenaltiesHandlerTests
                 .Select(e => e.View)
                 .ToList();
 
-            return result.Value.SequenceEqual(expectedViews) && result.Value.All(FieldsMatchTheirPenalty);
+            return result.Value.SequenceEqual(expectedViews) && result.Value.All(FieldsMatchTheirPenalty) && result.Value.All(r => TaskRoundsAreNeverMixedUp(r, world));
         });
     }
+
+    // Entry rows carry their entry's own coordinate; competition rows carry only the one their
+    // penalty names, which is never a coordinate an entry has.
+    private static bool TaskRoundsAreNeverMixedUp(CompetitionPenaltyView row, World world) =>
+        world.EntryStreams.Any(s => s.At == row.TaskRound && s.Competitor == row.CompetitorRef)
+        || row.TaskRound is null
+        || row.TaskRound == CompetitionTaskRound;
 
     // A row has only its penalty's fields: amount only on a points deduction, flight number only on
     // Flight scope, always a competitor.
@@ -197,6 +223,22 @@ public class GetCompetitionPenaltiesHandlerTests
         from flight in Gen.Int[0, 3]
         select (pilot, kind, Recorder: recorded ? "the contest director" : null, Flight: flight == 0 ? (int?)null : flight);
 
+    // Entries sit in phase 0-1, rounds 1-3 and task-rounds 1-2.
+    private static readonly TaskRoundCoordinate[] AllEntryCoordinates =
+    [
+        .. from phase in Enumerable.Range(0, 2)
+           from round in Enumerable.Range(1, 3)
+           from taskRound in Enumerable.Range(1, 2)
+           select new TaskRoundCoordinate(phase, round, taskRound),
+    ];
+
+    // Three distinct coordinates, so no two entries share a task-round.
+    private static readonly Gen<TaskRoundCoordinate[]> DistinctEntryCoordinates =
+        Gen.Shuffle(AllEntryCoordinates, 3);
+
+    // Round 5 is outside every entry's rounds, so a mix-up cannot go unseen.
+    private static readonly TaskRoundCoordinate CompetitionTaskRound = new(1, 5, 3);
+
     private static readonly Gen<(int Kind, int Flight, string? Recorder)> EntryPenaltyShape =
         from kind in Gen.Int[0, 1]
         from flight in Gen.Int[1, 3]
@@ -227,7 +269,7 @@ public class GetCompetitionPenaltiesHandlerTests
         {
             Scope = PenaltyScope.TaskRound,
             CompetitorRef = CompetitorFor(pilot),
-            TaskRound = new TaskRoundCoordinate(0, 1, 1),
+            TaskRound = CompetitionTaskRound,
             Discretionary = new PenaltyEffectSpec(PenaltyEffect.ZeroRound),
             Reason = "flew outside the working time",
             By = by,
@@ -237,7 +279,7 @@ public class GetCompetitionPenaltiesHandlerTests
             InfractionType = DeclaredInfraction,
             Scope = PenaltyScope.Competition,
             CompetitorRef = CompetitorFor(pilot),
-            TaskRound = new TaskRoundCoordinate(0, 1, 1),
+            TaskRound = CompetitionTaskRound,
             FlightSequence = flight,
             By = by,
         },
@@ -253,7 +295,8 @@ public class GetCompetitionPenaltiesHandlerTests
         int openingEvents,
         Penalty[] penalties,
         IReadOnlyDictionary<CompetitorId, string> labels,
-        CompetitorId? entryCompetitor)
+        CompetitorId? entryCompetitor,
+        TaskRoundCoordinate? entryTaskRound)
     {
         foreach (var i in Enumerable.Range(0, penalties.Length))
         {
@@ -265,14 +308,16 @@ public class GetCompetitionPenaltiesHandlerTests
                 streamId,
                 index + 1,
                 new CompetitionPenaltyView(
-                    competitor is { } c ? labels[c] : null,
+                    competitor!.Value,
+                    labels[competitor.Value],
                     penalty.Scope,
                     penalty.FlightSequence,
                     penalty.InfractionType,
                     penalty.Discretionary?.Effect,
                     penalty.Discretionary?.Points,
                     penalty.Reason,
-                    penalty.By)));
+                    penalty.By,
+                    entryTaskRound ?? penalty.TaskRound)));
         }
     }
 
@@ -288,8 +333,9 @@ public class GetCompetitionPenaltiesHandlerTests
     // Another competition's penalties sit on its own stream, which must not be read.
     private static async Task<World> WorldAsync(
         Penalty[]? competitionPenalties = null,
-        (int Pilot, Penalty[] Penalties)[]? entryPenalties = null,
-        Penalty[]? otherCompetitionPenalties = null)
+        (int Pilot, Penalty[] Penalties, TaskRoundCoordinate At)[]? entryPenalties = null,
+        Penalty[]? otherCompetitionPenalties = null,
+        bool sameName = false)
     {
         var id = CompetitionId.New();
         var store = new EntryDoubles.FakeEventStore();
@@ -302,8 +348,9 @@ public class GetCompetitionPenaltiesHandlerTests
             var personRef = PersonId.New();
             opening.Add(new CompetitorRegistered(
                 new Competitor { Id = CompetitorIds[i], PersonRef = personRef, CompetitorNumber = i + 1, RegisteredAt = Now }, Now));
-            people.Seed(new PersonSummary(personRef, $"Pilot {i + 1}", $"pilot{i + 1}@test", null, null, null, []));
-            labels[CompetitorIds[i]] = $"Pilot {i + 1} (#{i + 1})";
+            var name = sameName ? "Sam Smith" : $"Pilot {i + 1}";
+            people.Seed(new PersonSummary(personRef, name, $"pilot{i + 1}@test", null, null, null, []));
+            labels[CompetitorIds[i]] = $"{name} (#{i + 1})";
         }
 
         var competitionStream = new List<CompetitionEvent>(opening);
@@ -312,18 +359,18 @@ public class GetCompetitionPenaltiesHandlerTests
 
         var entries = new EntryDoubles.FakeEntryQuery();
         var streams = new List<EntryStream>();
-        foreach (var (pilot, penalties) in entryPenalties ?? [])
+        foreach (var (pilot, penalties, at) in entryPenalties ?? [])
         {
             var entryId = new EntryId(Guid.CreateVersion7());
             var competitor = CompetitorFor(pilot);
-            entries.Seed(new EntrySummary(entryId, id, 0, 1, 1, GroupId.New(), competitor, ReflightRole.Original));
+            entries.Seed(new EntrySummary(entryId, id, at.PhaseOrdinal, at.RoundOrdinal, at.TaskRoundOrdinal, GroupId.New(), competitor, ReflightRole.Original));
             var events = new List<EntryEvent>
             {
-                new EntryOpened(entryId, id, 0, 1, 1, GroupId.New(), competitor, ReflightRole.Original, Now),
+                new EntryOpened(entryId, id, at.PhaseOrdinal, at.RoundOrdinal, at.TaskRoundOrdinal, GroupId.New(), competitor, ReflightRole.Original, Now),
             };
             events.AddRange(penalties.Select<Penalty, EntryEvent>(p => new EntryPenaltyRecorded(p)));
             await store.AppendAsync(entryId.Value, ExpectedVersion.NoStream, TestActor.Value, events, TestContext.Current.CancellationToken);
-            streams.Add(new EntryStream(entryId, competitor, penalties));
+            streams.Add(new EntryStream(entryId, competitor, penalties, at));
         }
 
         var otherId = CompetitionId.New();
@@ -346,7 +393,7 @@ public class GetCompetitionPenaltiesHandlerTests
             AdoptedAt = Now,
         };
 
-    private sealed record EntryStream(EntryId Id, CompetitorId Competitor, Penalty[] Penalties);
+    private sealed record EntryStream(EntryId Id, CompetitorId Competitor, Penalty[] Penalties, TaskRoundCoordinate At);
 
     private sealed record World(
         CompetitionId Id,
