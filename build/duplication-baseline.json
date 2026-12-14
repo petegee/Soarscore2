@@ -48,6 +48,9 @@
     "src/Soarscore.Api/Seeding/TapeCatalogueHost.cs": {
       "duplicates": 0
     },
+    "src/Soarscore.Api/UnhandledExceptionProblem.cs": {
+      "duplicates": 0
+    },
     "src/Soarscore.Application/Auth/Actor.cs": {
       "duplicates": 0
     },

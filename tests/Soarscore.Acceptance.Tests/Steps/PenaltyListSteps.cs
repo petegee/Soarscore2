@@ -35,7 +35,7 @@ public sealed partial class PenaltyListSteps
 
     private CompetitionId competitionId;
     private readonly List<CompetitorId> competitors = [];
-    private GroupId groupId;
+    private readonly Dictionary<int, GroupId> groupByRound = [];
     private readonly Dictionary<CompetitorId, EntryId> entryIdByCompetitor = [];
 
     private HttpResponseMessage? response;
@@ -44,7 +44,18 @@ public sealed partial class PenaltyListSteps
     // ---------------------------------------------------------------- Given: competition and flying
 
     [Given("^the penalty list competition is set up on the F3K class with six pilots drawn into round 1$")]
-    public async Task GivenThePenaltyListCompetitionIsSetUp()
+    public Task GivenThePenaltyListCompetitionIsSetUp() => SetUpAsync(1, null);
+
+    [Given("^the penalty list competition is set up on the F3K class with six pilots drawn into three rounds$")]
+    public Task GivenThePenaltyListCompetitionIsSetUpWithThreeRounds() => SetUpAsync(3, null);
+
+    [Given(@"^the penalty list competition is set up on the F3K class with six pilots, pilots 2 and 5 both named ""([^""]*)"", drawn into round 1$")]
+    public Task GivenThePenaltyListCompetitionIsSetUpWithTwoSameNamedPilots(string sharedName) => SetUpAsync(1, sharedName);
+
+    // A phase needs a different task every round; the last round is always Task C, the one flown.
+    private static string[] DrawnTasks(int rounds) => [.. new[] { "A", "B", "C" }[^rounds..]];
+
+    private async Task SetUpAsync(int rounds, string? sharedName)
     {
         var contentHash = await AuthApi.PostCommandAsync<string>(Pete, "/publish-class-definition", new PublishClassDefinition(F3KDefinition));
         var slug = Guid.NewGuid().ToString("N")[..8];
@@ -57,28 +68,31 @@ public sealed partial class PenaltyListSteps
         {
             var personId = await AuthApi.PostCommandAsync<PersonId>(
                 Pete, "/register-person",
-                new RegisterPerson($"Pilot {i + 1}", new ContactDetails { Email = $"penalty-list-{slug}-{i}@soarscore.test" }, null));
+                new RegisterPerson(sharedName is not null && i is 1 or 4 ? sharedName : $"Pilot {i + 1}", new ContactDetails { Email = $"penalty-list-{slug}-{i}@soarscore.test" }, null));
             this.competitors.Add(await AuthApi.PostCommandAsync<CompetitorId>(
                 Pete, "/register-competitor", new RegisterCompetitor(this.competitionId, personId)));
         }
 
         // Task C is the three-launch all-flights task of the F3K corpus class.
-        await AuthApi.PostCommandAsync<CompetitionId>(Pete, "/draw-phase", new DrawPhase(this.competitionId, 1, ["C"]));
+        await AuthApi.PostCommandAsync<CompetitionId>(Pete, "/draw-phase", new DrawPhase(this.competitionId, rounds, DrawnTasks(rounds)));
         await AuthApi.PostCommandAsync<CompetitionId>(Pete, "/accept-draw", new AcceptDraw(this.competitionId));
 
         var view = await GetAsync<CompetitionView>($"/competition?id={this.competitionId.Value}");
-        var round = view.Competition.Phases.Single().Rounds.Single(r => r.Ordinal == 1);
-        round.TaskRounds.Single().Groups.Single().CompetitorRefs.Should().HaveCount(6);
-        this.groupId = round.TaskRounds.Single().Groups.Single().Id;
+        foreach (var round in view.Competition.Phases.Single().Rounds)
+        {
+            var group = round.TaskRounds.Single().Groups.Single();
+            group.CompetitorRefs.Should().HaveCount(6);
+            this.groupByRound[round.Ordinal] = group.Id;
+        }
     }
 
-    [Given(@"^pilot (\d+) has flown flights ([\d, and]+) in round 1 of the penalty list competition$")]
-    public async Task GivenPilotHasFlownFlightsInRound1(int pilot, string flightList)
+    [Given(@"^pilot (\d+) has flown flights ([\d, and]+?) in round (\d+) of the penalty list competition$")]
+    public async Task GivenPilotHasFlownFlightsInRound(int pilot, string flightList, int round)
     {
         var competitorRef = this.competitors[pilot - 1];
         foreach (var sequence in ParseFlightList(flightList))
         {
-            await FlyAsync(competitorRef, sequence);
+            await FlyAsync(competitorRef, round, sequence);
         }
     }
 
@@ -117,6 +131,18 @@ public sealed partial class PenaltyListSteps
             "/record-entry-penalty",
             new RecordEntryPenalty(entryId, infractionType, PenaltyScope.Flight, flight, "the contest director"));
         recorded.IsSuccessStatusCode.Should().BeTrue("the Contest Director's flight penalty should be accepted");
+    }
+
+    [Given(@"^the Contest Director has zeroed round 2 for pilot (\d+) with the reason ""([^""]*)"" in the penalty list competition$")]
+    public async Task GivenTheContestDirectorHasZeroedRound2(int pilot, string reason)
+    {
+        var recorded = await AuthApi.PostAsync(
+            Pete,
+            "/record-discretionary-penalty",
+            new RecordDiscretionaryPenalty(
+                this.competitionId, this.competitors[pilot - 1], new TaskRoundCoordinate(0, 2, 1),
+                new PenaltyEffectSpec(PenaltyEffect.ZeroRound), reason, "the contest director"));
+        recorded.IsSuccessStatusCode.Should().BeTrue("the Contest Director's task-round zero should be accepted");
     }
 
     // ---------------------------------------------------------------- When: listing
@@ -182,6 +208,31 @@ public sealed partial class PenaltyListSteps
         row.Amount.Should().BeNull("an infraction row shows no amount");
     }
 
+    [Then(@"^the only row is for pilot (\d+) in task-round (\d+)\.(\d+)\.(\d+)$")]
+    public void ThenTheOnlyRowIsForPilotInTaskRound(int pilot, int phase, int round, int taskRound)
+    {
+        var row = Listed().Should().ContainSingle().Which;
+        row.CompetitorRef.Should().Be(this.competitors[pilot - 1]);
+        row.TaskRound.Should().Be(new TaskRoundCoordinate(phase, round, taskRound));
+    }
+
+    [Then(@"^the only row is for pilot (\d+) and names no task-round$")]
+    public void ThenTheOnlyRowNamesNoTaskRound(int pilot)
+    {
+        var row = Listed().Should().ContainSingle().Which;
+        row.CompetitorRef.Should().Be(this.competitors[pilot - 1]);
+        row.TaskRound.Should().BeNull();
+    }
+
+    [Then(@"^the two rows are both labelled ""([^""]*)"" and are for pilots 2 and 5$")]
+    public void ThenTheTwoRowsAreToldApartById(string label)
+    {
+        var list = Listed();
+        list.Should().HaveCount(2);
+        list.Select(r => r.Competitor).Should().OnlyContain(c => c.StartsWith(label, StringComparison.Ordinal));
+        list.Select(r => r.CompetitorRef).Should().BeEquivalentTo([this.competitors[1], this.competitors[4]]);
+    }
+
     [Then("^Tama's list is the same as the Contest Director's list$")]
     public async Task ThenTamasListIsTheSameAsTheDirectorsList()
     {
@@ -228,12 +279,12 @@ public sealed partial class PenaltyListSteps
     [GeneratedRegex(@"\d+")]
     private static partial Regex DigitsRegex { get; }
 
-    private async Task FlyAsync(CompetitorId competitorRef, int sequence)
+    private async Task FlyAsync(CompetitorId competitorRef, int round, int sequence)
     {
         if (!this.entryIdByCompetitor.TryGetValue(competitorRef, out var entryId))
         {
             entryId = await AuthApi.PostCommandAsync<EntryId>(
-                Pete, "/open-entry", new OpenEntry(this.competitionId, 0, 1, 1, this.groupId, competitorRef));
+                Pete, "/open-entry", new OpenEntry(this.competitionId, 0, round, 1, this.groupByRound[round], competitorRef));
             this.entryIdByCompetitor[competitorRef] = entryId;
         }
 

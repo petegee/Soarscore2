@@ -64,6 +64,10 @@
       "cyclomatic": 6,
       "lines": 46
     },
+    "src/Soarscore.Api/UnhandledExceptionProblem.cs": {
+      "cyclomatic": 3,
+      "lines": 22
+    },
     "src/Soarscore.Application/Auth/Actor.cs": {
       "cyclomatic": 1,
       "lines": 22
@@ -433,8 +437,8 @@
       "lines": 115
     },
     "src/Soarscore.Application/Queries/Competitions/GetCompetitionPenalties.cs": {
-      "cyclomatic": 6,
-      "lines": 101
+      "cyclomatic": 8,
+      "lines": 108
     },
     "src/Soarscore.Application/Queries/Competitions/GetCompetitionRoster.cs": {
       "cyclomatic": 3,
@@ -878,7 +882,7 @@
     },
     "src/Soarscore.Infrastructure/MartenEventStore.cs": {
       "cyclomatic": 3,
-      "lines": 87
+      "lines": 86
     },
     "src/Soarscore.Infrastructure/People/DocumentPeopleQuery.cs": {
       "cyclomatic": 5,
