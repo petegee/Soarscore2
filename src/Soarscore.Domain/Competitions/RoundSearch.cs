@@ -8,7 +8,7 @@ internal sealed class RoundSearch(int pilotCount, IEnumerable<(int A, int B)> pr
 {
     /// <summary>Steps the first round may spend proving a repeat ceiling; past it groups are
     /// filled greedily, so a draw is never held up.</summary>
-    internal const long StepLimit = 10_000_000;
+    internal const long StepLimit = 25_000_000;
 
     /// <summary>The fewest steps a later round is allowed; each search that runs out halves the next search's allowance down to this.</summary>
     internal const long MinimumStepLimit = 250_000;

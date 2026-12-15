@@ -88,6 +88,18 @@ public class PhaseDrawSearchPropertyTests
             0, "some finished case must be large enough to exercise the search");
     }
 
+    // Its sixth round needs about 12 million steps to prove, so the first-round limit must cover that.
+    [Fact]
+    public void A_heavy_sixth_round_is_proved_within_the_step_limit()
+    {
+        var field = Enumerable.Range(0, 16).Select(_ => CompetitorId.New()).ToImmutableArray();
+        var pairs = new[] { (15, 9), (10, 12), (9, 11), (2, 9), (9, 12) }
+            .Select(p => new ProtectedPair(field[p.Item1], field[p.Item2])).ToImmutableArray();
+        ImmutableArray<int> sizes = [10, 9, 10, 8, 5, 6];
+
+        PhaseDraw.DrawPartitions(field, sizes, pairs, false, DummySetting.Drawn).ExhaustedRounds.Should().Be(0);
+    }
+
     [Fact]
     public void The_same_inputs_always_give_the_same_draw()
     {
