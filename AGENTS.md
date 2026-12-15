@@ -208,3 +208,7 @@ moving, citing or completing a story. A story is worked through:
   relying on it. `graphify-out/` is a local, untracked cache; run `graphify
   update .` to refresh it.
 - One-time setup per clone: `git config core.hooksPath build/git-hooks`.
+- `global.json` pins the .NET SDK to 10.0.3xx or later, as CI uses. Distro packages
+  (Ubuntu's 10.0.1xx) make `build/check-inspections.sh` hang. On "SDK not found",
+  install a 10.0.3xx SDK into `~/.dotnet`, put it first on `PATH` and set
+  `DOTNET_ROOT`. Never loosen the pin.

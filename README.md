@@ -62,7 +62,10 @@ data-driven **Competition Class** definition the system reads and interprets.
 
 ## Building and testing
 
-Requires the .NET 10 SDK.
+Requires a .NET 10 SDK, 10.0.300 or later (`global.json` enforces it). Ubuntu's
+`dotnet-sdk-10.0` package is the older 10.0.1xx band and hangs the inspection gate:
+install the SDK with Microsoft's `dotnet-install.sh` into `~/.dotnet` instead, put
+`~/.dotnet` first on `PATH` and set `DOTNET_ROOT=$HOME/.dotnet`.
 
 ```sh
 dotnet build Soarscore.sln
