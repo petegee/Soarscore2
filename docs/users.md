@@ -93,7 +93,7 @@ penalties.
 
 ## Indirect users
 
-### 5. Pilot / Competitor
+### 4. Pilot / Competitor
 
 The reason the contest exists. In the MVP the pilot does **not enter their own
 data** — their flight result is recorded by the Scorer beside them, and

@@ -458,7 +458,7 @@ classDiagram
         <<value object>>
         +string parameterName
     }
-    %% A ParameterRef may stand in for a literal in exactly these thirteen slots,
+    %% A ParameterRef may stand in for a literal in exactly these slots,
     %% and nowhere else (validated at adoption):
     %%   TaskTiming.workingTime, TaskTiming.maxLaunches
     %%   RateTerm.cap, PiecewiseTerm.origin
@@ -1051,7 +1051,7 @@ classDiagram
         <<abstract>>
     }
     %% "Exactly one of {leaf comparison, allOf} is populated" is stated by the
-    %% two subtypes, so it needs no adoption check (high-level-architecture.md).
+    %% two subtypes, so it needs no adoption check.
     %% There is no anyOf: every multi-condition site in the seed definitions is
     %% a conjunction, and disjunction is readmitted with the
     %% first rule that cites it.
@@ -1379,7 +1379,9 @@ Three FAI rules push on that boundary and all three are answered without moving
 it: `F3K.11.8` by `BestNFlights.rankByMetric` (selection legitimately sees
 every flight already), `F3K.9.3` by a captured flag read through
 `Task.flightValidWhen`, and `F3K.7`'s per-task sum limit by a core invariant on
-capture rather than by class data. See `high-level-architecture.md`.
+capture rather than by class data. Holding this line keeps a class definition
+statically validatable at adoption, so it constrains the implementation and not
+only describes it.
 
 `select flights` is also where an **annulled Entry** drops out: it yields no
 result, exactly as a task failing `validWhen` does, and is ignored when finding
@@ -1408,7 +1410,7 @@ stage reads anything new from `AdoptedRules` for it.
   wind the day before, F3K's task selection per round, a flyoff cut at the end
   of qualifying. Bindings must be recorded as they happen or re-scoring is not
   reproducible. A `ParameterRef` is how a definition *consumes* one, and it is
-  legal only in thirteen slots — a working time, a
+  legal only in a fixed set of slots — a working time, a
   launch cap, a band origin, a band bound, a group minimum, a minimum-rounds
   rule, a promotion size, penalty carry-over, a reflight group minimum.
   `allowedValues`
