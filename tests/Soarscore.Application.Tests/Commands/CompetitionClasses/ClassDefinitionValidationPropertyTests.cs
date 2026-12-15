@@ -1,4 +1,4 @@
-// A corpus definition plus one random mutation raises only that check's defect, so checks neither
+// A baseline definition plus one random mutation raises only that check's defect, so checks neither
 // mask nor duplicate each other. Validate also never throws on random combined mutations.
 
 using System.Collections.Immutable;
@@ -178,7 +178,7 @@ public class ClassDefinitionValidationPropertyTests
 
     private static readonly Gen<(ClassDefinition Definition, string ExpectedCode)> AnyMutation = Gen.OneOf(
         Check1, Check2, Check3, Check7, Check8, Check9RowsNotAscending, Check9UnboundedRowNotLast,
-        Check10, Check11, Check12, Check13, Check14, Check15, Check16);
+        Check10, Check11, Check12, Check13, Check14, Check15, Check16, Gen.OneOf([.. ClassDefinitionMutations17To28.Each]));
 
     [Fact]
     public void Each_mutation_trips_only_the_check_it_targets()
@@ -188,6 +188,19 @@ public class ClassDefinitionValidationPropertyTests
             var defects = ClassDefinitionValidation.Validate(t.Definition);
             return defects.Count > 0 && defects.All(d => d.Code == t.ExpectedCode);
         });
+    }
+
+    [Fact]
+    public void Every_check_17_to_28_mutation_trips_only_its_own_check()
+    {
+        foreach (var mutation in ClassDefinitionMutations17To28.Each)
+        {
+            mutation.Sample(t =>
+            {
+                var defects = ClassDefinitionValidation.Validate(t.Definition);
+                return defects.Count > 0 && defects.All(d => d.Code == t.ExpectedCode);
+            });
+        }
     }
 
     // -------------------------------------------------- totality / non-throwing
