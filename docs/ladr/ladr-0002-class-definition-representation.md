@@ -22,10 +22,10 @@ what follows.
 
 Two consequences dominate:
 
-- **The runtime validator is the primary gate, not a backstop.** All sixteen adoption
-  checks run against untrusted input, returning diagnostics in an HTTP response. No
+- **The runtime validator is the primary gate, not a backstop.** Every adoption
+  check runs against untrusted input, returning diagnostics in an HTTP response. No
   compile-time enforcement reaches this path. The type system's contribution is a
-  convenience for the eleven definitions *we* author — which are already the
+  convenience for the definitions *we* author — which are already the
   best-reviewed artifacts in the repository — and contributes nothing where review is
   absent.
 - **Seed classes must enter through the same door as user classes.** If seed data were
@@ -48,11 +48,11 @@ it ambiguously: `.Score(s => s.Rate(…))` on a builder seeded from a parent rea
 mis-scores of exactly that shape; we do not introduce a third to gain IntelliSense.
 
 **Smart constructors carry the checks worth carrying.** `Bands.Below/UpTo/Rest` makes
-each band's lower bound implicitly the previous band's upper bound, so check 7 — the
+each band's lower bound implicitly the previous band's upper bound, so check 8 — the
 gap-or-overlap silent mis-score — becomes unwritable. `Rows.UpTo(…).Rest(…)` makes
 "at most one unbounded row, and it is last" unwritable. `All(a, b, params rest)`
-carries `AllOf`'s `2..*`. `NumberOrParam` in exactly thirteen slot types makes check 4
-unrepresentable.
+carries `AllOf`'s `2..*`. `NumberOrParam` in exactly the slot types that permit
+one makes check 4 unrepresentable.
 
 These are properties of the **record types**, not of an authoring style: they hold
 identically for a definition deserialised from a POSTed document. That is the point.
@@ -81,7 +81,7 @@ quality bar, fails loudly at build. Nothing here forecloses it.
 ```
 POST /competition-classes/define   (or seed load at startup)
   → deserialise into the sealed record hierarchy   ← closed vocabulary enforced here
-  → Validate(definition) : IReadOnlyList<Defect>   ← all 16 checks, total, non-throwing
+  → Validate(definition) : IReadOnlyList<Defect>   ← every adoption check, total, non-throwing
   → canonicalise + hash
   → append to the CompetitionClass stream
 ```

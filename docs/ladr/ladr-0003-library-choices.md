@@ -16,9 +16,9 @@ class definitions = canonical JSON, C# records at build time, no code execution 
 | Query binding | `[AsParameters]` record structs | Query-string binding is explicit, not conventional | request bodies on GET |
 | Errors | `ProblemDetails` (RFC 9457) via `IProblemDetailsService` | In-box | — |
 | Command/query dispatch | **Hand-rolled** `ICommandHandler`/`IQueryHandler` + `IDispatcher` over `IServiceProvider`, ~60 LOC | Zero licence risk, more inspectable than a behaviour pipeline | **MediatR — commercial licence v12+**; Wolverine (see Deliberately not used) |
-| Event store + persistence | Marten 9.22.x / PostgreSQL 15+ — **MIT** (verified 9.22.2, 31 Jul 2026) | LADR-0001 | EventStoreDB/Kurrent (relicensed off OSI terms); hand-rolled SQLite (LADR-0001 §1) |
+| Event store + persistence | Marten / PostgreSQL 15+ — **MIT** | LADR-0001 | EventStoreDB/Kurrent (relicensed off OSI terms); hand-rolled SQLite (LADR-0001 §1) |
 | Serialisation | `System.Text.Json` + source generation (`GenerationMode = Metadata`); hand-written `[JsonPolymorphic]` discriminators under **`$kind`**, `AllowOutOfOrderMetadataProperties` on ingestion | A namespace rename must never orphan historical events; the two options are the spike's, below | `Newtonsoft.Json`, `TypeNameHandling`, CLR-type-derived discriminators, custom converters for the term hierarchies |
-| Validation | Hand-written `Validate()` → `IReadOnlyList<Defect>`, total, non-throwing, one method per numbered check | The 16 checks are graph-wide and cross-referential; per-property fluent validators are the wrong shape and invite class-specific rules into a validator | **FluentValidation — licence shift v12** and wrong shape; JSON Schema as the adoption gate (shape only) |
+| Validation | Hand-written `Validate()` → `IReadOnlyList<Defect>`, total, non-throwing, one method per numbered check | The adoption checks are graph-wide and cross-referential; per-property fluent validators are the wrong shape and invite class-specific rules into a validator | **FluentValidation — licence shift v12** and wrong shape; JSON Schema as the adoption gate (shape only) |
 | Authoring aid | JSON Schema generated from the model | Editor completion for class authors; not a validation gate | — |
 | DI | `Microsoft.Extensions.DependencyInjection` | Autofac/Lamar buy nothing at this scale | Autofac, Lamar |
 | Configuration | `IConfiguration` + environment variables | Two containers | Consul, feature-flag services, .NET Aspire |
@@ -28,7 +28,7 @@ class definitions = canonical JSON, C# records at build time, no code execution 
 | Test runner | xUnit v3 | Parallel by default — matches independent/isolated | — |
 | Assertions | AwesomeAssertions (Apache 2.0 fork of the FluentAssertions v7 API) | **FluentAssertions v8 is paid for commercial use**; fork carries an explicit community commitment to stay non-commercial, and keeps the familiar `.Should()` API | FluentAssertions v8+, Shouldly (BSD-3-Clause, safe on licence but a different API style) |
 | Test entry point | `IDispatcher` with real handlers | "Driven without HTTP tools" is satisfied by making the Application layer the seam | `WebApplicationFactory`, Alba |
-| Acceptance / BDD test framework | Reqnroll 3.3.4 (`Reqnroll.xunit.v3`), `tests/Soarscore.Acceptance.Tests` | The repo's first genuinely user-facing, end-to-end workflow (capture-a-score-steel-thread-plan.md WI-13) — `AGENTS.md`'s testing approach and the `product-owner` skill's Test plan call for Gherkin/BDD once a workflow is user-facing, and Reqnroll is the actively-maintained SpecFlow successor for it over xUnit v3. This is the one place `WebApplicationFactory` (Microsoft.AspNetCore.Mvc.Testing) is used, deliberately reversing the "Test entry point" row above for this layer only: an acceptance suite's job is to prove the HTTP surface itself, over a real Testcontainers PostgreSQL, closing gap.md §7 ("no automated end-to-end test"). Every other layer keeps `IDispatcher`. Repo's pinned xunit.v3 3.2.2 / xunit.runner.visualstudio 3.1.5 already satisfy Reqnroll's ≥3.0.2 floor | SpecFlow (Reqnroll's own predecessor — a licence-driven fork, same shape as the AwesomeAssertions/FluentAssertions split above); hand-written `[Fact]` scenarios (loses Gherkin's living-documentation value for a workflow this user-facing) |
+| Acceptance / BDD test framework | Reqnroll (`Reqnroll.xunit.v3`), `tests/Soarscore.Acceptance.Tests` | The repo's first genuinely user-facing, end-to-end workflow — `AGENTS.md`'s testing approach and the `product-owner` skill's Test plan call for Gherkin/BDD once a workflow is user-facing, and Reqnroll is the actively-maintained SpecFlow successor for it over xUnit v3. This is the one place `WebApplicationFactory` (Microsoft.AspNetCore.Mvc.Testing) is used, deliberately reversing the "Test entry point" row above for this layer only: an acceptance suite's job is to prove the HTTP surface itself, over a real Testcontainers PostgreSQL. Every other layer keeps `IDispatcher` | SpecFlow (Reqnroll's own predecessor — a licence-driven fork, same shape as the AwesomeAssertions/FluentAssertions split above); hand-written `[Fact]` scenarios (loses Gherkin's living-documentation value for a workflow this user-facing) |
 | Containers / test data | Testcontainers for Marten-backed tests, disposed per class; bulk of tests on the lighter store | Real Postgres where it matters, honestly | shared dev database |
 | Snapshot / approval | Verify | A round's score sheet as an approved file — NFR-2's "existing results unaffected" made executable | — |
 | Property-based | CsCheck, for scoring-engine invariants (normalisation, rounding, drop-worst) | C#-native, runs inside a plain `[Fact]` — no separate discovery pipeline to verify against xUnit v3, unlike `FsCheck.Xunit`'s `[Property]` attribute | FsCheck (F#-first generator composition, unconfirmed xUnit v3 discovery support) |
@@ -59,8 +59,7 @@ class definitions = canonical JSON, C# records at build time, no code execution 
 
 ## Closed — `System.Text.Json` and the class-definition hierarchy
 
-Spiked in `spike/ClassJsonSpike/` (F3K and F5K transcribed and round-tripped;
-`FINDINGS.md` has the detail). **Attributes, not a custom converter.**
+Spiked on F3K and F5K, transcribed and round-tripped. **Attributes, not a custom converter.**
 `[JsonPolymorphic]` + `[JsonDerivedType]` carries `ScoreTerm`, `Predicate` and
 `FlightSelection` with no hand-written serialisation code, round-tripping
 byte-identically, source generation agreeing with reflection in both directions.
@@ -109,5 +108,5 @@ other assemblies and serialises identically.
 Retained without being required: the ~60 lines of converter for
 `NumberOrParam`/`FlagOrParam` in `Json.cs`. The tagged form round-trips
 identically, so this is a presentation choice about the reviewable seed corpus —
-it collapses thirteen slots of `{"kind":"literal","value":599}` to `599`, worth
+it collapses every `ParameterRef` slot of `{"kind":"literal","value":599}` to `599`, worth
 9–19 % of the artefact. Reversible.

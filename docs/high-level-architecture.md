@@ -119,155 +119,19 @@ This application is proprietary — all rights reserved. No licence is granted
 to use, copy, modify, merge, publish, distribute, sublicense, and/or sell it.
 
 ### Core-owned invariants
+A few rules hold for every competition class, so the core owns them instead of a
+class definition: a field smaller than a task's minimum group flies as one
+group, scoring is flight-local up to flight selection, and an Entry annulled by
+ruling has no result. Each is stated beside the construct it governs in
+`soaring-domain-class-diagram.md`.
 
-A handful of rules are true of *every* competition class and so are owned by the
-core rather than written into a Competition Class definition. Each one below was
-reached by trying to express an FAI rule as class data and concluding it did not
-belong there. This list is deliberately short: anything that varies between
-classes is class data by the law in `AGENTS.md`, and an entry here must be
-defensible as universal, not merely as convenient.
-
-**A field smaller than a task's `minPerGroup` flies as one group.**
-`F3B.1.8 b` writes the escape hatch out loud ("a minimum of eight competitors *or
-all competitors*") and F3K does not, but F3K's minimum of five is equally
-unsatisfiable in a four-pilot event and nobody would call that contest
-impossible. It belongs to the draw, not to `GroupConstraint`.
-
-**The scoring pipeline is flight-local up to flight selection.**
-`interpret flight` sees one Flight's Measurements and the `flight.sequence`
-intrinsic — never sibling flights, never task-level values, and never arithmetic
-between them. `select flights` is the first stage that sees the whole Entry.
-Holding this line is what keeps a class definition statically validatable at
-adoption, so it is a constraint on the scoring implementation and not just a
-description of it.
-
-**An Entry annulled by ruling has no result.**
-Applied at `select flights`, alongside the class's own `validWhen`. Every class
-can produce an attempt that a ruling voids — `F3F.1.5`'s provisional re-flight,
-flown under protest with the jury deciding afterwards which of the two attempts
-counts, is the case that needed it — and no rulebook makes it class data. See
-the Entry aggregate in `aggregate-roots.md` §4.
-
-**Validated at adoption, before a Competition may hold a rulebook.**
-
-A class definition is checked once, on adoption, and a Competition cannot come
-into existence holding one that fails (`aggregate-roots.md` §3). The list below
-is the **complete inventory** of those checks and is maintained as one:
-**anything that introduces an adoption check adds a line here.** Each line is
-the check only. The rule citation and the reason the check exists stay where
-they are stated — in `soaring-domain-class-diagram.md`, next to the construct they guard — because
-that reasoning is the valuable half and flattening it into a list would lose it.
-
-*References resolve.*
-
-1. Every metric named by a `ScoreTerm` or a `Predicate` resolves to a
-   `MetricDefinition` declared on that task.
-2. `BestNFlights.rankByMetric` resolves to a metric declared on that task —
-   diagram §3.
-3. Every `ParameterRef` resolves to a declared `Parameter`, and every referenced
-   parameter is bound before the pipeline stage that reads it.
-   One way only: a declared `Parameter` no ref names is legal, because a
-   rulebook can require a CD choice no scoring stage reads (`F3F.1.5`). There is
-   deliberately no `Parameter` analogue of an orphan check.
-4. A `ParameterRef` occurs only in the thirteen slots that permit one, and
-   nowhere a numeric literal would otherwise sit — diagram §2.
-5–6. *Retired; the numbers are kept because code cites them.* They checked
-   shared groups (`metricSet`, shared `rows` and `bands`) in a hand-writing
-   notation. A `ClassDefinition` only ever holds the expanded rows, so there is
-   nothing left to check.
-7. Where a slot that consumes a `ParameterRef` has a unit of its own, the
-   `Parameter` states that same unit — diagram §2. A parameter
-   written `m` and referenced from `TaskTiming.workingTime` is otherwise a
-   defect nothing detects. Slots with no unit (counts, group sizes, round
-   counts) require none, and a `Flag` parameter has no unit to state.
-
-*Structures are well formed.*
-
-8. Adjacent piecewise bands meet: where one band's `to` and the next band's
-   `from` are both `ParameterRef`s, they name the *same* parameter — diagram §2. A gap or an
-   overlap is a silent mis-score.
-9. `lookup` rows ascend, at most one row is unbounded, and an unbounded row is
-   last — diagram §3.
-10. A phase's ordered `DropPolicy` list has strictly descending gates —
-    diagram §2. Both orderings produce a plausible number, so the writer does
-    not get to rely on remembering.
-
-Some invariants are deliberately *not* on this list, because a type makes the
-violation unrepresentable. A `Predicate` is either a `Comparison` or an `AllOf`
-(two subtypes, diagram §3), so "exactly one of {leaf comparison, `allOf`}" needs
-no check. A task's raw term list is `1..*` (diagram §3), so a task with nothing
-for normalisation to consume cannot be stored. The `ScoreTerm` and
-`FlightSelection` "exactly one of" invariants are subtypes for the same reason.
-A constraint a type states is better than a constraint this list states.
-
-*A slot's presence agrees with the rest of the definition.* These are the checks
-optional multiplicities buy: where a slot may be absent, something has to reject
-the combinations absence makes incoherent.
-
-11. `finalRanking` written as `SinglePhase` on a class with more than one
-    `PhaseDefinition` is rejected — diagram §2.
-12. A class with more than one `PhaseDefinition` and no `finalRanking` is
-    rejected — diagram §2. The omission is available only where the
-    phase list forces the value.
-13. `ReflightRule.minNewGroupSize` populated while both selections are
-    `NotPermitted` is rejected — diagram §2. The rules have already
-    ruled out the group the number would size.
-14. A task with a normalised term list and no `Normalisation` is rejected —
-    diagram §3. There is no stage for those terms to land at.
-15. A task with a `Normalisation` and no `GroupConstraint` is rejected —
-    diagram §3. Normalisation is defined against the best score in
-    the group, so a class that normalises has to say how groups are formed.
-16. Each group named in a `PenaltyDefinition.exclusionGroups` contains only
-    `DeductPoints` effects — diagram §2, since "the largest
-    applies" is undefined across effect kinds. A penalty may name several groups;
-    the check is per group.
-17. A `QualifyingPosition` tie-break rung's `SourcePhaseOrdinal` names an
-    existing phase with a strictly lower ordinal — diagram §2
-    (`F3J.11.4`, `5.5.11.13 h`). The figure is a *previous* phase's placing, so
-    the rung is unwritable on phase 1 — what makes the figure unsupplyable in
-    the single-phase world.
-18. A phase's `TieBreaks` containing `UndefinedRequiresRuling` contains only
-    it — diagram §2. Mixing "the rulebook is silent" with stated
-    rungs is a self-contradiction.
-19. `BestDroppedScore` on a phase that declares no `DropPolicy` is rejected —
-    diagram §2. No drop policy means no dropped cell ever exists,
-    so the rung is provably inert (the check-13 precedent: reject what the
-    rules have already ruled out).
-20. A `PenaltyDefinition.permittedScopes` that is present but empty is
-    rejected — diagram §2. An infraction no scope permits can never be
-    recorded, so the declaration is provably inert (the check-19
-    precedent). Absent, the infraction is recordable at any scope.
-21. A phase's `TieBreaks` containing `EqualPlaces` contains only it —
-    diagram §2. "Ties are never broken" stated beside any rung
-    that could separate is a self-contradiction (the check-18 shape).
-22. A `MetricDefinition.whenNotRecorded` assumed value carries the metric's
-    own kind — `Flag`/`Flag`, `Number`/`Number` — diagram §3. An assumption
-    on a metric no term reads is harmless; kind is the only adoption
-    restriction on it.
-23. An `IsRecorded` predicate occurs only inside a task's `flightValidWhen`
-    gate.
-24. A metric referenced by an `IsRecorded` predicate declares no
-    `whenNotRecorded`.
-25. A task scoring a single flight states the one-attempt rule twice, once
-    per stage that reads it: `SingleFlight` accompanies `MaxLaunches = 1`,
-    and `LastFlight` beside a literal `MaxLaunches = 1` is rejected —
-    diagram §3. Where one flight can ever exist, "the last of
-    many" misstates the rule. A parameterised launch limit passes: the
-    binding is a Competition-time fact.
-26. A populated `PenaltyDefinition.maxDeduction` is strictly positive.
-27. A `LadderFlights` selection has a positive `startTarget`, `step` and
-    `count`, and its task has a metric-based score term for the targets to
-    clamp — diagram §3. A non-positive operand never advances or ends the
-    ladder, and without a metric there is nothing for a rung to measure.
-28. Every code in a `DropPolicy.undroppableInfractions` names a declared
-    penalty with a `ZeroFlight` effect.
-29. A task marks at most one metric as its duration.
-30. A duration metric is a `Number` metric in seconds.
-
-One candidate is deliberately **not** here: `zeroFlight` and `zeroRound` are
-unusable in a `LowerIsBetter` task, because a raw zero is the fastest time in
-the group. No definition in `tools/Soarscore.SeedData/` needs it enforced; it joins the list with the first class that
-does.
+A class definition is validated once, on adoption, and a Competition cannot
+hold one that fails (`aggregate-roots.md` §3). The code is the inventory: every
+check raises a `class-definition.check-N.<slug>` defect, and
+`AdoptionCheckCoverageTests` fails the build if a check has no test that
+provokes it. A rule a type can state (a `ParameterRef` only where a
+`NumberOrParam` or `FlagOrParam` slot allows one, a `Predicate` being a
+`Comparison` or an `AllOf`) is stated by the type, not checked.
 
 ### Functional-Like as a Core Princple
 The system code should borrow core concepts of functional programming (but not necessarily 
