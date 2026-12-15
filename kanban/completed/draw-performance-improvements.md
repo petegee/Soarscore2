@@ -148,7 +148,7 @@ bounds.
 After: 65 pilots over 16 rounds finish in 0.2 to 1.3 s (release build, slowest at group sizes 2
 and 3) and the 16-round F3B draw in 0.4 s; the timing guards run the debug build in 1 to 3 s.
 
-Search budget: one round may spend 10 million search steps (a step is one pilot considered
+Search budget: one round may spend 25 million search steps (a step is one pilot considered
 for a group) proving which repeat ceiling works; past that the round stops proving and, at the
 top ceiling (which constrains no repeats), builds each remaining group pilot by pilot, adding
 whoever has the fewest protected pairs, then the lowest worst and total of resulting pairings,
@@ -158,7 +158,9 @@ its fallback without it), each with its own allowance; both can run out, halving
 counting twice in the exhausted-rounds tally, so a phase never pays the full budget more
 than a few times. Every case the old search finished within 5 s needed at most about 1.1
 million steps (largest seen over 2000 generated cases and a grid of 24 to 30 pilots in groups of
-3 to 7), so the budget is about ten times what the identical-draw property needs.
+3 to 7), so the budget was first set at 10 million. A later random case needed 12.3 million steps
+(16 pilots, back-to-back prevention on, groups of 6, 6 and 4) while the reference still finished in 5 s,
+so the budget is now 25 million, about twice that case. Rounds typically need under a million steps.
 
 ## Acceptance criteria
 
