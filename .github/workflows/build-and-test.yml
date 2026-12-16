@@ -250,7 +250,7 @@ jobs:
 
       - name: Point the run summary at the parallel-run report
         if: always()
-        run: echo "GS vs SS parallel-run report (sqlite) - download the gs-results-sqlite artifact and open gs-index.html (links every comparison page and gs-parallel-run.html)" >> "$GITHUB_STEP_SUMMARY"
+        run: echo "GS vs SS parallel-run report (sqlite) - download the gs-results-sqlite artifact and open gs-index.html (links every comparison page and gs-parallel-run.html); master's is published at https://petegee.github.io/Soarscore2/" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload per-backend results and divergence report
         if: always()
@@ -264,6 +264,41 @@ jobs:
             TestResults/gs-parallel-run.html
             TestResults/*-gs-vs-ss.html
             TestResults/gs-index.html
+
+      # The published site is the sqlite run's report; strict mode makes both
+      # backends' reports the same. gs-index.html is the landing page.
+      - name: Stage the parallel-run report site
+        if: always() && github.event_name == 'push'
+        run: |
+          mkdir -p "$RUNNER_TEMP/site"
+          cp TestResults/gs-index.html "$RUNNER_TEMP/site/index.html"
+          cp TestResults/*.html TestResults/gs-divergences.md "$RUNNER_TEMP/site/" 2>/dev/null || true
+
+      - name: Upload the parallel-run report site
+        if: always() && github.event_name == 'push'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: ${{ runner.temp }}/site
+
+  # Publishes master's parallel-run report to GitHub Pages, divergences and all,
+  # so it goes out even when the strict replay fails.
+  pages:
+    name: Publish parallel-run report
+    needs: gs-sqlite
+    if: ${{ !cancelled() && github.event_name == 'push' }}
+    runs-on: ubuntu-latest
+    concurrency: pages
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
 
   gs-postgres:
     name: GliderScore strict (postgres)
