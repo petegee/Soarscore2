@@ -13,6 +13,10 @@ entry devices and integrations to whoever builds on it.
 > **Status:** under active green-field development. There are no current users
 > and no existing data to preserve or migrate.
 
+**[GliderScore parallel-run report](https://petegee.github.io/Soarscore2/)** —
+Soarscore's results replayed against real GliderScore competitions, side by
+side, with every divergence. Rebuilt on each push to `master`.
+
 ## Why
 
 Several times a year, national RC soaring competitions are run under rulebooks
@@ -81,7 +85,8 @@ Acceptance tests run against one store per run, selected by
 backend means running the suite once per store. CI enforces this for the
 GliderScore corpus: `gs-sqlite` and `gs-postgres` replay every fixture in
 strict mode (`SOARSCORE_GS_LEDGER_MODE=strict`) and upload each backend's
-results plus its divergence report, gated behind the offline corpus-contract
+results plus its divergence report (the sqlite run's report is published to
+[GitHub Pages](https://petegee.github.io/Soarscore2/) on each push to `master`), gated behind the offline corpus-contract
 checks (`validate.py --registry`, `corpus.py regen --check`, harness and
 comparator contract tests) — see `.github/workflows/build-and-test.yml`.
 
