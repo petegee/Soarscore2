@@ -45,11 +45,20 @@ event store writes one type. No domain behaviour changes.
   `ApplyAllConfiguredChangesToDatabaseAsync().GetAwaiter().GetResult()` once,
   while the store is built, before the first request. It becomes the blocking
   test's one named exception, as `GliderscoreReplayTests.cs` is for `float`.
-- **MA0032 is on for `src/`** (use the overload that takes a
-  `CancellationToken`). Its one hit is the same Fisher line, which gets a
-  justified local suppression.
+- **MA0032 is on for `src/` only** (use the overload that takes a
+  `CancellationToken`). Every hit gets a token or a justified local suppression:
+  the Fisher line, and `Api/Program.cs`'s `RunAsync()` if it fires. The one-shot
+  seed and metrics tools in `tools/` are left alone.
+- **The string form is a separate converter variant.** A variant of
+  `NumberOrParamConverter` in Domain, beside the existing one, writes literals
+  as strings and reads strings and numbers; only `SoarscoreEventJson` registers
+  it. Ingestion and the API options keep the strict original, so a posted
+  `"workingTime": "599"` is still rejected as today.
 - **The open-story template check is not part of this story.** It needs its own
   ruling first: stubs and blocked items vs. the full template.
+
+*Amended 2026-12-18 after the plan audit (owner approved all three fixes): MA0032
+scope, the converter variant, and the store-fixture members in WI-1.*
 
 ## Test plan
 Not corpus-affecting: class definitions, their hashes and the seed JSON are
@@ -66,11 +75,14 @@ output. Every scan of C# source skips `bin/`, `obj/` and `*.feature.cs`.
      than 5 decimals.
   2. **Stored literals round-trip** — on every store backend, an event carrying a
      class definition with literal, fractional and parameter-reference values
-     reads back equal. Its stored JSON holds each literal as a string. A payload
-     with the literal as a JSON number (the earlier shape) still reads.
-  3. **The content hash is unchanged** — every seed class's content hash is the
-     same before and after the change. The hashing options still write literals
-     as numbers.
+     reads back equal. Its stored JSON, as written by that store's own serializer,
+     holds each literal as a string. A hand-written payload with the literal as a
+     JSON number (the earlier shape) still reads through the same serializer.
+  3. **The content hash and the API are unchanged** — every seed class's content
+     hash is the same before and after the change. The hashing options still write
+     literals as numbers, and the ingestion options still reject a string literal
+     (a class definition posted with `"workingTime": "599"` fails as it does
+     today).
   4. **No mutable collections** — no exported Domain type has a public property or
      field typed as, or containing, `IList`, `ICollection`, `IDictionary`, `ISet`,
      an array or a concrete mutable collection. `IReadOnly*`, `IEnumerable` and
@@ -99,16 +111,21 @@ output. Every scan of C# source skips `bin/`, `obj/` and `*.feature.cs`.
 
 ## Work items
 - **WI-1** Event store writes `NumberOrParam` literals as JSON strings and reads
-  both strings and numbers; only `SoarscoreEventJson` changes (invariants 1–3).
-  The store-backed test goes in `tests/Soarscore.Infrastructure.Tests` against
-  `IStoreFixture`.
+  both strings and numbers (invariants 1–3).
+  - A converter variant in Domain beside `NumberOrParamConverter` (for example a
+    `literalsAsStrings` constructor flag, sharing its param-object helpers so
+    nothing is copied); only `SoarscoreEventJson` registers it.
+  - `IStoreFixture` gains `WriteStoredEvent` and `ReadStoredEvent`, implemented
+    once per backend through that store's own event serializer, modelled on
+    `ReadStoredDocument`. The store-backed test goes in
+    `tests/Soarscore.Infrastructure.Tests` and uses them.
 - **WI-2** Architecture tests for invariants 4–11, one class per rule, in
   `tests/Soarscore.Architecture.Tests`. Self-test sample types get names that
   cannot clash between classes.
 - **WI-3** `.editorconfig`: a reason comment on the last `[tests/**.cs]`
   paragraph, and `dotnet_diagnostic.MA0032.severity = warning` for
-  `[{src,tools}/**.cs]`, with a dated reason. Add a justified suppression at
-  `FisherConfig.cs:29`.
+  `[src/**.cs]`, with a dated reason. Every hit gets a token or a justified
+  suppression, starting with `FisherConfig.cs:29`.
 - **WI-4** Trim the prose the tests and analysers now hold:
   - In `.claude/skills/developer/SKILL.md` "Things analysers cannot see", drop
     culture-invariant formatting (CA1305, MA0011 and MA0076 already enforce it)
