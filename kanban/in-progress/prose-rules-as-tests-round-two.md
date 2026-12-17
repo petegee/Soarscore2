@@ -58,7 +58,8 @@ event store writes one type. No domain behaviour changes.
   ruling first: stubs and blocked items vs. the full template.
 
 *Amended 2026-12-18 after the plan audit (owner approved all three fixes): MA0032
-scope, the converter variant, and the store-fixture members in WI-1.*
+scope, the converter variant, and the store-fixture members in WI-1. The re-audit
+added one acceptance criterion that records the approved API behaviour.*
 
 ## Test plan
 Not corpus-affecting: class definitions, their hashes and the seed JSON are
@@ -140,3 +141,5 @@ output. Every scan of C# source skips `bin/`, `obj/` and `*.feature.cs`.
   `NumberOrParam`.
 - The CI seed corpus drift guard passes, so the seed JSON is unchanged.
 - Every seed class's content hash is unchanged.
+- A class definition posted with `"workingTime": "599"` is still rejected, shown
+  by a test against the ingestion options.
