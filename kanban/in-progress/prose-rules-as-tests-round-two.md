@@ -1,6 +1,7 @@
 # Story — Enforce the second sweep's written rules as architecture tests
 
 **Raised:** 2026-12-16 (a second `prose-to-test` sweep of the prose agents are fed)
+**Started:** 2026-12-18
 
 ## What
 Add nine architecture tests for rules that agents are currently asked to
