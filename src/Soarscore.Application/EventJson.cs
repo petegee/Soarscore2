@@ -23,7 +23,7 @@ public static class SoarscoreEventJson
         options.Converters.Add(new CapturePolicyModeConverter());
         options.Converters.Add(new JsonStringEnumConverter());
         options.Converters.Add(new DecimalAsStringConverter());
-        options.Converters.Add(new NumberOrParamConverter());
+        options.Converters.Add(new NumberOrParamConverter(literalsAsStrings: true));
         options.Converters.Add(new FlagOrParamConverter());
         return options;
     }

@@ -48,4 +48,17 @@ public interface IStoreFixture
     /// so legacy documents can be replayed without raw SQL.
     /// </summary>
     TDocument ReadStoredDocument<TDocument>(string json);
+
+    /// <summary>
+    /// The JSON the store's own event serializer writes for an event, as it is stored.
+    /// </summary>
+    string WriteStoredEvent<TEvent>(TEvent storedEvent)
+        where TEvent : IDomainEvent;
+
+    /// <summary>
+    /// Reads stored event JSON through the store's own event serializer, so earlier
+    /// payload shapes can be replayed without raw SQL.
+    /// </summary>
+    TEvent ReadStoredEvent<TEvent>(string json)
+        where TEvent : IDomainEvent;
 }

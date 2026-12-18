@@ -445,6 +445,8 @@ dotnet_diagnostic.CA1502.severity = warning
 dotnet_diagnostic.CA1505.severity = warning
 dotnet_diagnostic.CA1506.severity = warning
 
+# Tests are naturally long and dense (arrange, act, assert, plus data tables),
+# so the complexity and size caps do not apply to them. (Decided 2026-11-24.)
 [tests/**.cs]
 dotnet_diagnostic.S3776.severity = none
 dotnet_diagnostic.S1067.severity = none
@@ -454,3 +456,9 @@ dotnet_diagnostic.S104.severity = none
 dotnet_diagnostic.CA1502.severity = none
 dotnet_diagnostic.CA1505.severity = none
 dotnet_diagnostic.CA1506.severity = none
+
+# MA0032 asks for the overload that takes a CancellationToken, so a cancelled
+# request stops its downstream work. Production code only: one-shot tools and
+# tests have no request to cancel. (Decided 2026-12-18.)
+[src/**.cs]
+dotnet_diagnostic.MA0032.severity = warning

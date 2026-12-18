@@ -195,6 +195,8 @@ the discharging story and git history are the record.
   both times.
   2026-12-08: the same five draw scenarios failed on the first full postgres run of the
   `repo-audit-hardening` gate (same stack); the immediate rerun passed 2811 of 2811.
+  2026-12-18: the same five draw scenarios failed on the first full postgres run of the
+  `prose-rules-as-tests-round-two` gate (same stack); the immediate rerun passed 3089 of 3089.
 - [ ] Unidentified intermittent fast-loop failure. The first fast-loop run of `discretionary-penalties`' green step had one failing test that was not captured; the next six runs of the same suite passed. If it returns, capture the TRX output so the name is recorded.
 - [ ] `ScoringServicePropertyTests` carries an unexplained `InfractionType!` null-forgiving operator in its GroupBy. It has been there since the `discretionary-penalties` contract (ac2792b) and is harmless for declared-only corpus data, but it should either be removed or given a reason.
 - [ ] Scoring property and BDD coverage uses only the synthetic class and F3K. The NZ classes (for example `SeedNzHThermal2M`) reach the decide functions only, not the scoring path. Add one scoring property or BDD case per NZ class shape when the NZ scoring path is next changed.
@@ -205,7 +207,6 @@ the discharging story and git history are the record.
 - [ ] No test shows what a tied final looks like for a class with a TieBreakFlyoff directive and no Flyoff phase (85e). It matters when the pairing story replays a real F3K competition.
 - [ ] `gs_report.py` leaves parts of GliderScore's Overall Results code unported. The F3J/F5J fly-off tie resolution (`Resolve_FlyOff_Rank_If_Same_Scores`), the F3Q drop thresholds 6 to 10 (ported, never run on a fixture) and the report's per-install column switches (Country, Club, Percent and Raw Score are assumed on, as every held report shows) have no corpus comp to check them against. Add a fixture or a real report for each before relying on it.
 - [ ] A re-flight is matched to its selected entry by score value. `ScoringService` picks the entry behind a collapsed re-flight cell by finding the candidate whose score equals `ReflightSelector.Select`'s value, preferring the non-Original, so an Original and a re-flight that tie on score can hand the undroppable marker to the wrong entry. Rare (a motor-restart zero only reaches a re-flight when the whole group is re-flown). Fix: have `Select` return which entry it chose.
-- [ ] No test guards every seed class's content hash. `ClassCorpusSeederTests` compares each file's hash only with one recomputed from the same file, so an accidental change to a seed's content passes. Pin a hash per seed, or a hash-per-seed fixture.
 - [ ] A listed undroppable infraction on one flight of a multi-flight task makes the whole cell undroppable even when the cell is not zero. Check 28 does not limit the list to single-flight tasks. Only the F5J variant uses the list today, and F5J has one flight per task.
 - [ ] Five draw scenarios failed once in a full `dotnet test --solution` run with a
   Marten `NullReferenceException` in `ValueTypeMemberSource.TryResolve`

@@ -710,7 +710,7 @@
     },
     "src/Soarscore.Domain/PublishedClassDefinition/ParameterReferenceConverters.cs": {
       "cyclomatic": 8,
-      "lines": 72
+      "lines": 77
     },
     "src/Soarscore.Domain/PublishedClassDefinition/PublishedClassDefinition.cs": {
       "cyclomatic": 5,

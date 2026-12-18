@@ -1,18 +1,20 @@
 // Converters live in Domain because every project serialising a ClassDefinition needs them.
 // Hand-written, as System.Text.Json rejects [JsonPolymorphic] alongside a converter.
 
+using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
 namespace Soarscore.Domain.PublishedClassDefinition;
 
-/// <summary>A number, or <c>{"param":"name"}</c>. Twelve of the thirteen slots.</summary>
-public sealed class NumberOrParamConverter : JsonConverter<NumberOrParam>
+/// <summary>A number, or <c>{"param":"name"}</c>; <paramref name="literalsAsStrings"/> stores literals as JSON strings.</summary>
+public sealed class NumberOrParamConverter(bool literalsAsStrings = false) : JsonConverter<NumberOrParam>
 {
     public override NumberOrParam Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options) =>
         reader.TokenType switch
         {
             JsonTokenType.Number => new NumberOrParam.Literal(reader.GetDecimal()),
+            JsonTokenType.String when literalsAsStrings => new NumberOrParam.Literal(decimal.Parse(reader.GetString()!, CultureInfo.InvariantCulture)),
             JsonTokenType.StartObject => new NumberOrParam.Ref(ReadParamObject(ref reader)),
             _ => throw new JsonException($"Expected a number or a parameter reference, found {reader.TokenType}."),
         };
@@ -22,6 +24,9 @@ public sealed class NumberOrParamConverter : JsonConverter<NumberOrParam>
         ArgumentNullException.ThrowIfNull(writer);
         switch (value)
         {
+            case NumberOrParam.Literal literal when literalsAsStrings:
+                writer.WriteStringValue(literal.Value.ToString(CultureInfo.InvariantCulture));
+                break;
             case NumberOrParam.Literal literal:
                 writer.WriteNumberValue(literal.Value);
                 break;

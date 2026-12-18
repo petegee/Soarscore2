@@ -125,9 +125,8 @@ one commit per rule.
 
 ## Things analysers cannot see — check them yourself
 
-Domain stays BCL-only; culture-invariant formatting and parsing in `src` and
-`tools`; no class-specific branching (the core law); cancellation tokens passed
-through every async call; no new routing outside `MapCommand`/`MapQuery`.
+Domain stays BCL-only; no class-specific branching (the core law); no new
+routing outside `MapCommand`/`MapQuery`.
 
 The pre-commit hook runs the citation check; if hooks are not installed
 (`git config core.hooksPath` is not `build/git-hooks`), run
