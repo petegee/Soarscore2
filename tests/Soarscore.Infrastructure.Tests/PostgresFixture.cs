@@ -55,6 +55,14 @@ public sealed class PostgresFixture : IStoreFixture, IAsyncLifetime
     public TDocument ReadStoredDocument<TDocument>(string json) =>
         DocumentStore.Options.Serializer().FromJson<TDocument>(new MemoryStream(System.Text.Encoding.UTF8.GetBytes(json)));
 
+    public string WriteStoredEvent<TEvent>(TEvent storedEvent)
+        where TEvent : IDomainEvent =>
+        DocumentStore.Options.Serializer().ToJson(storedEvent);
+
+    public TEvent ReadStoredEvent<TEvent>(string json)
+        where TEvent : IDomainEvent =>
+        DocumentStore.Options.Serializer().FromJson<TEvent>(new MemoryStream(System.Text.Encoding.UTF8.GetBytes(json)));
+
     public async ValueTask InitializeAsync()
     {
         await this.container.StartAsync(TestContext.Current.CancellationToken);

@@ -96,6 +96,9 @@ output. Every scan of C# source skips `bin/`, `obj/` and `*.feature.cs`.
      `silent` or `suggestion` sits in a blank-line-separated paragraph that holds
      a `#` comment. Today the last `[tests/**.cs]` paragraph (8 lines, from line
      448) has none, so it gets one.
+     The same test class also asserts that `MA0032` is a warning under
+     `[src/**.cs]` with a `#` reason, so the owner's 2026-12-16 scope decision
+     cannot be switched off quietly (added at review, owner approved 2026-12-18).
   7. **Product references stay in `src/`** — every `ProjectReference` in a
      `src/**/*.csproj` resolves under `src/`.
   8. **Deferred-decisions contents** — the bullet list after `**Contents**` in

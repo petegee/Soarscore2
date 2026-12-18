@@ -32,8 +32,7 @@ against what it set out to do.
   Infrastructure references Marten/Fisher; routes only via
   `MapCommand`/`MapQuery`, GET/POST only.
 - NFR-4: nothing gates the contest on scores being up to date.
-- Cancellation tokens passed through every async call; no `.Result`/`.Wait()`.
-- Culture-invariant formatting and parsing in `src` and `tools`.
+- No `.Result` on a task (the blocking-wait test cannot tell it from Domain's own `Result`).
 
 **P2 — .NET correctness**
 - Async all the way; `await using` for `IAsyncDisposable`; DI lifetimes (no

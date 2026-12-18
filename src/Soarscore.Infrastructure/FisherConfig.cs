@@ -25,8 +25,8 @@ public static class FisherConfig
         });
 
         // Fisher does not build its schema lazily, so apply it here, before the first request, or the
-        // first append fails with "no such table".
-        store.ApplyAllConfiguredChangesToDatabaseAsync().GetAwaiter().GetResult();
+        // first append fails with "no such table". Start-up has no request to cancel.
+        store.ApplyAllConfiguredChangesToDatabaseAsync(CancellationToken.None).GetAwaiter().GetResult();
 
         return store;
     }
