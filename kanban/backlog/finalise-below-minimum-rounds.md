@@ -42,58 +42,64 @@ Premises to re-verify (kanban rule 8; checked 2026-12-20 on `origin/master`):
 - Glossary has "Finalisation" but no term for a result declared below the class
   minimum. A new term stops the line (house rule 2): see decision 1.
 
-## Questions for the owner (answer before refining)
+## Decisions (owner, 2026-12-20)
 
-**1. How is "declared below the minimum" recorded?** Say the organiser of the
-7-pilot E-RES comp finalises after 3 of the required 4 rounds. **Option A
-(recommended):** a required free-text reason on the finalise command, stored on
-the `Finalisation`; its presence is the flag, so no new concept — results read
-"declared with 3 of 4 rounds: *day ended by weather*". **Option B:** a boolean
-`acceptBelowMinimum` plus optional reason — easier for a UI to send, but a
-silent "yes" with no explanation in the log. **Option C:** a new glossary term
-(for example "unofficial result") — richest, but needs your approval of a new
-concept and changes to the glossary, class diagram and aggregate docs.
+**Track:** full — it changes finalisation behaviour and the `Finalised` event. Not
+corpus-affecting (no fixture finalises below a minimum).
 
-**2. Does the same override cover `MinTasks`?** An F3K comp that flew 5 rounds
-but only 3 distinct tasks is the same situation. **Option A (recommended):**
-one override covers both, since both are class validity minima and the event
-records which were unmet. **Option B:** rounds only; tasks stay a hard refusal.
+1. **Recording:** an optional free-text `belowMinimumReason` on `FinaliseCompetition`,
+   stored on the `Finalisation` with the unmet minima. Present means the override is
+   used; no new glossary term, so no `docs/` change.
+2. **Scope:** one override covers both `MinRounds` and `MinTasks`; the record names
+   which were unmet.
+3. **Draw warning:** `DrawPhase` also returns an advisory (the existing
+   `Advisories` channel) when the requested round count is below the resolved
+   `MinRounds`, so the organiser is told at draw time, not at day end. It never refuses.
+4. **Re-finalisation:** the reason is restated each time; each `Finalisation` stands alone.
+5. **Permission:** same as `Finalise` today (organiser). No new capture-policy power.
 
-**3. Should the draw warn first?** The organiser above had no warning when
-drawing 3 rounds. **Option A (recommended):** also warn at draw time, reusing
-the SHOULD-warning shape, when the requested round count is below `MinRounds`;
-the day-end surprise goes away. **Option B:** override only. A is a separate
-small piece of scope; if you prefer, it becomes its own backlog story.
+Rules and edges: a blank or whitespace reason does not count as the override. A
+reason supplied when every minimum is met is refused (`finalise.reasonNotNeeded`),
+so the record only ever says "below minimum" when it was. `finalise.parameterUnbound`
+and "no phase drawn" stay hard refusals: nothing flew, or the minimum cannot be read.
 
-**4. Does the override carry over on re-finalisation?** After the tie-break
-re-finalise path, **Option A (recommended):** it must be restated each time,
-because each `Finalisation` is its own declaration and stays self-explanatory
-in the log. **Option B:** inherit from the last revision.
+## Test plan
 
-**5. Is it organiser-only?** **Recommended:** yes, same permission as `Finalise`
-today (trust model: organisers do everything; no new capture-policy power).
+- **Invariants:**
+  - Below a minimum with no reason, `Finalise` fails with the same code and message as today.
+  - With a non-blank reason, `Finalise` succeeds and declared results equal those a
+    minimum-met finalisation of the same record would declare (override changes the record, never a score).
+  - A `Finalisation` carries a below-minimum note exactly when a minimum was unmet at declaration.
+  - A reason on a finalisation that met every minimum is refused.
+  - The unmet list names `MinRounds` and/or `MinTasks` precisely as each was missed.
+  - Re-finalising below minimum without a reason is refused, even if the previous revision had one.
+  - Drawing `r` rounds yields an advisory iff `r < MinRounds`, and the draw outcome is otherwise identical.
+- **Scenarios:**
+  - `Features/FinalisingBelowTheMinimum.feature`: "Finalising after three of four required rounds is refused"; "The organiser declares the three-round result with a reason"; "A reason is refused when the minimum was met"; "A blank reason does not override"; "Declaring below the task minimum"; "Re-finalising restates the reason".
+  - `Features/PrescribingADraw.feature` or the draw feature: "Drawing three rounds of a four-round class warns".
 
-## Proposed shape (for refinement, once answered)
+## Work items
 
-**Track:** full — it changes finalisation behaviour and the event. Not
-corpus-affecting unless a fixture finalises below minimum (none expected).
+- **WI-1** Domain: `Finalise` takes an optional reason; `ValidatePhaseValidity` returns the unmet
+  minima instead of only failing; below minimum with a reason records them on `Finalisation`
+  (new fields, no class branching). Reason with nothing unmet fails `finalise.reasonNotNeeded`.
+- **WI-2** Application/API: add `BelowMinimumReason` to `FinaliseCompetition` (no new route).
+- **WI-3** Domain/Application: `DrawPhase` advisory when `rounds < MinRounds`, via the existing advisory shape.
+- **WI-4** Reads: `/competition` and `/competition-result` expose the unmet minima and reason on the declared record.
+- **WI-5** Both-store persistence round trip of the new `Finalisation` fields (Infrastructure tests).
+- **WI-6** Docs reconciliation only if a structural change is found (house rule 7): `aggregate-roots.md`
+  lists `Finalisation` fields; check it. Ask the owner before editing any `docs/` file.
 
-- **Invariants:** finalising below a minimum without the override is always
-  refused with the same code and message; with the override it never changes any
-  score or placing (only the record); the override is never accepted when the
-  minimum is met (no gratuitous flag); a finalisation carries the unmet
-  minimum(s) exactly when it was declared below them.
-- **Scenarios** (`Features/Finalisation.feature`): "Finalising after three of
-  four required rounds is refused"; "The organiser declares the three-round
-  result with a reason"; "A declared-below-minimum result is shown as such on
-  the competition read"; "Re-finalising restates the reason".
-- **Acceptance:** command refusal unchanged without the field; with it the
-  competition reads as finalised and `/competition` and `/competition-result`
-  expose which minimum was unmet and the reason; tests cover `MinRounds`,
-  `MinTasks` and re-finalisation, on both stores.
+## Acceptance criteria
+
+- Without the field, a below-minimum finalise returns `finalise.notEnoughRounds` / `finalise.notEnoughTasks` with today's message.
+- With a reason, the 3-of-4-round E-RES case finalises and the competition reads as finalised.
+- `/competition` and `/competition-result` show which minimum was unmet and the reason.
+- Re-finalisation needs its own reason.
+- Drawing 3 rounds of E-RES 2M returns an advisory; the draw still succeeds.
+- Passes on both stores; full gate green.
 
 ## Notes for the UI counterpart
 
-When this lands the UI regenerates `src/api/schema.d.ts` and offers a
-confirmation carrying the reason in `FinaliseCompetition.tsx`. The command and
-read field names are settled here, not in the UI.
+When this lands the UI regenerates `src/api/schema.d.ts` and adds a confirmation
+carrying the reason in `FinaliseCompetition.tsx`. Field names are settled here.
