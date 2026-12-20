@@ -1,6 +1,7 @@
 # Story — Close the test gaps the mutation runs found
 
 **Raised:** 2026-12-20 (owner, from the full Mutato runs delivered by `kanban/completed/mutation-testing-with-stryker.md`)
+**Started:** 2026-12-20
 **Refined:** 2026-12-20 against `origin/master` at `839d58af`, which carries the gate.
 
 ## What
