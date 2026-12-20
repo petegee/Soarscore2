@@ -115,7 +115,7 @@
       "duplicates": 2
     },
     "src/Soarscore.Application/Commands/Competitions/AddProtectionGroupMember.cs": {
-      "duplicates": 4
+      "duplicates": 3
     },
     "src/Soarscore.Application/Commands/Competitions/AssignGroupSpots.cs": {
       "duplicates": 1
@@ -124,13 +124,13 @@
       "duplicates": 2
     },
     "src/Soarscore.Application/Commands/Competitions/BindParameter.cs": {
-      "duplicates": 3
+      "duplicates": 2
     },
     "src/Soarscore.Application/Commands/Competitions/ClearScoringTeamMembership.cs": {
       "duplicates": 2
     },
     "src/Soarscore.Application/Commands/Competitions/ConfigureBackToBackPolicy.cs": {
-      "duplicates": 4
+      "duplicates": 3
     },
     "src/Soarscore.Application/Commands/Competitions/ConfigureCapturePolicy.cs": {
       "duplicates": 2
@@ -157,7 +157,7 @@
       "duplicates": 2
     },
     "src/Soarscore.Application/Commands/Competitions/FinaliseCompetition.cs": {
-      "duplicates": 4
+      "duplicates": 0
     },
     "src/Soarscore.Application/Commands/Competitions/PrescribeDraw.cs": {
       "duplicates": 2
@@ -166,28 +166,28 @@
       "duplicates": 0
     },
     "src/Soarscore.Application/Commands/Competitions/RecordCompetitionPenalty.cs": {
-      "duplicates": 3
+      "duplicates": 2
     },
     "src/Soarscore.Application/Commands/Competitions/RecordDiscretionaryPenalty.cs": {
-      "duplicates": 3
+      "duplicates": 2
     },
     "src/Soarscore.Application/Commands/Competitions/RecordTieBreakOutcome.cs": {
-      "duplicates": 4
+      "duplicates": 3
     },
     "src/Soarscore.Application/Commands/Competitions/ReflightGroups.cs": {
       "duplicates": 1
     },
     "src/Soarscore.Application/Commands/Competitions/ReflightRulings.cs": {
-      "duplicates": 4
+      "duplicates": 3
     },
     "src/Soarscore.Application/Commands/Competitions/RegisterCompetitor.cs": {
       "duplicates": 1
     },
     "src/Soarscore.Application/Commands/Competitions/RejectDraw.cs": {
-      "duplicates": 3
+      "duplicates": 2
     },
     "src/Soarscore.Application/Commands/Competitions/RemoveProtectionGroupMember.cs": {
-      "duplicates": 4
+      "duplicates": 3
     },
     "src/Soarscore.Application/Commands/Competitions/TaskRoundLifecycle.cs": {
       "duplicates": 0
@@ -474,6 +474,9 @@
     "src/Soarscore.Domain/Competitions/Dummies.cs": {
       "duplicates": 0
     },
+    "src/Soarscore.Domain/Competitions/Finalisation.cs": {
+      "duplicates": 0
+    },
     "src/Soarscore.Domain/Competitions/GroupCandidates.cs": {
       "duplicates": 0
     },
@@ -487,6 +490,9 @@
       "duplicates": 0
     },
     "src/Soarscore.Domain/Competitions/PhaseDraw.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Domain/Competitions/PhaseValidity.cs": {
       "duplicates": 0
     },
     "src/Soarscore.Domain/Competitions/RoundSearch.cs": {
