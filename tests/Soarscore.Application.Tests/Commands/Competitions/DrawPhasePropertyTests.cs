@@ -19,6 +19,7 @@ public class DrawPhasePropertyTests
     private static readonly DateTimeOffset Now = new(2026, 8, 6, 9, 0, 0, TimeSpan.Zero);
     private static readonly ClassDefinition F3J = SeedF3J.Definition; // literal MinPerGroup = 6
     private const int MinPerGroup = 6;
+    private const int F3JMinRounds = 4; // F3J.3.1 a: qualifying phase MinRounds
 
     private static AdoptedRules SampleAdoptedRules() =>
         new()
@@ -83,8 +84,9 @@ public class DrawPhasePropertyTests
 
             result.IsSuccess.Should().BeTrue();
 
-            // No minimum is breached, so only unavoidable back-to-back warnings are possible.
+            // Only back-to-back and rounds-below-minimum warnings are possible; the latter exactly when rounds < MinRounds.
             result.Advisories.Should().OnlyContain(w => w.Code == "drawPhase.backToBackUnavoidable" || w.Code == "drawPhase.roundsBelowClassMinimum");
+            result.Advisories.Any(w => w.Code == "drawPhase.roundsBelowClassMinimum").Should().Be(t.rounds < F3JMinRounds);
 
             var stream = store.Streams[competitionId.Value];
             var drawn = stream[^1].Should().BeOfType<PhaseDrawn>().Subject;

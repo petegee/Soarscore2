@@ -197,8 +197,8 @@ public class FinaliseCompetitionPropertyTests
             }
         }
 
-        // Every round completed — the CD's assertion that the scores are in,
-        // which is what lets the validity gate (MinRounds 1) pass.
+        // Completes the first roundsToComplete rounds (all of them by default) so the
+        // validity gate can pass.
         foreach (var round in competition.Phases[0].Rounds.Take(roundsToComplete ?? rounds))
         {
             var completed = competition.CompleteTaskRound(0, round.Ordinal, 1, Now);

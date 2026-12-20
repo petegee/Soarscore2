@@ -134,6 +134,13 @@ finalises normally. `finalise.parameterUnbound` and "no phase drawn" stay refusa
 - Drawing or prescribing 3 rounds of E-RES 2M succeeds with a `roundsBelowClassMinimum` warning.
 - Passes on both stores; full gate green.
 
+## Delivery notes
+
+- The optional event-log "below minimum" wording (WI-4) was left out on purpose;
+  `/competition` carries the record.
+- "At least one round flown" counts across the whole competition: a phase with
+  nothing flown can be declared below minimum while an earlier phase flew.
+
 ## Notes for the UI counterpart
 
 When this lands the UI regenerates `src/api/schema.d.ts` and adds a confirmation

@@ -76,7 +76,7 @@ public class FinaliseBelowMinimumPropertyTests
         seen.Keys.Should().BeEquivalentTo("nothing flown", "both unmet", "rounds unmet", "tasks unmet", "all met");
     }
 
-    // Passes against today's code: the refusal without a reason is unchanged behaviour.
+    // Without a reason the refusal is the same as when no reason can be given.
     [Fact]
     public void Below_a_minimum_without_a_non_blank_reason_Finalise_fails_with_the_same_code_and_message_as_without_the_parameter()
     {
@@ -167,7 +167,7 @@ public class FinaliseBelowMinimumPropertyTests
         });
     }
 
-    // Passes against today's code: nothing flown stays refused whatever the reason.
+    // Nothing flown is refused whatever the reason.
     [Fact]
     public void Zero_rounds_flown_is_refused_with_notEnoughRounds_even_with_a_reason()
     {

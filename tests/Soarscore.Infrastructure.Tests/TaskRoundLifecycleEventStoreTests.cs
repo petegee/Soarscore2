@@ -2,6 +2,7 @@
 // one group; MinRounds 4, 5.5.11.5 a). Raw score == flightTime.
 
 using AwesomeAssertions;
+using Soarscore.Application;
 using Soarscore.Application.Auth;
 using Soarscore.Application.Commands.CompetitionClasses;
 using Soarscore.Application.Commands.Competitions;
@@ -431,6 +432,35 @@ public abstract class TaskRoundLifecycleEventStoreTests<TFixture>(TFixture fixtu
         finalisation.UnmetMinima.Should().ContainSingle().Which.Should().BeEquivalentTo(
             new UnmetMinimum { PhaseOrdinal = 0, Minimum = ValidityMinimum.MinRounds, Required = F5JMinRounds, Achieved = 3 });
         (await ReadModelStateAsync(fixture, competitionId)).Should().Be("finalised");
+    }
+
+    [Fact]
+    public async Task A_Finalisation_carrying_both_a_MinRounds_and_a_MinTasks_unmet_minimum_round_trips_through_the_real_store()
+    {
+        var (competitionId, _) = await DrawnCompetitionAsync(fixture, "Both Minima", "bothmin", 3);
+        var unmet = new[]
+        {
+            new UnmetMinimum { PhaseOrdinal = 0, Minimum = ValidityMinimum.MinRounds, Required = 4m, Achieved = 3 },
+            new UnmetMinimum { PhaseOrdinal = 1, Minimum = ValidityMinimum.MinTasks, Required = 2m, Achieved = 1 },
+        };
+        var finalisation = new Finalisation
+        {
+            Scope = FinalisationScope.Competition,
+            Revision = 1,
+            By = "CD Jane",
+            At = new DateTimeOffset(2026, 1, 12, 9, 0, 0, TimeSpan.Zero),
+            DeclaredResults = [new DeclaredResult { CompetitorRef = CompetitorId.New(), Aggregate = 1000m, Placing = 1, Promoted = false }],
+            BelowMinimumReason = "Rain stopped play",
+            UnmetMinima = [.. unmet],
+        };
+
+        var append = await fixture.EventStore.AppendAsync(
+            competitionId.Value, ExpectedVersion.Any, TestActor.Value, [new Finalised(finalisation)], Ct);
+        append.IsSuccess.Should().BeTrue($"{append.Code}: {append.Message}");
+
+        var loaded = (await LoadAsync(fixture, competitionId)).Finalisations.Should().ContainSingle().Subject;
+        loaded.BelowMinimumReason.Should().Be("Rain stopped play");
+        loaded.UnmetMinima.Should().Equal(unmet);
     }
 }
 
