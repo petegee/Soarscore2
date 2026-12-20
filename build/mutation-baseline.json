@@ -319,7 +319,7 @@
       "unkilled": 5
     },
     "src/Soarscore.Domain/Competitions/Competition.Draw.cs": {
-      "unkilled": 14
+      "unkilled": 0
     },
     "src/Soarscore.Domain/Competitions/Competition.Entries.cs": {
       "unkilled": 6
@@ -328,13 +328,13 @@
       "unkilled": 10
     },
     "src/Soarscore.Domain/Competitions/Competition.Penalties.cs": {
-      "unkilled": 33
+      "unkilled": 0
     },
     "src/Soarscore.Domain/Competitions/Competition.cs": {
       "unkilled": 179
     },
     "src/Soarscore.Domain/Competitions/GroupCandidates.cs": {
-      "unkilled": 14
+      "unkilled": 0
     },
     "src/Soarscore.Domain/Competitions/InstrumentSetCheck.cs": {
       "unkilled": 11
@@ -346,7 +346,7 @@
       "unkilled": 2
     },
     "src/Soarscore.Domain/Competitions/RoundSearch.cs": {
-      "unkilled": 5
+      "unkilled": 2
     },
     "src/Soarscore.Domain/Competitions/Teams.cs": {
       "unkilled": 7
@@ -379,13 +379,13 @@
       "unkilled": 12
     },
     "src/Soarscore.Domain/Scoring/FlightInterpreter.cs": {
-      "unkilled": 4
+      "unkilled": 0
     },
     "src/Soarscore.Domain/Scoring/FlightMetricResolution.cs": {
-      "unkilled": 17
+      "unkilled": 0
     },
     "src/Soarscore.Domain/Scoring/FlightSelector.cs": {
-      "unkilled": 7
+      "unkilled": 0
     },
     "src/Soarscore.Domain/Scoring/MeasurementDigest.cs": {
       "unkilled": 0
@@ -400,7 +400,7 @@
       "unkilled": 18
     },
     "src/Soarscore.Domain/Scoring/PenaltyEngine.cs": {
-      "unkilled": 7
+      "unkilled": 0
     },
     "src/Soarscore.Domain/Scoring/PhaseAggregator.cs": {
       "unkilled": 3
@@ -412,10 +412,10 @@
       "unkilled": 0
     },
     "src/Soarscore.Domain/Scoring/RankingEngine.cs": {
-      "unkilled": 6
+      "unkilled": 0
     },
     "src/Soarscore.Domain/Scoring/ReflightSelector.cs": {
-      "unkilled": 14
+      "unkilled": 0
     },
     "src/Soarscore.Domain/Scoring/RoundingSupport.cs": {
       "unkilled": 0
@@ -427,19 +427,19 @@
       "unkilled": 0
     },
     "src/Soarscore.Domain/Scoring/ScoringService.Penalties.cs": {
-      "unkilled": 4
+      "unkilled": 0
     },
     "src/Soarscore.Domain/Scoring/ScoringService.Walk.cs": {
-      "unkilled": 38
+      "unkilled": 0
     },
     "src/Soarscore.Domain/Scoring/ScoringService.cs": {
-      "unkilled": 3
+      "unkilled": 0
     },
     "src/Soarscore.Domain/Scoring/TeamClassification.Helpers.cs": {
-      "unkilled": 9
+      "unkilled": 0
     },
     "src/Soarscore.Domain/Scoring/TeamClassification.cs": {
-      "unkilled": 8
+      "unkilled": 0
     },
     "src/Soarscore.Domain/Scoring/WindowPlausibility.cs": {
       "unkilled": 13

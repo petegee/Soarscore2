@@ -7,6 +7,700 @@
         "replacement": "first.Value.CompareTo(second.Value) < 0",
         "reason": "equivalent: when the two ids are equal, swapping them gives the same pair"
       }
+    ],
+    "src/Soarscore.Domain/Competitions/Competition.Draw.cs": [
+      {
+        "mutator": "String",
+        "original": "\"This phase's rounds follow a fixed sequence; the class leaves no task choice to make.\"",
+        "replacement": "\"\"",
+        "reason": "free-text message; clients match on the code taskSelectionNotPermitted"
+      },
+      {
+        "mutator": "String",
+        "original": "\"This phase declares more than one task for a fixed sequence; the draw has no rule for choosing within it.\"",
+        "replacement": "\"\"",
+        "reason": "free-text message; clients match on the code unsupportedRoundComposition"
+      },
+      {
+        "mutator": "String",
+        "original": "\"This phase's rounds are chosen from a catalogue; a task must be named for every round.\"",
+        "replacement": "\"\"",
+        "reason": "free-text message; clients match on the code taskSelectionRequired"
+      },
+      {
+        "mutator": "String",
+        "original": "\", \"",
+        "replacement": "\"\"",
+        "reason": "free-text separator inside a message; clients match on the code taskNotInCatalogue"
+      },
+      {
+        "mutator": "Boolean",
+        "original": "true",
+        "replacement": "false",
+        "reason": "equivalent: callers read only IsFailure of this Result<bool>, never its Value"
+      },
+      {
+        "mutator": "Boolean",
+        "original": "true",
+        "replacement": "false",
+        "reason": "equivalent: callers read only IsFailure of this Result<bool>, never its Value"
+      },
+      {
+        "mutator": "Boolean",
+        "original": "true",
+        "replacement": "false",
+        "reason": "equivalent: callers read only IsFailure of this Result<bool>, never its Value"
+      }
+    ],
+    "src/Soarscore.Domain/Competitions/Competition.Penalties.cs": [
+      {
+        "mutator": "String",
+        "original": "\"$.discretionary\"",
+        "replacement": "\"\"",
+        "reason": "equivalent: only a Defect's code and message reach the Result; its JSON path is dropped"
+      },
+      {
+        "mutator": "String",
+        "original": "\"$.reason\"",
+        "replacement": "\"\"",
+        "reason": "equivalent: only a Defect's code and message reach the Result; its JSON path is dropped"
+      },
+      {
+        "mutator": "String",
+        "original": "\"$.reason\"",
+        "replacement": "\"\"",
+        "reason": "equivalent: only a Defect's code and message reach the Result; its JSON path is dropped"
+      },
+      {
+        "mutator": "String",
+        "original": "\"$.effect.points\"",
+        "replacement": "\"\"",
+        "reason": "equivalent: only a Defect's code and message reach the Result; its JSON path is dropped"
+      },
+      {
+        "mutator": "String",
+        "original": "\"$.effect.points\"",
+        "replacement": "\"\"",
+        "reason": "equivalent: only a Defect's code and message reach the Result; its JSON path is dropped"
+      },
+      {
+        "mutator": "String",
+        "original": "\"$.effect.points\"",
+        "replacement": "\"\"",
+        "reason": "equivalent: only a Defect's code and message reach the Result; its JSON path is dropped"
+      },
+      {
+        "mutator": "String",
+        "original": "\"$.effect\"",
+        "replacement": "\"\"",
+        "reason": "equivalent: only a Defect's code and message reach the Result; its JSON path is dropped"
+      },
+      {
+        "mutator": "String",
+        "original": "\"$.effect\"",
+        "replacement": "\"\"",
+        "reason": "equivalent: only a Defect's code and message reach the Result; its JSON path is dropped"
+      },
+      {
+        "mutator": "String",
+        "original": "\"$.taskRound\"",
+        "replacement": "\"\"",
+        "reason": "equivalent: only a Defect's code and message reach the Result; its JSON path is dropped"
+      },
+      {
+        "mutator": "String",
+        "original": "\"$.scope\"",
+        "replacement": "\"\"",
+        "reason": "equivalent: only a Defect's code and message reach the Result; its JSON path is dropped"
+      },
+      {
+        "mutator": "String",
+        "original": "\"$.competitorRef\"",
+        "replacement": "\"\"",
+        "reason": "equivalent: only a Defect's code and message reach the Result; its JSON path is dropped"
+      },
+      {
+        "mutator": "String",
+        "original": "\"$.infractionType\"",
+        "replacement": "\"\"",
+        "reason": "equivalent: only a Defect's code and message reach the Result; its JSON path is dropped"
+      },
+      {
+        "mutator": "String",
+        "original": "\"$.scope\"",
+        "replacement": "\"\"",
+        "reason": "equivalent: only a Defect's code and message reach the Result; its JSON path is dropped"
+      },
+      {
+        "mutator": "String",
+        "original": "\"$.taskRound\"",
+        "replacement": "\"\"",
+        "reason": "equivalent: only a Defect's code and message reach the Result; its JSON path is dropped"
+      },
+      {
+        "mutator": "String",
+        "original": "\"$.taskRound\"",
+        "replacement": "\"\"",
+        "reason": "equivalent: only a Defect's code and message reach the Result; its JSON path is dropped"
+      },
+      {
+        "mutator": "String",
+        "original": "\"$.flightSequence\"",
+        "replacement": "\"\"",
+        "reason": "equivalent: only a Defect's code and message reach the Result; its JSON path is dropped"
+      },
+      {
+        "mutator": "String",
+        "original": "\"$.flightSequence\"",
+        "replacement": "\"\"",
+        "reason": "equivalent: only a Defect's code and message reach the Result; its JSON path is dropped"
+      },
+      {
+        "mutator": "String",
+        "original": "\"A declared penalty takes its cost from the class definition; a discretionary cost needs the discretionary command.\"",
+        "replacement": "\"\"",
+        "reason": "free-text message; clients match on the code recordPenalty.discretionaryNotAllowed"
+      },
+      {
+        "mutator": "String",
+        "original": "\"A declared penalty carries no reason; the reason belongs to a discretionary penalty.\"",
+        "replacement": "\"\"",
+        "reason": "free-text message; clients match on the code recordPenalty.reasonNotAllowed"
+      },
+      {
+        "mutator": "String",
+        "original": "\"A discretionary penalty needs a reason in the recorder's own words.\"",
+        "replacement": "\"\"",
+        "reason": "free-text message; clients match on the code recordDiscretionaryPenalty.reasonRequired"
+      },
+      {
+        "mutator": "String",
+        "original": "\"A points deduction needs an amount.\"",
+        "replacement": "\"\"",
+        "reason": "free-text message; clients match on the code recordDiscretionaryPenalty.amountRequired"
+      },
+      {
+        "mutator": "String",
+        "original": "\"A points deduction must be above zero.\"",
+        "replacement": "\"\"",
+        "reason": "free-text message; clients match on the code recordDiscretionaryPenalty.amountNotPositive"
+      },
+      {
+        "mutator": "String",
+        "original": "\"Only a points deduction takes an amount.\"",
+        "replacement": "\"\"",
+        "reason": "free-text message; clients match on the code recordDiscretionaryPenalty.amountForbidden"
+      },
+      {
+        "mutator": "String",
+        "original": "\"A discretionary penalty cannot zero a flight; flight scope is not open to discretionary penalties.\"",
+        "replacement": "\"\"",
+        "reason": "free-text message; clients match on the code recordDiscretionaryPenalty.zeroFlightRefused"
+      },
+      {
+        "mutator": "String",
+        "original": "\"The effect is not one of the defined penalty effects.\"",
+        "replacement": "\"\"",
+        "reason": "free-text message; clients match on the code recordDiscretionaryPenalty.effectNotDefined"
+      },
+      {
+        "mutator": "String",
+        "original": "\"A zeroing effect zeroes the task-round it names, so a task-round is required.\"",
+        "replacement": "\"\"",
+        "reason": "free-text message; clients match on the code recordDiscretionaryPenalty.zeroEffectRequiresTaskRound"
+      },
+      {
+        "mutator": "String",
+        "original": "\"A TaskRound/Competition-scoped penalty must name the competitor it is against.\"",
+        "replacement": "\"\"",
+        "reason": "free-text message; clients match on the code recordPenalty.competitorRequired"
+      },
+      {
+        "mutator": "String",
+        "original": "\", \"",
+        "replacement": "\"\"",
+        "reason": "free-text separator inside a message; clients match on the code recordPenalty.scopeNotAllowed"
+      },
+      {
+        "mutator": "String",
+        "original": "\"zeroes \u2014 a task-round coordinate is required.\"",
+        "replacement": "\"\"",
+        "reason": "free-text message; clients match on the code recordPenalty.zeroEffectRequiresTaskRound"
+      },
+      {
+        "mutator": "String",
+        "original": "\"A flight number is 1 or more.\"",
+        "replacement": "\"\"",
+        "reason": "free-text message; clients match on the code recordPenalty.flightSequenceInvalid"
+      },
+      {
+        "mutator": "String",
+        "original": "\"A flight number names an attempt within a task-round, so a task-round is required.\"",
+        "replacement": "\"\"",
+        "reason": "free-text message; clients match on the code recordPenalty.flightSequenceRequiresTaskRound"
+      }
+    ],
+    "src/Soarscore.Domain/Scoring/FlightInterpreter.cs": [
+      {
+        "mutator": "String",
+        "original": "\"declares nothing for \u2014 a reading names a declared instrument or none, never an arbitrary one.\"",
+        "replacement": "\"\"",
+        "reason": "free-text exception message; the ArgumentException type is what callers see"
+      },
+      {
+        "mutator": "Comparison",
+        "original": "adjusted < 0m",
+        "replacement": "adjusted <= 0m",
+        "reason": "equivalent: at adjusted 0 the signed walk covers nothing, so the total is 0 whichever direction is chosen"
+      },
+      {
+        "mutator": "Comparison",
+        "original": "overlapEnd > overlapStart",
+        "replacement": "overlapEnd >= overlapStart",
+        "reason": "equivalent: a zero-width overlap adds width 0 times the band rate, which is 0"
+      },
+      {
+        "mutator": "Arithmetic",
+        "original": "total * direction",
+        "replacement": "total / direction",
+        "reason": "equivalent: direction is 1 or -1, so dividing by it equals multiplying by it"
+      }
+    ],
+    "src/Soarscore.Domain/Scoring/FlightMetricResolution.cs": [
+      {
+        "mutator": "Linq",
+        "original": "referenced.FirstOrDefault(metricRef => !declaredByName.ContainsKey(metricRef) && metricRef != FlightSequenceIntrinsic && !metrics.ContainsKey(metricRef))",
+        "replacement": "referenced.LastOrDefault(metricRef => !declaredByName.ContainsKey(metricRef) && metricRef != FlightSequenceIntrinsic && !metrics.ContainsKey(metricRef))",
+        "reason": "free-text exception message: it names the first or last of several undeclared metrics; the ArgumentException type is the same"
+      }
+    ],
+    "src/Soarscore.Domain/Scoring/FlightSelector.cs": [
+      {
+        "mutator": "Comparison",
+        "original": "clamped >= originalValue.Number.Value",
+        "replacement": "clamped > originalValue.Number.Value",
+        "reason": "equivalent: clamping to the metric's own value rescored to the same points"
+      },
+      {
+        "mutator": "Comparison",
+        "original": "totalConsumed > cap",
+        "replacement": "totalConsumed >= cap",
+        "reason": "equivalent: a total exactly at the cap has an excess of 0, so the reduction is 0 either way"
+      },
+      {
+        "mutator": "ForcedConditional",
+        "original": "pending.IsEmpty",
+        "replacement": "false",
+        "reason": "equivalent: with no pending flight the filter keeps every interpreted flight, so both branches give the same list"
+      }
+    ],
+    "src/Soarscore.Domain/Scoring/PenaltyEngine.cs": [
+      {
+        "mutator": "Assignment",
+        "original": "defInfo.TotalDeduction += contribution;",
+        "replacement": "defInfo.TotalDeduction -= contribution;",
+        "reason": "equivalent: the per-definition total deduction is never read; only the per-attempt accrual is"
+      },
+      {
+        "mutator": "Comparison",
+        "original": "kv.Key.ExclusionGroups.Length > 0",
+        "replacement": "kv.Key.ExclusionGroups.Length >= 0",
+        "reason": "equivalent: a definition with no exclusion group or no deduction survives the later pass whether or not it is listed active, so listing it changes no outcome"
+      },
+      {
+        "mutator": "Comparison",
+        "original": "kv.Value.TotalDeduction > 0",
+        "replacement": "kv.Value.TotalDeduction >= 0",
+        "reason": "equivalent: a definition with no exclusion group or no deduction survives the later pass whether or not it is listed active, so listing it changes no outcome"
+      },
+      {
+        "mutator": "Logical",
+        "original": "kv.Key.ExclusionGroups.Length > 0 && kv.Value.TotalDeduction > 0",
+        "replacement": "kv.Key.ExclusionGroups.Length > 0 || kv.Value.TotalDeduction > 0",
+        "reason": "equivalent: a definition with no exclusion group or no deduction survives the later pass whether or not it is listed active, so listing it changes no outcome"
+      }
+    ],
+    "src/Soarscore.Domain/Scoring/RankingEngine.cs": [
+      {
+        "mutator": "InitializerValue",
+        "original": "halt is null ? -1 : directives.IndexOf(halt)",
+        "replacement": "0",
+        "reason": "equivalent: the dormant rungs are read only for a halted group, and with no halt there is none"
+      },
+      {
+        "mutator": "Arithmetic",
+        "original": "haltIndex + 1",
+        "replacement": "haltIndex - 1",
+        "reason": "equivalent: a comparator rung before the halt is already tied when the dormant rungs run, so repeating it changes no order"
+      }
+    ],
+    "src/Soarscore.Domain/Scoring/ReflightSelector.cs": [
+      {
+        "mutator": "Logical",
+        "original": "roles.Count == 2 && roles.Count(r => r == ReflightRole.Original) == 1",
+        "replacement": "roles.Count == 2 || roles.Count(r => r == ReflightRole.Original) == 1",
+        "reason": "equivalent: a list with one Original and one other role has exactly two roles, so the Count == 2 test changes nothing"
+      },
+      {
+        "mutator": "Equality",
+        "original": "r == ReflightRole.Original",
+        "replacement": "r != ReflightRole.Original",
+        "reason": "equivalent: with exactly two roles, one Original holds exactly when one non-Original does"
+      },
+      {
+        "mutator": "Equality",
+        "original": "r != ReflightRole.Original",
+        "replacement": "r == ReflightRole.Original",
+        "reason": "equivalent: with exactly two roles, one Original holds exactly when one non-Original does"
+      },
+      {
+        "mutator": "String",
+        "original": "\"Expected one, or an Original paired with one reflight role (roles seen: \"",
+        "replacement": "\"\"",
+        "reason": "free-text message; clients match on the code score.reflightShapeUnsupported"
+      },
+      {
+        "mutator": "String",
+        "original": "\", \"",
+        "replacement": "\"\"",
+        "reason": "free-text separator inside a message; clients match on the code score.reflightShapeUnsupported"
+      },
+      {
+        "mutator": "Linq",
+        "original": "candidates.First(c => c.Role != ReflightRole.Original)",
+        "replacement": "candidates.Last(c => c.Role != ReflightRole.Original)",
+        "reason": "equivalent: two candidates holding two non-Originals leave no Original, so the next line throws whichever one is taken"
+      },
+      {
+        "mutator": "Linq",
+        "original": "candidates.First(c => c.Role == ReflightRole.Original)",
+        "replacement": "candidates.Last(c => c.Role == ReflightRole.Original)",
+        "reason": "equivalent: two candidates holding two Originals leave no reflight role, so the line before throws whichever one is taken"
+      },
+      {
+        "mutator": "String",
+        "original": "\"This class permits no re-flights; a reflight-role entry was captured anyway.\"",
+        "replacement": "\"\"",
+        "reason": "free-text message; clients match on the code score.reflightNotPermitted"
+      },
+      {
+        "mutator": "String",
+        "original": "\"This class is silent on which of a competitor's attempts counts when a re-flight \"",
+        "replacement": "\"\"",
+        "reason": "free-text message; clients match on the code score.reflightRequiresRuling"
+      },
+      {
+        "mutator": "String",
+        "original": "\"is flown; a CD ruling is required, and none has been recorded.\"",
+        "replacement": "\"\"",
+        "reason": "free-text message; clients match on the code score.reflightRequiresRuling"
+      }
+    ],
+    "src/Soarscore.Domain/Scoring/ScoringService.Penalties.cs": [
+      {
+        "mutator": "Linq",
+        "original": "zeroing.FirstOrDefault(p => p.TaskRound is null)",
+        "replacement": "zeroing.LastOrDefault(p => p.TaskRound is null)",
+        "reason": "free-text message: it names the first or last of several unanchored zeroing penalties; the code score.zeroEffectUnanchored is the same"
+      },
+      {
+        "mutator": "String",
+        "original": "\"task-round \u2014 a zeroing rule always names the round it zeroes, so the record \"",
+        "replacement": "\"\"",
+        "reason": "free-text message; clients match on the code score.zeroEffectUnanchored"
+      },
+      {
+        "mutator": "String",
+        "original": "\"cannot be anchored and scoring refuses rather than zero nothing.\"",
+        "replacement": "\"\"",
+        "reason": "free-text message; clients match on the code score.zeroEffectUnanchored"
+      },
+      {
+        "mutator": "String",
+        "original": "\"$.penalties\"",
+        "replacement": "\"\"",
+        "reason": "equivalent: only a Defect's code and message reach the Result; its JSON path is dropped"
+      },
+      {
+        "mutator": "String",
+        "original": "\"task-round, so its attempt is unknown and scoring refuses rather than guess it.\"",
+        "replacement": "\"\"",
+        "reason": "free-text message; clients match on the code score.deductionUnanchored"
+      }
+    ],
+    "src/Soarscore.Domain/Scoring/ScoringService.cs": [
+      {
+        "mutator": "Logical",
+        "original": "b.RoundOrdinal is not null && b.PhaseOrdinal == phaseOrdinal",
+        "replacement": "b.RoundOrdinal is not null || b.PhaseOrdinal == phaseOrdinal",
+        "reason": "equivalent: a binding's phase and round are both set or both null, so the round-equality test already implies the not-null test"
+      },
+      {
+        "mutator": "Comparison",
+        "original": "infractions.Count > 0",
+        "replacement": "infractions.Count >= 0",
+        "reason": "equivalent: an empty infraction list contains no code, so the Any test is false either way"
+      }
+    ],
+    "src/Soarscore.Domain/Scoring/TeamClassification.cs": [
+      {
+        "mutator": "Logical",
+        "original": "a.HasValue && b.HasValue",
+        "replacement": "a.HasValue || b.HasValue",
+        "reason": "equivalent: equal placing sums mean both teams have contributors or neither, so a null best placing never meets a set one"
+      },
+      {
+        "mutator": "Return",
+        "original": "-1",
+        "replacement": "0",
+        "reason": "unreachable: equal placing sums mean both teams have contributors or neither, so a null best placing never meets a set one"
+      },
+      {
+        "mutator": "ForcedConditional",
+        "original": "b.HasValue",
+        "replacement": "false",
+        "reason": "unreachable: equal placing sums mean both teams have contributors or neither, so a null best placing never meets a set one"
+      },
+      {
+        "mutator": "Return",
+        "original": "b.HasValue ? 1 : 0",
+        "replacement": "0",
+        "reason": "unreachable: equal placing sums mean both teams have contributors or neither, so a null best placing never meets a set one"
+      }
+    ],
+    "src/Soarscore.Domain/Scoring/ScoringService.Walk.cs": [
+      {
+        "mutator": "Comparison",
+        "original": "taskResult.RawScore <= 0m",
+        "replacement": "taskResult.RawScore < 0m",
+        "reason": "equivalent: at a raw score of exactly 0 the floor sets 0 again"
+      },
+      {
+        "mutator": "Boolean",
+        "original": "true",
+        "replacement": "false",
+        "reason": "equivalent: callers read only IsFailure of this Result<bool>, never its Value"
+      },
+      {
+        "mutator": "Comparison",
+        "original": "taskRoundData.Count > 0",
+        "replacement": "taskRoundData.Count >= 0",
+        "reason": "equivalent: a round with no task-round data holds no scores and never counts as complete, since it has fewer task-rounds than declared"
+      },
+      {
+        "mutator": "String",
+        "original": "\"by the adopted class definition.\"",
+        "replacement": "\"\"",
+        "reason": "free-text message; clients match on the code score.taskNotDeclared"
+      },
+      {
+        "mutator": "Linq",
+        "original": "destinationGroup.Any(c => c.Disqualified)",
+        "replacement": "destinationGroup.All(c => c.Disqualified)",
+        "reason": "equivalent: each candidate's disqualified flag is already added to the competitor's flags while the candidates are collected"
+      },
+      {
+        "mutator": "Linq",
+        "original": "destinationGroup.FirstOrDefault( c => c.Role != ReflightRole.Original && c.Score == selected.Value)",
+        "replacement": "destinationGroup.LastOrDefault( c => c.Role != ReflightRole.Original && c.Score == selected.Value)",
+        "reason": "equivalent: a destination holds one Original and at most one reflight-role candidate, so First and Last of the reflight-role one are the same"
+      },
+      {
+        "mutator": "Linq",
+        "original": "destinationGroup.First(c => c.Score == selected.Value)",
+        "replacement": "destinationGroup.Last(c => c.Score == selected.Value)",
+        "reason": "equivalent: reached only when no reflight-role candidate holds the selected score, leaving the Original as the one candidate with it"
+      },
+      {
+        "mutator": "Boolean",
+        "original": "true",
+        "replacement": "false",
+        "reason": "equivalent: callers read only IsFailure of this Result<bool>, never its Value"
+      },
+      {
+        "mutator": "String",
+        "original": "\", \"",
+        "replacement": "\"\"",
+        "reason": "free-text separator inside a message; clients match on the code score.reflightShapeUnsupported"
+      },
+      {
+        "mutator": "String",
+        "original": "\"destinations: \"",
+        "replacement": "\"\"",
+        "reason": "free-text message; clients match on the code score.reflightShapeUnsupported"
+      },
+      {
+        "mutator": "String",
+        "original": "\", \"",
+        "replacement": "\"\"",
+        "reason": "free-text separator inside a message; clients match on the code score.reflightShapeUnsupported"
+      },
+      {
+        "mutator": "String",
+        "original": "\"Expected, per destination: one entry of any role, or an Original \"",
+        "replacement": "\"\"",
+        "reason": "free-text message; clients match on the code score.reflightShapeUnsupported"
+      },
+      {
+        "mutator": "String",
+        "original": "\"paired with one reflight-role entry, with any explicit counts-for \"",
+        "replacement": "\"\"",
+        "reason": "free-text message; clients match on the code score.reflightShapeUnsupported"
+      },
+      {
+        "mutator": "String",
+        "original": "\"naming an earlier round of the phase.\"",
+        "replacement": "\"\"",
+        "reason": "free-text message; clients match on the code score.reflightShapeUnsupported"
+      },
+      {
+        "mutator": "Boolean",
+        "original": "true",
+        "replacement": "false",
+        "reason": "equivalent: callers read only IsFailure of this Result<bool>, never its Value"
+      },
+      {
+        "mutator": "Equality",
+        "original": "r.Ordinal == cell.RoundOrdinal",
+        "replacement": "r.Ordinal != cell.RoundOrdinal",
+        "reason": "equivalent in code: a missing destination round fails with score.reflightDestinationUnresolved here or in the next check; only the free-text message differs"
+      },
+      {
+        "mutator": "String",
+        "original": "\"which was not walked \u2014 no entries anywhere in it, so the finding-5 filter dropped \"",
+        "replacement": "\"\"",
+        "reason": "free-text message; clients match on the code score.reflightDestinationUnresolved"
+      },
+      {
+        "mutator": "String",
+        "original": "\"not match the hosting task-round \u2014 single-task rounds always match; a multi-task \"",
+        "replacement": "\"\"",
+        "reason": "free-text message; clients match on the code score.reflightDestinationTaskMismatch"
+      },
+      {
+        "mutator": "String",
+        "original": "\"mismatch is unwitnessed and refused (D3).\"",
+        "replacement": "\"\"",
+        "reason": "free-text message; clients match on the code score.reflightDestinationTaskMismatch"
+      },
+      {
+        "mutator": "Linq",
+        "original": "walk.EmittedCells .GroupBy(c => (c.CompetitorRef, c.RoundOrdinal, c.TaskCode)) .FirstOrDefault(g => g.Count() > 1)",
+        "replacement": "walk.EmittedCells .GroupBy(c => (c.CompetitorRef, c.RoundOrdinal, c.TaskCode)) .LastOrDefault(g => g.Count() > 1)",
+        "reason": "free-text message: it names the first or last of several conflicting slots; the code score.reflightDestinationConflict is the same"
+      },
+      {
+        "mutator": "String",
+        "original": "\"contributed by \"",
+        "replacement": "\"\"",
+        "reason": "free-text message; clients match on the code score.reflightDestinationConflict"
+      },
+      {
+        "mutator": "String",
+        "original": "\", \"",
+        "replacement": "\"\"",
+        "reason": "free-text separator inside a message; clients match on the code score.reflightDestinationConflict"
+      },
+      {
+        "mutator": "String",
+        "original": "\"Merging scores for one destination across task-rounds is unwitnessed and refused (D3).\"",
+        "replacement": "\"\"",
+        "reason": "free-text message; clients match on the code score.reflightDestinationConflict"
+      },
+      {
+        "mutator": "Boolean",
+        "original": "true",
+        "replacement": "false",
+        "reason": "equivalent: callers read only IsFailure of this Result<bool>, never its Value"
+      },
+      {
+        "mutator": "Comparison",
+        "original": "net <= 0m",
+        "replacement": "net < 0m",
+        "reason": "equivalent: at a net of exactly 0 the floor sets 0 again"
+      },
+      {
+        "mutator": "Comparison",
+        "original": "preNet <= 0m",
+        "replacement": "preNet < 0m",
+        "reason": "equivalent: at a net of exactly 0 the floor sets 0 again"
+      },
+      {
+        "mutator": "Comparison",
+        "original": "netAtRound <= 0m",
+        "replacement": "netAtRound < 0m",
+        "reason": "equivalent: at a round net of exactly 0 the floor sets 0 again"
+      },
+      {
+        "mutator": "InitializerValue",
+        "original": "classDef.Phases.Length > 1 ? classDef.Phases[1].Promotion : null",
+        "replacement": "null",
+        "reason": "equivalent: RankingEngine.Rank never reads its promotion argument"
+      }
+    ],
+    "src/Soarscore.Domain/Competitions/RoundSearch.cs": [
+      {
+        "mutator": "Arithmetic",
+        "original": "currentMax + 2 - lowestCeiling",
+        "replacement": "currentMax + 2 + lowestCeiling",
+        "reason": "equivalent: the ceiling currentMax + 1 admits every partition, so no larger ceiling admits one it refused"
+      },
+      {
+        "mutator": "Logical",
+        "original": "x.Group == y.Group && x.Budget == y.Budget",
+        "replacement": "x.Group == y.Group || x.Budget == y.Budget",
+        "reason": "equivalent: the set calls Equals only for keys with the same hash code, which already covers group, budget and every pilot word"
+      },
+      {
+        "mutator": "Logical",
+        "original": "x.Group == y.Group && x.Budget == y.Budget && x.Pilots.AsSpan().SequenceEqual(y.Pilots)",
+        "replacement": "x.Group == y.Group && x.Budget == y.Budget || x.Pilots.AsSpan().SequenceEqual(y.Pilots)",
+        "reason": "equivalent: the set calls Equals only for keys with the same hash code, which already covers group, budget and every pilot word"
+      },
+      {
+        "mutator": "BlockRemoval",
+        "original": "hash.Add(obj.Group);",
+        "replacement": "/* removed */",
+        "reason": "equivalent: Equals still compares the group index, so leaving it out of the hash only adds collisions"
+      },
+      {
+        "mutator": "BlockRemoval",
+        "original": "hash.Add(word);",
+        "replacement": "/* removed */",
+        "reason": "equivalent: Equals still compares every pilot word, so leaving one out of the hash only adds collisions"
+      },
+      {
+        "mutator": "Return",
+        "original": "hash.ToHashCode()",
+        "replacement": "0",
+        "reason": "equivalent: Equals decides equality, so a constant hash code changes only lookup speed, never a result"
+      }
+    ],
+    "src/Soarscore.Domain/Competitions/GroupCandidates.cs": [
+      {
+        "mutator": "Arithmetic",
+        "original": "table.Count(member, pilot) + 1",
+        "replacement": "table.Count(member, pilot) - 1",
+        "reason": "equivalent: shifting every resultant by the same amount keeps the order of the greedy costs, which compare candidates over the same picked members"
+      },
+      {
+        "mutator": "Comparison",
+        "original": "worst > 1",
+        "replacement": "worst >= 1",
+        "reason": "equivalent: at worst 1 every pair is at the worst pairing already, and the extra bound term is worst - 1 = 0"
+      },
+      {
+        "mutator": "Arithmetic",
+        "original": "sum + pairTotal - (depth * (depth + 1) / 2) + (needsWorstPair && !hitsWorst ? worst - 1 : 0)",
+        "replacement": "sum + pairTotal - (depth * (depth + 1) / 2) - (needsWorstPair && !hitsWorst ? worst - 1 : 0)",
+        "reason": "equivalent in output: the term only tightens pruning, and the yield test at the last depth rejects a group that misses the worst pair anyway"
+      },
+      {
+        "mutator": "Unary",
+        "original": "!needsWorstPair",
+        "replacement": "needsWorstPair",
+        "reason": "equivalent: a group that misses the worst pair has a lower bound above the limit at the last depth, so it is pruned before this test"
+      }
     ]
   }
 }

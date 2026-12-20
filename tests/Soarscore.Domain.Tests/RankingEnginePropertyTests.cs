@@ -141,7 +141,7 @@ public class RankingEnginePropertyTests
     {
         var combined =
             from raw in RawEntry.Array[1, 20]
-            from policy in PolicyGen
+            from policy in PolicyGen.Where(p => !p.IsEmpty) // an empty ladder adds the PreDropScore countback, pinned separately
             select (raw, policy);
 
         combined.Sample(testCase =>
