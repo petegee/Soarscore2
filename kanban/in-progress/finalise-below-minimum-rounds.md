@@ -1,6 +1,6 @@
 # Story — Finalise a competition that flew fewer rounds than the class minimum
 
-**Red commit:** 7ba1f00b · **Started:** 2026-12-20 · **Raised:** 2026-12-20 (counterpart of the UI story `ss_finalise-below-minimum-rounds`
+**Red commit:** 8ea4863b · **Started:** 2026-12-20 · **Raised:** 2026-12-20 (counterpart of the UI story `ss_finalise-below-minimum-rounds`
 in the SoarscoreUI repo, `kanban/blocked/`; a live NZ E-RES 2M competition could not be closed)
 
 ## What
