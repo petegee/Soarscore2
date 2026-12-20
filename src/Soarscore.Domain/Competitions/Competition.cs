@@ -188,6 +188,26 @@ public sealed record Finalisation
     /// <summary>Team results as declared at finalisation, never re-derived; empty except at competition
     /// scope. Later corrections show as divergence, not edits here.</summary>
     public ImmutableArray<DeclaredTeamResult> DeclaredTeamResults { get; init; } = [];
+
+    /// <summary>The organiser's ruling for finalising below a class minimum; null when none was needed.</summary>
+    public string? BelowMinimumReason { get; init; }
+
+    /// <summary>Minima unmet at declaration, one per phase and minimum; empty when all were met.</summary>
+    public ImmutableArray<UnmetMinimum> UnmetMinima { get; init; } = [];
+}
+
+public enum ValidityMinimum { MinRounds, MinTasks }
+
+/// <summary>A class validity minimum the competition had not reached when it was finalised.</summary>
+public sealed record UnmetMinimum
+{
+    public required int PhaseOrdinal { get; init; }
+
+    public required ValidityMinimum Minimum { get; init; }
+
+    public required decimal Required { get; init; }
+
+    public required int Achieved { get; init; }
 }
 
 /// <summary>Answers "what was declared", never "what is the score": results can always be
@@ -1731,7 +1751,8 @@ public sealed partial record Competition
         ImmutableArray<DeclaredResult> declaredResults,
         ImmutableArray<DeclaredTeamResult> declaredTeamResults,
         string by,
-        DateTimeOffset at)
+        DateTimeOffset at,
+        string? belowMinimumReason = null)
     {
         if (string.IsNullOrWhiteSpace(by))
         {

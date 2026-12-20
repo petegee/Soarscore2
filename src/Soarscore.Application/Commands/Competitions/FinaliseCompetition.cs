@@ -16,7 +16,8 @@ namespace Soarscore.Application.Commands.Competitions;
 /// </summary>
 public sealed record FinaliseCompetition(
     CompetitionId CompetitionRef,
-    string By) : ICommand<CompetitionId>;
+    string By,
+    string? BelowMinimumReason = null) : ICommand<CompetitionId>;
 
 public sealed class FinaliseCompetitionHandler(IEventStore eventStore, IEntryQuery entryQuery, TimeProvider clock, ICurrentUser currentUser)
     : ICommandHandler<FinaliseCompetition, CompetitionId>
@@ -68,7 +69,7 @@ public sealed class FinaliseCompetitionHandler(IEventStore eventStore, IEntryQue
         }
 
         var decision = competition.Finalise(
-            DeclaredResultsOf(scored.Value), declaredTeamResults, command.By, clock.GetUtcNow());
+            DeclaredResultsOf(scored.Value), declaredTeamResults, command.By, clock.GetUtcNow(), command.BelowMinimumReason);
         if (decision.IsFailure)
         {
             return Result<CompetitionId>.Failure(decision.Code!, decision.Message!, decision.Defects);
