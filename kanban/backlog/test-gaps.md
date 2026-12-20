@@ -21,7 +21,7 @@ The Scorer, Contest Director and Pilot rely on the draw, scoring and penalty cod
 
 **Corpus-affecting:** no — no scoring, class definition, seed data, draw or fixture change.
 
-**Open for the owner (one question):** how to treat string mutants (error and message text; about 380 of the 809). Recommendation: kill the ones that are a machine-matched code or a rule-bearing message (for example `teamClassification.unknownMethod`); accept the free-text rest, each with its reason. Option B is to kill every one, which is hundreds of brittle exact-text assertions. WI-1 to WI-3 do not depend on this answer.
+**String mutants (owner, 2026-12-20):** kill only those a client matches on: a machine-matched code or a rule-bearing message (for example `teamClassification.unknownMethod`). Accept the free-text rest, each with a one-line reason in `build/mutation-accepted.json`.
 
 ## Triage rule (applies to every work item)
 For each unkilled mutant choose one, and record it:
