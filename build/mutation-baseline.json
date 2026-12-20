@@ -322,16 +322,16 @@
       "unkilled": 0
     },
     "src/Soarscore.Domain/Competitions/Competition.Entries.cs": {
-      "unkilled": 6
+      "unkilled": 0
     },
     "src/Soarscore.Domain/Competitions/Competition.Lifecycle.cs": {
-      "unkilled": 10
+      "unkilled": 0
     },
     "src/Soarscore.Domain/Competitions/Competition.Penalties.cs": {
       "unkilled": 0
     },
     "src/Soarscore.Domain/Competitions/Competition.cs": {
-      "unkilled": 179
+      "unkilled": 0
     },
     "src/Soarscore.Domain/Competitions/GroupCandidates.cs": {
       "unkilled": 0

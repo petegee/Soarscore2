@@ -74,4 +74,26 @@ public class DummyPrescribeDrawDecideTests
         result.Code.Should().Be("prescribeDraw.groupTooSmall");
         result.Message.Should().Contain("0 real competitor").And.Contain("2 dummy");
     }
+
+    [Fact]
+    public void A_group_of_one_real_competitor_and_one_dummy_counts_as_two_flights_and_is_accepted()
+    {
+        var (competition, pilots) = SevenPilots();
+
+        var result = Prescribe(competition, new PrescribedGroup(pilots[..6]),
+            new PrescribedGroup([pilots[6]], [new DummySlot("Dummy A")]));
+
+        result.IsSuccess.Should().BeTrue(result.Code);
+    }
+
+    [Fact]
+    public void A_too_small_group_is_named_by_its_one_based_position()
+    {
+        var (competition, pilots) = SevenPilots();
+
+        var result = Prescribe(competition, new PrescribedGroup(pilots),
+            new PrescribedGroup([], [new DummySlot("Dummy A"), new DummySlot("Dummy B")]));
+
+        result.Message.Should().Contain("group 2:");
+    }
 }
