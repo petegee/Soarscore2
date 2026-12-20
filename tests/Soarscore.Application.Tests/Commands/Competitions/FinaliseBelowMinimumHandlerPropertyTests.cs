@@ -1,6 +1,5 @@
-// Through the handler and a fake store: the command's BelowMinimumReason reaches the recorded
-// Finalisation, the declared results are the scored ones whatever the reason, and a refusal appends
-// nothing. Fields of 1..8 pilots, 1..4 rounds, every shortfall from one round short to nothing flown.
+// Through the handler and a fake store: the reason reaches the recorded Finalisation, results are
+// the scored ones whatever the reason, and a refusal appends nothing. Fields of 1..8, 1..4 rounds.
 
 using AwesomeAssertions;
 using CsCheck;

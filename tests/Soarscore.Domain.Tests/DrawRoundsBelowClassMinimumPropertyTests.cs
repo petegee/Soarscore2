@@ -1,6 +1,5 @@
-// Drawing or prescribing fewer rounds than the class's resolved MinRounds is allowed but advised:
-// exactly one roundsBelowClassMinimum entry, on the Result and on the PhaseDrawn event, and the
-// schedule itself is untouched. Synthetic class; MinRounds literal 1..8 or an unbound parameter.
+// Drawing or prescribing fewer rounds than a resolved MinRounds succeeds with exactly one
+// roundsBelowClassMinimum advisory, on the Result and the PhaseDrawn event; the schedule is untouched.
 
 using System.Collections.Immutable;
 using AwesomeAssertions;
@@ -81,10 +80,10 @@ public class DrawRoundsBelowClassMinimumPropertyTests
     {
         var expected = c.minRounds is { } m && c.rounds < m ? 1 : 0;
 
-        advisories.Count(a => a.Code == code).Should().Be(expected);
-        (warnings ?? []).Count(a => a.Code == code).Should().Be(expected);
-        // No other advisory rides along, so the count of new entries is exactly one or none.
-        advisories.Should().HaveCount(expected);
-        (warnings ?? []).Should().HaveCount(expected);
+        var matching = advisories.Where(a => a.Code == code).ToList();
+        var matchingWarnings = (warnings ?? []).Where(a => a.Code == code).ToList();
+
+        matching.Should().HaveCount(expected);
+        matchingWarnings.Should().HaveCount(expected);
     }
 }

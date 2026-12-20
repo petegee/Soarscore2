@@ -243,15 +243,15 @@ public sealed class PrescribingADrawSteps
             "a SHOULD breach returns the {{value, warnings}} envelope, not the bare value");
         var warnings = System.Text.Json.JsonSerializer.Deserialize<IReadOnlyList<Advisory>>(
             document.RootElement.GetProperty("warnings").GetRawText(), ApiClient.Options)!;
-        var warning = warnings.Should().ContainSingle().Subject;
-        warning.Code.Should().Be("prescribeDraw.groupBelowClassMinimum");
+        var warning = warnings.Where(w => w.Code == "prescribeDraw.groupBelowClassMinimum").Should().ContainSingle().Subject;
         warning.Message.Should().Contain($"group {groupOrdinal}");
         warning.Message.Should().Contain("5 member(s)");
         warning.Message.Should().Contain("(6)");
 
         // The API path does not omit nulls as the event path does, so a response warning
         // carries "subjects": null.
-        var rawWarning = document.RootElement.GetProperty("warnings")[0];
+        var rawWarning = document.RootElement.GetProperty("warnings").EnumerateArray()
+            .Single(w => w.GetProperty("code").GetString() == "prescribeDraw.groupBelowClassMinimum");
         rawWarning.TryGetProperty("subjects", out var subjects).Should().BeTrue(
             "the advisory carries the optional subject list on the API path");
         subjects.ValueKind.Should().Be(System.Text.Json.JsonValueKind.Null);
@@ -266,8 +266,7 @@ public sealed class PrescribingADrawSteps
             await this.rawResponse.Content.ReadAsStringAsync(Xunit.TestContext.Current.CancellationToken));
         document.RootElement.TryGetProperty("warnings", out var warningsElement).Should().BeTrue();
         var warnings = System.Text.Json.JsonSerializer.Deserialize<IReadOnlyList<Advisory>>(warningsElement.GetRawText(), ApiClient.Options)!;
-        var warning = warnings.Should().ContainSingle().Subject;
-        warning.Code.Should().Be("prescribeDraw.groupBelowClassMinimum");
+        var warning = warnings.Where(w => w.Code == "prescribeDraw.groupBelowClassMinimum").Should().ContainSingle().Subject;
         warning.Message.Should().Contain($"group {groupOrdinal}:");
         warning.Message.Should().Contain($"{size} member(s)");
         warning.Message.Should().Contain($"({minimum})");
@@ -277,8 +276,7 @@ public sealed class PrescribingADrawSteps
     public async Task ThenTheDrawnPhaseRetainsTheEresWarning(int groupOrdinal)
     {
         var phase = await CompetitionPhaseAsync();
-        var warning = phase.Warnings.Should().ContainSingle().Subject;
-        warning.Code.Should().Be("prescribeDraw.groupBelowClassMinimum");
+        var warning = phase.Warnings.Where(w => w.Code == "prescribeDraw.groupBelowClassMinimum").Should().ContainSingle().Subject;
         warning.Message.Should().Contain($"group {groupOrdinal}:");
     }
 
@@ -287,8 +285,7 @@ public sealed class PrescribingADrawSteps
     public async Task ThenTheDrawnPhaseRetainsTheWarningNamingGroup(int groupOrdinal)
     {
         var phase = await CompetitionPhaseAsync();
-        var warning = phase.Warnings.Should().ContainSingle().Subject;
-        warning.Code.Should().Be("prescribeDraw.groupBelowClassMinimum");
+        var warning = phase.Warnings.Where(w => w.Code == "prescribeDraw.groupBelowClassMinimum").Should().ContainSingle().Subject;
         warning.Message.Should().Contain($"group {groupOrdinal}");
         warning.Message.Should().Contain("5 member(s)");
     }

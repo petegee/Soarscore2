@@ -1,7 +1,5 @@
-// Finalising below a class minimum is an organiser's recorded ruling: a non-blank reason overrides
-// MinRounds / MinTasks once at least one round has flown, and the record names what was unmet.
-// Generators cover: rounds only unmet, tasks only unmet, both unmet, nothing unmet, nothing flown,
-// annulled and undrawn rounds, and blank / whitespace / absent reasons. Synthetic class.
+// A non-blank reason overrides MinRounds / MinTasks once a round has flown, and the record names
+// what was unmet. Covers each unmet mix, nothing flown, annulled/undrawn rounds, blank reasons.
 
 using System.Collections.Immutable;
 using AwesomeAssertions;
