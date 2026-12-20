@@ -1,36 +1,61 @@
 # Story — Close the test gaps the mutation runs found
 
-**Raised:** 2026-12-20 (owner, from the full Mutato runs on branch `story/mutation-testing-with-stryker`)
-**Track:** tests-only — adds and hardens tests, changes no `src/` behaviour. A gap that turns out to be a real bug stops the story: the fix is a new full-track story (house rule 6).
+**Raised:** 2026-12-20 (owner, from the full Mutato runs delivered by `kanban/completed/mutation-testing-with-stryker.md`)
+**Refined:** 2026-12-20 against `origin/master` at `839d58af`, which carries the gate.
 
 ## What
-Three full Mutato runs over Domain and Application planted about 3,400 small faults. Roughly a quarter went unnoticed by every test: 546 in Domain, 255 in Application (run of 2026-12-20). Each one is a place where a one-line change to the code leaves the whole suite green. This story records them and closes the ones that matter, out of band from the mutation gate.
+The nightly mutation gate plants small faults in Domain and Application source. Mutants that no test notices ("unkilled": survived, uncovered or timed out) are recorded per file in `build/mutation-baseline.json`: 554 in Domain across 34 files, 255 in Application across 71. This story kills the ones that matter with tests, accepts the rest with a reason, and lowers the baseline to match. It changes no `src/` behaviour.
 
 ## Why it matters
-The Scorer, Contest Director and Pilot rely on the draw, scoring and penalty code being right. A suite that stays green when `>` becomes `>=` in a draw search cannot catch a future slip there. Most survivors are noise, but the real gaps sit in exactly the code where a wrong comparison costs a pilot a place.
+The Scorer, Contest Director and Pilot rely on the draw, scoring and penalty code being right. A suite that stays green when `>` becomes `>=` in a draw search cannot catch a future slip there. Most survivors are noise, but the real gaps sit where a wrong comparison costs a pilot a place.
 
-## The gaps found
+## Premises re-verified (kanban rule 8, 2026-12-20)
+- The gate, nightly workflow, baseline and accepted-mutants file are on `master` (`build/check-mutation.sh`, `build/mutation-baseline.json`, `build/mutation-accepted.json`). The earlier note that the gate lived only on an unmerged branch is gone.
+- The baseline is the survivor list: no 85-minute run is needed to start. Totals drifted from the first snapshot (Domain 546 → 554, `Teams.cs` 6 → 7, `ScoringService.Walk.cs` 32 → 38); the baseline wins.
+- `Teams.cs` is already a stub, `kanban/backlog/team-id-parsing-tests.md` (six `TryParse` mutants plus the `ProtectedPair` `A`-is-smaller assertion). A completed story cites that path and completed stories are never edited, so the stub stays and **this story leaves `Teams.cs` to it**.
+- `build/mutation-accepted.json` matches one mutant per entry (mutator, original text, replacement): there is no wildcard, and an entry that matches nothing fails the gate. Accepting many mutants costs one entry each.
+- Heavy property tests time out under a full run, so some verdicts flip between runs (about 34 in `GroupCandidates.cs`, `ScoringService.Walk.cs`, `RoundSearch.cs`, `FlightMetricResolution.cs`). The gate re-runs a worse file alone before failing it; use `--files <file>` for the real number.
 
-**Known real gaps (found by hand, certain)**
-- `Competitions/Teams.cs`: six `Guid.TryParse` mutants in `ScoringTeamId` and `ProtectionGroupId` have no covering test. Nothing checks that a team or protection-group id string parses to the right value, or that a bad string is refused.
-- `Competitions/Teams.cs` `ProtectedPair`: flipping `<= 0` to `> 0` makes `A` the larger id and every test still passes. Nothing asserts that `A` is the smaller one. (The `<= 0` to `< 0` flip is equivalent: equal ids give the same pair.)
+## Decisions (owner, 2026-12-20)
+**Track:** tests-only — adds and hardens tests, changes no `src/` behaviour. A survivor that turns out to be a real bug stops the story: the fix is a new full-track story (house rule 6).
 
-**Uncovered code (no test runs it at all), by file**
-- Domain (94 mutants): `Competition.cs` 18, `ParameterResolver.cs` 13, `Result.cs` 12, `ParameterReferenceConverters.cs` 8, `Teams.cs` 6, `Competition.Draw.cs` 5, `InstrumentSetCheck.cs` 5, `ReflightSelector.cs` 5.
-- Application (95 mutants): `EventLogSummariser.cs` 32, `ClassDefinitionValidation.cs` 10, `RejectDraw.cs` 7, `CompetitionProjection.cs` 7, `TaskResolver.cs` 5, `TapeIntegrity.cs` 5, `PrescribeDraw.cs` 4.
+**Corpus-affecting:** no — no scoring, class definition, seed data, draw or fixture change.
 
-**Weakly asserted code (tests run it but would not notice a change), highest counts**
-- Domain: `Competition.cs` 179, `ReadingScale.cs` 37, `Competition.Penalties.cs` 33, `ScoringService.Walk.cs` 32, `Entry.cs` 25, `ParameterResolver.cs` 18, `Competition.Draw.cs` 16, `FlightMetricResolution.cs` 16, `PilotGroup.cs` 15, `Person.cs` 14, `ReflightSelector.cs` 14, `GroupCandidates.cs` 13.
-- Application: `ClassDefinitionValidation.cs` 47, `EventLogSummariser.cs` 34, `OpenEntry.Guard.cs` 11, `CompetitionProjection.cs` 9, `LinkSignIn.cs` 8, `ClassDefinitionIngestion.cs` 7, `RejectDraw.cs` 7, `ScoreTaskRound.cs` 7.
-- By kind: 283 of the 546 Domain survivors are string mutants (error and message text). 95 of the 255 Application ones are too. Many of these are low value; some are not (a validation message a client matches on).
+**Open for the owner (one question):** how to treat string mutants (error and message text; about 380 of the 809). Recommendation: kill the ones that are a machine-matched code or a rule-bearing message (for example `teamClassification.unknownMethod`); accept the free-text rest, each with its reason. Option B is to kill every one, which is hundreds of brittle exact-text assertions. WI-1 to WI-3 do not depend on this answer.
 
-**Known to be noisy, so triage before writing a test**
-- Some survivors are equivalent mutants, where the change cannot alter behaviour. Those need a recorded reason, not a test.
-- About 34 Domain verdicts in the draw and scoring files (`GroupCandidates.cs`, `ScoringService.Walk.cs`, `RoundSearch.cs`, `FlightMetricResolution.cs`) flip between runs because heavy property tests time out under mutation. Their counts are not exact.
+## Triage rule (applies to every work item)
+For each unkilled mutant choose one, and record it:
+1. **Kill** — a test fails when the fault is planted, and passes on the real code.
+2. **Accept** — an equivalent or low-value mutant goes in `build/mutation-accepted.json` with a one-line reason.
+3. **Bug** — the code and the rule or glossary disagree: stop, raise a full-track story.
+A survivor in scoring, draw or penalty code is checked against the rules (`fai-rules`) before it is accepted. Never accept a mutant in scoring, draw or penalty code as "low value".
 
-## Before starting
-- The survivor list comes from the mutation gate on branch `story/mutation-testing-with-stryker`, which is not on `master` yet. To regenerate it, run `build/check-mutation.sh --all` on that branch (about 85 minutes) or `--files <file>` for one file (minutes). The counts above are a snapshot; re-run before relying on one (kanban rule 8).
-- Triage first, in the order Domain draw, scoring and penalty files, then Application commands and validation, then the rest. For each survivor decide: kill it with a test, accept it with a reason (equivalent or low value), or raise a bug.
-- A survivor in scoring, draw or penalty code must be checked against the rules (`fai-rules`) before it is written off. If the code and the rule disagree, that is a bug, and it stops this story.
-- Overlap to settle: the mutation story branch carries a stub `team-id-parsing-tests` for the `Teams.cs` items above. Once both are on `master`, keep one. Recommend keeping this story and dropping that stub.
-- Not yet refined: the work items, invariants and acceptance criteria come from the `product-owner` refine pass after triage.
+## Test plan
+- **Invariants** (what each kind of new test must hold; the gate is the proof):
+  - Every mutant killed has a test that fails with the fault planted and passes without it.
+  - A new test asserts an observable result (return value, event, error code), never an internal call.
+  - A comparison boundary is tested on both sides and at the boundary itself (a value equal to the limit, and one step either side).
+  - A canonical-ordering or normalising rule is asserted on both input orders.
+  - An error a client matches on is asserted by its code, not only that some error occurred.
+  - No accepted entry lacks a reason, and none matches nothing (the gate refuses a stale one).
+- **Scenarios:** none new by default. The gaps are unit-level: use the existing Domain and Application test projects. Add a Gherkin scenario only where a survivor is a user-visible behaviour no feature already names, under `tests/Soarscore.Acceptance.Tests/Features/`, in the user's own words.
+
+## Work items
+Each item ends the same way: run `build/check-mutation.sh --files <the item's files>`, then `--update-baseline`, and commit the lowered numbers with the tests. Order is by risk, highest first.
+- **WI-1 — Domain draw, scoring and penalties.** `Competition.Draw.cs` (14), `Competition.Penalties.cs` (33), `ScoringService.Walk.cs` (38), `ScoringService.Penalties.cs` (4), `ScoringService.cs` (3), `PenaltyEngine.cs` (7), `RankingEngine.cs` (6), `RoundSearch.cs` (5), `GroupCandidates.cs` (14), `FlightSelector.cs` (7), `FlightInterpreter.cs` (4), `FlightMetricResolution.cs` (17), `ReflightSelector.cs` (14), `TeamClassification*.cs` (17). Check each against `fai-rules` first.
+- **WI-2 — `Competition.cs` and its partials.** `Competition.cs` (179, a third of Domain), `Competition.Lifecycle.cs` (10), `Competition.Entries.cs` (6). Split by the aggregate's behaviours as the survivors group.
+- **WI-3 — Other Domain.** `ReadingScale.cs` (37), `Entry.cs` (25), `ParameterResolver.cs` (18), `PilotGroup.cs` (15), `Person.cs` (14), `WindowPlausibility.cs` (13), `ParameterReferenceConverters.cs` (13), `Result.cs` (12), `InstrumentSetCheck.cs` (11).
+- **WI-4 — Application commands and validation.** `ClassDefinitionValidation.cs` (47), `ClassDefinitionIngestion.cs` (7), `OpenEntry.Guard.cs` (11), `ScoreTaskRound*.cs` (10), `RejectDraw.cs` (7), `PrescribeDraw.cs` (4), `AmendMeasurement.cs` (4), `CreateCompetition.cs` (3), `CorrectInstrumentDeclaration.cs` (3), `LinkSignIn.cs` (8), `CreatePilotGroup.cs` (4), and the pilot-group and people commands.
+- **WI-5 — Application reads, policies and tapes.** `EventLogSummariser.cs` (34), `CompetitionProjection.cs` (9), `GetDrawMatrix.Matrix.cs` (5), `TaskResolver.cs` (5), `TapeIntegrity.cs` (5), `ITapeCatalogue.cs` (4), `CapturePolicyPolicy*.cs` (9), `ContactDetailsPolicy.cs` (2), `CurrentUser.cs` (3).
+- **WI-6 — The tail.** Every remaining file with a non-zero baseline in `build/mutation-baseline.json`.
+- **WI-7 — Reconcile.** Delete nothing from `src/`. Confirm `Teams.cs` is untouched here and still owned by `kanban/backlog/team-id-parsing-tests.md`. Record any bug found as a backlog stub, and any settled non-decision in `kanban/deferred-decisions.md`.
+
+The story is large; each WI is independently shippable, and `/start-story` may take them one per sitting.
+
+## Acceptance criteria
+- For each file in a work item, its entry in `build/mutation-baseline.json` is 0, or equals the count of mutants that remain after the accepted ones, each with a reason in `build/mutation-accepted.json`.
+- `build/check-mutation.sh --files <file>` passes for every file a work item names, and `--self-test` passes.
+- Planting a fault a new test claims to kill (a flipped comparison, a negated condition) makes that test fail; the test names the behaviour, not the line.
+- No file under `src/` changes behaviour, and no mutant in scoring, draw or penalty code is accepted without a rule check recorded in its reason.
+- Any real bug found is a backlog stub, not a change in this story.
+- The nightly run after merge shows the total below the starting 554 + 255 less `Teams.cs`.
