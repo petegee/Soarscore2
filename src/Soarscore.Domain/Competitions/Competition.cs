@@ -1371,7 +1371,8 @@ public sealed partial record Competition
             return Result<ResolvedSchedule>.Failure(result.Code!, result.Message!);
         }
 
-        return result;
+        return Result<ResolvedSchedule>.Success(
+            result.Value with { Warnings = result.Value.Warnings.AddRange(PhaseValidity.AdviseRoundsBelowMinimum(this, phaseDefinition, rounds, codePrefix)) });
     }
 
     // Emits an Entry-stream event: only the Competition knows whether an entry may exist and its
@@ -1807,10 +1808,10 @@ public sealed partial record Competition
                 "finalise.notEnoughRounds", "No phase has been drawn, so no round has been flown to a result.");
         }
 
-        var valid = ValidatePhaseValidity();
-        if (valid.IsFailure)
+        var unmet = PhaseValidity.Decide(this, belowMinimumReason);
+        if (unmet.IsFailure)
         {
-            return Result<Finalised>.Failure(valid.Code!, valid.Message!);
+            return Result<Finalised>.Failure(unmet.Code!, unmet.Message!);
         }
 
         var finalisation = new Finalisation
@@ -1822,6 +1823,8 @@ public sealed partial record Competition
             At = at,
             DeclaredResults = declaredResults,
             DeclaredTeamResults = declaredTeamResults,
+            BelowMinimumReason = unmet.Value.IsEmpty ? null : belowMinimumReason,
+            UnmetMinima = unmet.Value,
         };
 
         return Result<Finalised>.Success(new Finalised(finalisation));

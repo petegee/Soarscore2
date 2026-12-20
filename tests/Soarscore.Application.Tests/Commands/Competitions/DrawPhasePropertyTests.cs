@@ -84,11 +84,11 @@ public class DrawPhasePropertyTests
             result.IsSuccess.Should().BeTrue();
 
             // No minimum is breached, so only unavoidable back-to-back warnings are possible.
-            result.Advisories.Should().OnlyContain(w => w.Code == "drawPhase.backToBackUnavoidable");
+            result.Advisories.Should().OnlyContain(w => w.Code == "drawPhase.backToBackUnavoidable" || w.Code == "drawPhase.roundsBelowClassMinimum");
 
             var stream = store.Streams[competitionId.Value];
             var drawn = stream[^1].Should().BeOfType<PhaseDrawn>().Subject;
-            drawn.Warnings.Should().OnlyContain(w => w.Code == "drawPhase.backToBackUnavoidable");
+            drawn.Warnings.Should().OnlyContain(w => w.Code == "drawPhase.backToBackUnavoidable" || w.Code == "drawPhase.roundsBelowClassMinimum");
             drawn.Rounds.Length.Should().Be(t.rounds);
 
             foreach (var round in drawn.Rounds)
@@ -133,7 +133,7 @@ public class DrawPhasePropertyTests
             warnings.Where(w => w.Code == "drawPhase.fieldTooSmall").Should().HaveCount(t.rounds);
             warnings.Where(w => w.Code == "drawPhase.backToBackUnavoidable").Should().HaveCount(Math.Max(0, t.rounds - 1));
             warnings.Should().OnlyContain(w =>
-                w.Code == "drawPhase.fieldTooSmall" || w.Code == "drawPhase.backToBackUnavoidable");
+                w.Code == "drawPhase.fieldTooSmall" || w.Code == "drawPhase.backToBackUnavoidable" || w.Code == "drawPhase.roundsBelowClassMinimum");
             warnings.First(w => w.Code == "drawPhase.fieldTooSmall").Message.Should().Contain($"eligible field ({t.fieldSize})");
 
             // The handler forwards the decide's advisories synchronously.

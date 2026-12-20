@@ -690,7 +690,7 @@ public class NzClassRSeedPropertyTests
                     // A whole field under 4 also carries the schedule's own
                     // field-level advisory; no other advisory is ever raised.
                     result.Advisories
-                        .Where(a => a.Code != "prescribeDraw.groupBelowClassMinimum")
+                        .Where(a => a.Code != "prescribeDraw.groupBelowClassMinimum" && a.Code != "prescribeDraw.roundsBelowClassMinimum")
                         .Should().OnlyContain(a => hasMinimum && pilots.Length < 4 && a.Code == "prescribeDraw.fieldTooSmall");
                     var groupWarnings = result.Advisories
                         .Where(a => a.Code == "prescribeDraw.groupBelowClassMinimum")

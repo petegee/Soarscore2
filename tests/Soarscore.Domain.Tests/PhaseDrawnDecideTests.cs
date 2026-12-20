@@ -460,7 +460,7 @@ public class PhaseDrawnDecideTests
         var taskRound = result.Value.Rounds[0].TaskRounds[0];
         taskRound.Groups.Length.Should().Be(2);
         taskRound.Groups.Select(g => g.CompetitorRefs.Length).Order().Should().Equal(4, 5);
-        result.Advisories.Should().ContainSingle()
+        result.Advisories.Where(a => a.Code != "drawPhase.roundsBelowClassMinimum").Should().ContainSingle()
             .Which.Code.Should().Be("drawPhase.operationalGroups");
     }
 
@@ -477,7 +477,7 @@ public class PhaseDrawnDecideTests
         var taskRound = result.Value.Rounds[0].TaskRounds[0];
         taskRound.Groups.Length.Should().Be(2);
         taskRound.Groups.Should().OnlyContain(g => g.CompetitorRefs.Length == 6);
-        result.Advisories.Should().BeEmpty();
+        result.Advisories.Where(a => a.Code != "drawPhase.roundsBelowClassMinimum").Should().BeEmpty();
     }
 
     [Fact]
@@ -503,7 +503,7 @@ public class PhaseDrawnDecideTests
         var taskRound = result.Value.Rounds[0].TaskRounds[0];
         taskRound.Groups.Length.Should().Be(3);
         taskRound.Groups.Should().OnlyContain(g => g.CompetitorRefs.Length == 4);
-        result.Advisories.Should().ContainSingle()
+        result.Advisories.Where(a => a.Code != "drawPhase.roundsBelowClassMinimum").Should().ContainSingle()
             .Which.Code.Should().Be("drawPhase.groupBelowClassMinimum");
     }
 

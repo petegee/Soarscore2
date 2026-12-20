@@ -52,6 +52,8 @@ classDiagram
         +int revision
         +string by
         +timestamp at
+        +string belowMinimumReason
+        +UnmetMinimum[] unmetMinima
     }
 
     class DeclaredResult {

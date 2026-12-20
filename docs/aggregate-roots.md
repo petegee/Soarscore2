@@ -270,6 +270,8 @@ classDiagram
         +FinalisationScope scope
         +int revision
         +timestamp at
+        +string belowMinimumReason
+        +UnmetMinimum[] unmetMinima
     }
     class DeclaredResult {
         +competitorId competitorRef
