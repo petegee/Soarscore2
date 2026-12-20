@@ -166,6 +166,16 @@ public sealed class ClosingACompetitionSteps
         this.refusedResponse = await ApiClient.PostCommandRawAsync(
             Client, "/finalise-competition", new FinaliseCompetition(this.competitionId, "CD Jane"));
 
+    [When(@"^the contest director tries to finalise the competition because ""(.*)""$")]
+    public async Task WhenTheContestDirectorTriesToFinaliseBecause(string reason) =>
+        this.refusedResponse = await ApiClient.PostCommandRawAsync(
+            Client, "/finalise-competition", new FinaliseCompetition(this.competitionId, "CD Jane", reason));
+
+    [When(@"^the contest director finalises the competition because ""(.*)""$")]
+    public async Task WhenTheContestDirectorFinalisesBecause(string reason) =>
+        await ApiClient.PostCommandAsync<CompetitionId>(
+            Client, "/finalise-competition", new FinaliseCompetition(this.competitionId, "CD Jane", reason));
+
     [When("^the contest director finalises the competition$")]
     public async Task WhenTheContestDirectorFinalisesTheCompetition() =>
         await ApiClient.PostCommandAsync<CompetitionId>(
@@ -255,6 +265,30 @@ public sealed class ClosingACompetitionSteps
         problem.Detail.Should().Contain("requires 4");
     }
 
+    [Then("^finalisation is refused because the reason is not needed when the class minimum was met$")]
+    public async Task ThenFinalisationIsRefusedBecauseTheReasonIsNotNeeded() =>
+        await AssertRefusedAsync("finalise.reasonNotNeeded");
+
+    [Then("^finalisation is refused because no round has been flown to a result$")]
+    public async Task ThenFinalisationIsRefusedBecauseNoRoundHasBeenFlown()
+    {
+        var problem = await AssertRefusedAsync("finalise.notEnoughRounds");
+        problem.Detail.Should().Contain("0 round(s) flown to a result");
+    }
+
+    [Then(@"^the competition is declared below the class minimum because ""(.*)"", with 3 of the 4 required rounds flown$")]
+    public async Task ThenTheCompetitionIsDeclaredBelowTheClassMinimum(string reason)
+    {
+        var view = await ApiClient.GetAsync<CompetitionView>(Client, new Uri($"/competition?id={this.competitionId.Value}", UriKind.RelativeOrAbsolute));
+        var finalisation = view.Competition.Finalisations.Should().ContainSingle().Subject;
+
+        finalisation.BelowMinimumReason.Should().Be(reason);
+        var unmet = finalisation.UnmetMinima.Should().ContainSingle().Subject;
+        unmet.Minimum.Should().Be(ValidityMinimum.MinRounds);
+        unmet.Required.Should().Be(4m);
+        unmet.Achieved.Should().Be(3);
+    }
+
     [Then("^the declared results match the leaderboard, competitor for competitor$")]
     public async Task ThenTheDeclaredResultsMatchTheLeaderboard()
     {
@@ -290,6 +324,17 @@ public sealed class ClosingACompetitionSteps
     }
 
     // --------------------------------------------------------------- helpers
+
+    private async Task<ProblemDetails> AssertRefusedAsync(string code)
+    {
+        this.refusedResponse.Should().NotBeNull();
+        this.refusedResponse!.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+
+        var problem = await this.refusedResponse.Content.ReadFromJsonAsync<ProblemDetails>(ApiClient.Options, cancellationToken: Xunit.TestContext.Current.CancellationToken);
+        problem.Should().NotBeNull();
+        problem.Title.Should().Be(code);
+        return problem;
+    }
 
     /// <summary>The one group drawn into the round's one task-round — see this file's header.</summary>
     private async Task<Group> ResolveGroupAsync(int roundOrdinal)

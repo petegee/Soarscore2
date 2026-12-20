@@ -210,7 +210,7 @@
     },
     "src/Soarscore.Application/Commands/Competitions/FinaliseCompetition.cs": {
       "cyclomatic": 10,
-      "lines": 108
+      "lines": 107
     },
     "src/Soarscore.Application/Commands/Competitions/PrescribeDraw.cs": {
       "cyclomatic": 5,
@@ -614,7 +614,7 @@
     },
     "src/Soarscore.Domain/Competitions/Competition.Lifecycle.cs": {
       "cyclomatic": 6,
-      "lines": 123
+      "lines": 77
     },
     "src/Soarscore.Domain/Competitions/Competition.Penalties.cs": {
       "cyclomatic": 12,
@@ -622,7 +622,7 @@
     },
     "src/Soarscore.Domain/Competitions/Competition.cs": {
       "cyclomatic": 30,
-      "lines": 2023
+      "lines": 2013
     },
     "src/Soarscore.Domain/Competitions/CompetitionEvents.cs": {
       "cyclomatic": 1,
@@ -631,6 +631,10 @@
     "src/Soarscore.Domain/Competitions/Dummies.cs": {
       "cyclomatic": 1,
       "lines": 5
+    },
+    "src/Soarscore.Domain/Competitions/Finalisation.cs": {
+      "cyclomatic": 1,
+      "lines": 29
     },
     "src/Soarscore.Domain/Competitions/GroupCandidates.cs": {
       "cyclomatic": 13,
@@ -651,6 +655,10 @@
     "src/Soarscore.Domain/Competitions/PhaseDraw.cs": {
       "cyclomatic": 8,
       "lines": 134
+    },
+    "src/Soarscore.Domain/Competitions/PhaseValidity.cs": {
+      "cyclomatic": 10,
+      "lines": 114
     },
     "src/Soarscore.Domain/Competitions/RoundSearch.cs": {
       "cyclomatic": 7,

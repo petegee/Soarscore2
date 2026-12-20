@@ -907,7 +907,15 @@ leaderboards are scored on what's present:
 <code>MinTasks</code>, F3B) are fully flown; annulled rounds don't
 count. Finalisation freezes the declared results; corrections after it
 remain legal and produce a readable declared-vs-derived divergence
-(never silently reconciled).</p></li>
+(never silently reconciled). To declare a result below those minima,
+add <code>"belowMinimumReason":"…"</code> (free text; blank is no
+override). At least one round must have been flown to a result, and the
+<code>Finalisation</code> then records the reason and
+<code>unmetMinima</code> (<code>{minimum:"MinRounds",required:4,achieved:3}</code>).
+A reason when every minimum was met is refused
+<code>finalise.reasonNotNeeded</code>. Drawing or prescribing fewer
+rounds than <code>MinRounds</code> succeeds with a
+<code>…roundsBelowClassMinimum</code> warning.</p></li>
 </ol>
 <h3 id="pitfalls-specific-to-retrospective-entry">Pitfalls specific to
 retrospective entry</h3>

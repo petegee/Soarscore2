@@ -102,7 +102,7 @@ public class FinaliseValidityPropertyTests
 
     // ------------------------------------------------------------- helpers
 
-    private static DeclaredResult SampleDeclaredResult() => new()
+    internal static DeclaredResult SampleDeclaredResult() => new()
     {
         CompetitorRef = CompetitorId.New(),
         Aggregate = 1000m,
@@ -110,7 +110,7 @@ public class FinaliseValidityPropertyTests
         Promoted = false,
     };
 
-    private static TaskDefinition MakeTask(string code) => new()
+    internal static TaskDefinition MakeTask(string code) => new()
     {
         Code = code,
         Name = $"Task {code}",
@@ -120,9 +120,10 @@ public class FinaliseValidityPropertyTests
         Score = [new RateTerm { MetricRef = "alpha", Rate = 1 }],
     };
 
-    private static ClassDefinition MakeClassDefinition(int minRounds, int? minTasks) => new()
+    internal static ClassDefinition MakeClassDefinition(NumberOrParam minRounds, int? minTasks, ImmutableArray<Parameter> parameters = default) => new()
     {
         Name = "Synthetic",
+        Parameters = parameters.IsDefault ? [] : parameters,
         Version = "1.0",
         Reflight = new ReflightRule
         {
@@ -142,10 +143,20 @@ public class FinaliseValidityPropertyTests
         ],
     };
 
-    private static Competition BuildDrawnCompetition(
+    internal static Competition BuildDrawnCompetition(
         int rounds, ImmutableArray<string> taskRefs, int minRounds, int? minTasks)
     {
-        var classDefinition = MakeClassDefinition(minRounds, minTasks);
+        var competition = BuildUndrawnCompetition(minRounds, minTasks);
+        var drawn = competition.DrawPhase(rounds, taskRefs, Now);
+        drawn.IsSuccess.Should().BeTrue();
+
+        return competition.Apply(drawn.Value);
+    }
+
+    internal static Competition BuildUndrawnCompetition(
+        NumberOrParam minRounds, int? minTasks, ImmutableArray<Parameter> parameters = default)
+    {
+        var classDefinition = MakeClassDefinition(minRounds, minTasks, parameters);
         var adoptedRules = new AdoptedRules
         {
             Definition = classDefinition,
@@ -166,9 +177,6 @@ public class FinaliseValidityPropertyTests
             competition = competition.Apply(competition.RegisterCompetitor(CompetitorId.New(), PersonId.New(), Now).Value);
         }
 
-        var drawn = competition.DrawPhase(rounds, taskRefs, Now);
-        drawn.IsSuccess.Should().BeTrue();
-
-        return competition.Apply(drawn.Value);
+        return competition;
     }
 }

@@ -170,26 +170,6 @@ public sealed record InstrumentDeclarationCorrection
     public required DateTimeOffset At { get; init; }
 }
 
-/// <summary>Freezes results for a phase or the whole competition. Reopening appends a further
-/// revision; nothing is overwritten.</summary>
-public sealed record Finalisation
-{
-    public required FinalisationScope Scope { get; init; }
-
-    public required int Revision { get; init; }
-
-    public required string By { get; init; }
-
-    public required DateTimeOffset At { get; init; }
-
-    /// <summary>1..*.</summary>
-    public required ImmutableArray<DeclaredResult> DeclaredResults { get; init; }
-
-    /// <summary>Team results as declared at finalisation, never re-derived; empty except at competition
-    /// scope. Later corrections show as divergence, not edits here.</summary>
-    public ImmutableArray<DeclaredTeamResult> DeclaredTeamResults { get; init; } = [];
-}
-
 /// <summary>Answers "what was declared", never "what is the score": results can always be
 /// re-derived from raw measurements and compared.</summary>
 public sealed record DeclaredResult
@@ -1351,7 +1331,8 @@ public sealed partial record Competition
             return Result<ResolvedSchedule>.Failure(result.Code!, result.Message!);
         }
 
-        return result;
+        return Result<ResolvedSchedule>.Success(
+            result.Value with { Warnings = result.Value.Warnings.AddRange(PhaseValidity.AdviseRoundsBelowMinimum(this, phaseDefinition, rounds, codePrefix)) });
     }
 
     // Emits an Entry-stream event: only the Competition knows whether an entry may exist and its
@@ -1731,7 +1712,8 @@ public sealed partial record Competition
         ImmutableArray<DeclaredResult> declaredResults,
         ImmutableArray<DeclaredTeamResult> declaredTeamResults,
         string by,
-        DateTimeOffset at)
+        DateTimeOffset at,
+        string? belowMinimumReason = null)
     {
         if (string.IsNullOrWhiteSpace(by))
         {
@@ -1786,10 +1768,10 @@ public sealed partial record Competition
                 "finalise.notEnoughRounds", "No phase has been drawn, so no round has been flown to a result.");
         }
 
-        var valid = ValidatePhaseValidity();
-        if (valid.IsFailure)
+        var unmet = PhaseValidity.Decide(this, belowMinimumReason);
+        if (unmet.IsFailure)
         {
-            return Result<Finalised>.Failure(valid.Code!, valid.Message!);
+            return Result<Finalised>.Failure(unmet.Code!, unmet.Message!);
         }
 
         var finalisation = new Finalisation
@@ -1801,6 +1783,8 @@ public sealed partial record Competition
             At = at,
             DeclaredResults = declaredResults,
             DeclaredTeamResults = declaredTeamResults,
+            BelowMinimumReason = unmet.Value.IsEmpty ? null : belowMinimumReason,
+            UnmetMinima = unmet.Value,
         };
 
         return Result<Finalised>.Success(new Finalised(finalisation));
