@@ -33,7 +33,7 @@ public class FinaliseBelowMinimumPropertyTests
     }
 
     private static readonly Gen<string?> Reasons =
-        Gen.OneOf<string?>(null, "", "   ", "Rain stopped play after round 3");
+        Gen.OneOf(null, "", "   ", "Rain stopped play after round 3");
 
     private static readonly Gen<Case> Cases =
         from rounds in Gen.Int[1, 6]
@@ -186,7 +186,7 @@ public class FinaliseBelowMinimumPropertyTests
         // MinRounds is always one more than the rounds flown, so the second declaration is below minimum too.
         (from rounds in Gen.Int[2, 6]
          from flown in Gen.Int[1, rounds - 1]
-         from retry in Gen.OneOf<string?>(null, "  ")
+         from retry in Gen.OneOf(null, "  ")
          select (rounds, flown, retry))
         .Sample(t =>
         {

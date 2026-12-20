@@ -14,10 +14,8 @@ namespace Soarscore.Application.Commands.Competitions;
 /// <summary>
 /// Competition-scope finalisation only: there is no later phase to promote into.
 /// </summary>
-public sealed record FinaliseCompetition(
-    CompetitionId CompetitionRef,
-    string By,
-    string? BelowMinimumReason = null) : ICommand<CompetitionId>;
+public sealed record FinaliseCompetition(CompetitionId CompetitionRef, string By, string? BelowMinimumReason = null)
+    : ICommand<CompetitionId>;
 
 public sealed class FinaliseCompetitionHandler(IEventStore eventStore, IEntryQuery entryQuery, TimeProvider clock, ICurrentUser currentUser)
     : ICommandHandler<FinaliseCompetition, CompetitionId>
@@ -68,15 +66,15 @@ public sealed class FinaliseCompetitionHandler(IEventStore eventStore, IEntryQue
             declaredTeamResults = DeclaredTeamResultsOf(classified.Value);
         }
 
-        var decision = competition.Finalise(
+        var finalised = competition.Finalise(
             DeclaredResultsOf(scored.Value), declaredTeamResults, command.By, clock.GetUtcNow(), command.BelowMinimumReason);
-        if (decision.IsFailure)
+        if (finalised.IsFailure)
         {
-            return Result<CompetitionId>.Failure(decision.Code!, decision.Message!, decision.Defects);
+            return Result<CompetitionId>.Failure(finalised.Code!, finalised.Message!, finalised.Defects);
         }
 
         var append = await eventStore.AppendAsync(
-            command.CompetitionRef.Value, ExpectedVersion.Exact(version), currentUser.Actor, [decision.Value], cancellationToken);
+            command.CompetitionRef.Value, ExpectedVersion.Exact(version), currentUser.Actor, [finalised.Value], cancellationToken);
 
         return append.IsFailure
             ? Result<CompetitionId>.Failure(append.Code!, append.Message!, append.Defects)

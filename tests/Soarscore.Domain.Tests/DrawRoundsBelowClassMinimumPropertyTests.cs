@@ -14,7 +14,7 @@ public class DrawRoundsBelowClassMinimumPropertyTests
 {
     private static readonly DateTimeOffset Now = new(2026, 8, 18, 9, 0, 0, TimeSpan.Zero);
 
-    private static readonly ImmutableArray<Parameter> MinRoundsParameter = [new Parameter { Name = "mr" }];
+    private static readonly ImmutableArray<Parameter> MinRoundsParameter = [new() { Name = "mr" }];
 
     // minRounds null means "an unbound parameter": it never resolves, so it never warns or refuses.
     private static readonly Gen<(int rounds, int? minRounds)> Cases =
