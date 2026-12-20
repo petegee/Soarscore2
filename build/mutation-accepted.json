@@ -1,0 +1,12 @@
+{
+  "files": {
+    "src/Soarscore.Domain/Competitions/Teams.cs": [
+      {
+        "mutator": "Comparison",
+        "original": "first.Value.CompareTo(second.Value) <= 0",
+        "replacement": "first.Value.CompareTo(second.Value) < 0",
+        "reason": "equivalent: when the two ids are equal, swapping them gives the same pair"
+      }
+    ]
+  }
+}

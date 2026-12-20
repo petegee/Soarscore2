@@ -9,10 +9,10 @@
       ],
       "rollForward": false
     },
-    "dotnet-stryker": {
-      "version": "5.2.0",
+    "mutato": {
+      "version": "0.9.5",
       "commands": [
-        "dotnet-stryker"
+        "mutato"
       ],
       "rollForward": false
     }

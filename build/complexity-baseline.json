@@ -878,7 +878,7 @@
     },
     "src/Soarscore.Infrastructure/MartenEventStore.cs": {
       "cyclomatic": 3,
-      "lines": 87
+      "lines": 86
     },
     "src/Soarscore.Infrastructure/People/DocumentPeopleQuery.cs": {
       "cyclomatic": 5,
