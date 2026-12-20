@@ -1691,6 +1691,345 @@
         "replacement": "false",
         "reason": "equivalent: the Success payload of this internal check is never read; callers test IsFailure only"
       }
+    ],
+    "src/Soarscore.Domain/Competitions/InstrumentSetCheck.cs": [
+      {
+        "mutator": "String",
+        "original": "\"A declared instrument must be named.\"",
+        "replacement": "\"\"",
+        "reason": "free-text message wording; clients match on the code instrumentBlank"
+      },
+      {
+        "mutator": "Linq",
+        "original": "definition.Phases                 .SelectMany(p => p.Tasks)                 .SelectMany(t => t.Metrics)                 .FirstOrDefault(m => m.Name == binding.Metric)",
+        "replacement": "definition.Phases\n                .SelectMany(p => p.Tasks)\n                .SelectMany(t => t.Metrics)\n                .LastOrDefault(m => m.Name == binding.Metric)",
+        "reason": "equivalent: a metric name denotes one metric across a class's tasks, so first and last match are the same"
+      }
+    ],
+    "src/Soarscore.Domain/Entries/Entry.cs": [
+      {
+        "mutator": "Comparison",
+        "original": "Flights[index].Sequence < @event.Sequence",
+        "replacement": "Flights[index].Sequence <= @event.Sequence",
+        "reason": "equivalent: a newly opened flight is empty, so two with the same Sequence are indistinguishable"
+      },
+      {
+        "mutator": "String",
+        "original": "\"This Entry has been annulled and cannot record further flights.\"",
+        "replacement": "\"\"",
+        "reason": "free-text message wording; clients match on the code entry.annulled"
+      },
+      {
+        "mutator": "String",
+        "original": "\"This Entry has been annulled and cannot record further measurements.\"",
+        "replacement": "\"\"",
+        "reason": "free-text message wording; clients match on the code entry.annulled"
+      },
+      {
+        "mutator": "String",
+        "original": "\"Correcting a captured value is MeasurementAmended's job, not a second capture.\"",
+        "replacement": "\"\"",
+        "reason": "free-text message wording; clients match on the code captureMeasurement.alreadyCaptured"
+      },
+      {
+        "mutator": "String",
+        "original": "\"a reading is an exact member of the named tape's reading set.\"",
+        "replacement": "\"\"",
+        "reason": "free-text message wording; clients match on the code captureMeasurement.readingNotOnScale"
+      },
+      {
+        "mutator": "String",
+        "original": "\"This Entry has been annulled and cannot record further measurements.\"",
+        "replacement": "\"\"",
+        "reason": "free-text message wording; clients match on the code entry.annulled"
+      },
+      {
+        "mutator": "String",
+        "original": "\"A first value is a capture, not an amendment.\"",
+        "replacement": "\"\"",
+        "reason": "free-text message wording; clients match on the code amendMeasurement.notCaptured"
+      },
+      {
+        "mutator": "String",
+        "original": "\"A reason is required \u2014 it is the recorded justification for the correction, not an audit breadcrumb.\"",
+        "replacement": "\"\"",
+        "reason": "free-text message wording; clients match on the code amendMeasurement.reasonRequired"
+      },
+      {
+        "mutator": "String",
+        "original": "\"By is required \u2014 a self-declared corrector's name, not an authorisation claim.\"",
+        "replacement": "\"\"",
+        "reason": "free-text message wording; clients match on the code amendMeasurement.byRequired"
+      },
+      {
+        "mutator": "String",
+        "original": "\"$.instrument\"",
+        "replacement": "\"\"",
+        "reason": "path is never surfaced: decide results carry only the code and message"
+      },
+      {
+        "mutator": "String",
+        "original": "\"a measurement names a declared instrument or none, never an arbitrary one.\"",
+        "replacement": "\"\"",
+        "reason": "free-text message wording; clients match on the code instrumentNotDeclared"
+      },
+      {
+        "mutator": "String",
+        "original": "\"$.instrument\"",
+        "replacement": "\"\"",
+        "reason": "path is never surfaced: decide results carry only the code and message"
+      },
+      {
+        "mutator": "String",
+        "original": "\"A reason is required \u2014 it is the recorded ruling, not an audit breadcrumb.\"",
+        "replacement": "\"\"",
+        "reason": "free-text message wording; clients match on the code annulEntry.reasonRequired"
+      },
+      {
+        "mutator": "String",
+        "original": "\"By is required \u2014 a self-declared jury name, not an authorisation claim.\"",
+        "replacement": "\"\"",
+        "reason": "free-text message wording; clients match on the code annulEntry.byRequired"
+      },
+      {
+        "mutator": "String",
+        "original": "\"This Entry has been annulled and cannot record a penalty.\"",
+        "replacement": "\"\"",
+        "reason": "free-text message wording; clients match on the code entry.annulled"
+      },
+      {
+        "mutator": "String",
+        "original": "\"The Entry is its own subject and coordinate; an Entry-scoped penalty must not carry a CompetitorRef or a TaskRound.\"",
+        "replacement": "\"\"",
+        "reason": "free-text message wording; clients match on the code recordPenalty.subjectNotAllowed"
+      },
+      {
+        "mutator": "String",
+        "original": "\"A discretionary penalty is recorded at competition or task-round scope, not against an Entry.\"",
+        "replacement": "\"\"",
+        "reason": "free-text message wording; clients match on the code recordPenalty.discretionaryScopeNotAllowed"
+      },
+      {
+        "mutator": "String",
+        "original": "\"A declared penalty carries no reason; the reason belongs to a discretionary penalty.\"",
+        "replacement": "\"\"",
+        "reason": "free-text message wording; clients match on the code recordPenalty.reasonNotAllowed"
+      },
+      {
+        "mutator": "String",
+        "original": "\"A Flight-scoped penalty must have a FlightSequence \u2265 1 \u2014 the launch sequence it was observed on.\"",
+        "replacement": "\"\"",
+        "reason": "free-text message wording; clients match on the code recordPenalty.flightSequenceRequired"
+      },
+      {
+        "mutator": "String",
+        "original": "\"An Entry-scoped penalty must not carry a FlightSequence \u2014 it is not attached to any attempt.\"",
+        "replacement": "\"\"",
+        "reason": "free-text message wording; clients match on the code recordPenalty.flightSequenceForbidden"
+      },
+      {
+        "mutator": "String",
+        "original": "\"By, when supplied, must not be blank \u2014 an absent By is fine, a blank one is a typo.\"",
+        "replacement": "\"\"",
+        "reason": "free-text message wording; clients match on the code recordPenalty.byBlank"
+      }
+    ],
+    "src/Soarscore.Domain/People/Person.cs": [
+      {
+        "mutator": "String",
+        "original": "\"This identity is already linked to this person.\"",
+        "replacement": "\"\"",
+        "reason": "free-text message wording; clients match on the code person.identityAlreadyLinked"
+      },
+      {
+        "mutator": "String",
+        "original": "\"$.name\"",
+        "replacement": "\"\"",
+        "reason": "path is never surfaced: decide results carry only the code and message"
+      },
+      {
+        "mutator": "String",
+        "original": "\"Name must not be blank.\"",
+        "replacement": "\"\"",
+        "reason": "free-text message wording; clients match on the code person.name.blank"
+      },
+      {
+        "mutator": "String",
+        "original": "\"$.contact\"",
+        "replacement": "\"\"",
+        "reason": "path is never surfaced: decide results carry only the code and message"
+      },
+      {
+        "mutator": "String",
+        "original": "\"Contact details are required.\"",
+        "replacement": "\"\"",
+        "reason": "free-text message wording; clients match on the code person.contact.missing"
+      },
+      {
+        "mutator": "String",
+        "original": "\"$.contact.email\"",
+        "replacement": "\"\"",
+        "reason": "path is never surfaced: decide results carry only the code and message"
+      },
+      {
+        "mutator": "String",
+        "original": "\"Email must be non-blank and structurally plausible.\"",
+        "replacement": "\"\"",
+        "reason": "free-text message wording; clients match on the code person.email.invalid"
+      },
+      {
+        "mutator": "String",
+        "original": "\"$.identity\"",
+        "replacement": "\"\"",
+        "reason": "path is never surfaced: decide results carry only the code and message"
+      },
+      {
+        "mutator": "String",
+        "original": "\"Provider and subject must not be blank.\"",
+        "replacement": "\"\"",
+        "reason": "free-text message wording; clients match on the code person.identity.blank"
+      }
+    ],
+    "src/Soarscore.Domain/PilotGroups/PilotGroup.cs": [
+      {
+        "mutator": "String",
+        "original": "\"$.personRef\"",
+        "replacement": "\"\"",
+        "reason": "path is never surfaced: decide results carry only the code and message"
+      },
+      {
+        "mutator": "String",
+        "original": "\"This person is already a member of this group.\"",
+        "replacement": "\"\"",
+        "reason": "free-text message wording; clients match on the code pilotGroup.memberAlreadyPresent"
+      },
+      {
+        "mutator": "String",
+        "original": "\"$.personRef\"",
+        "replacement": "\"\"",
+        "reason": "path is never surfaced: decide results carry only the code and message"
+      },
+      {
+        "mutator": "String",
+        "original": "\"This person is not a member of this group.\"",
+        "replacement": "\"\"",
+        "reason": "free-text message wording; clients match on the code pilotGroup.memberNotFound"
+      },
+      {
+        "mutator": "String",
+        "original": "\"$.id\"",
+        "replacement": "\"\"",
+        "reason": "path is never surfaced: decide results carry only the code and message"
+      },
+      {
+        "mutator": "String",
+        "original": "\"This group has already been deleted.\"",
+        "replacement": "\"\"",
+        "reason": "free-text message wording; clients match on the code pilotGroup.alreadyDeleted"
+      },
+      {
+        "mutator": "String",
+        "original": "\"$.id\"",
+        "replacement": "\"\"",
+        "reason": "path is never surfaced: decide results carry only the code and message"
+      },
+      {
+        "mutator": "String",
+        "original": "\"This group has been deleted.\"",
+        "replacement": "\"\"",
+        "reason": "free-text message wording; clients match on the code pilotGroup.deleted"
+      },
+      {
+        "mutator": "String",
+        "original": "\"$.name\"",
+        "replacement": "\"\"",
+        "reason": "path is never surfaced: decide results carry only the code and message"
+      },
+      {
+        "mutator": "String",
+        "original": "\"Name must not be blank.\"",
+        "replacement": "\"\"",
+        "reason": "free-text message wording; clients match on the code pilotGroup.name.blank"
+      },
+      {
+        "mutator": "String",
+        "original": "\"$.members\"",
+        "replacement": "\"\"",
+        "reason": "path is never surfaced: decide results carry only the code and message"
+      },
+      {
+        "mutator": "String",
+        "original": "\"Members must be distinct people.\"",
+        "replacement": "\"\"",
+        "reason": "free-text message wording; clients match on the code pilotGroup.members.duplicate"
+      }
+    ],
+    "src/Soarscore.Domain/PublishedClassDefinition/ReadingScale.cs": [
+      {
+        "mutator": "String",
+        "original": "\"A reading scale carries at least one mark.\"",
+        "replacement": "\"\"",
+        "reason": "free-text message wording; clients match on the code tapeComposition.tapeNotMonotone"
+      },
+      {
+        "mutator": "Comparison",
+        "original": "bound <= 0m",
+        "replacement": "bound < 0m",
+        "reason": "equivalent: bound <= previous already refuses zero, as the first previous is 0 and later ones are positive"
+      },
+      {
+        "mutator": "String",
+        "original": "\"marks ascend strictly from 0.\"",
+        "replacement": "\"\"",
+        "reason": "free-text message wording; clients match on the code tapeComposition.tapeNotMonotone"
+      },
+      {
+        "mutator": "String",
+        "original": "\"inversion needs every reading to denote exactly one band.\"",
+        "replacement": "\"\"",
+        "reason": "free-text message wording; clients match on the code tapeComposition.repeatedReading"
+      },
+      {
+        "mutator": "String",
+        "original": "\"the terminal band needs its own distinguished reading.\"",
+        "replacement": "\"\"",
+        "reason": "free-text message wording; clients match on the code tapeComposition.repeatedReading"
+      }
+    ],
+    "src/Soarscore.Domain/Result.cs": [],
+    "src/Soarscore.Domain/Scoring/ParameterResolver.cs": [
+      {
+        "mutator": "Return",
+        "original": "value",
+        "replacement": "null",
+        "reason": "equivalent: unreachable fall-through; the NumberOrParam union has only Literal and Ref"
+      }
+    ],
+    "src/Soarscore.Domain/Scoring/WindowPlausibility.cs": [
+      {
+        "mutator": "Comparison",
+        "original": "flightTimeSum > w",
+        "replacement": "flightTimeSum >= w",
+        "reason": "equivalent: the condition already ORs flightTimeSum == w, so > and >= accept the same sums"
+      },
+      {
+        "mutator": "Comparison",
+        "original": "bn.TargetValues.Length > 0",
+        "replacement": "bn.TargetValues.Length >= 0",
+        "reason": "equivalent: once the array is not empty its Length is above 0, so >= 0 changes nothing"
+      },
+      {
+        "mutator": "Comparison",
+        "original": "en.TargetValues.Length > 0",
+        "replacement": "en.TargetValues.Length >= 0",
+        "reason": "equivalent: once the array is not empty its Length is above 0, so >= 0 changes nothing"
+      },
+      {
+        "mutator": "Boolean",
+        "original": "false",
+        "replacement": "true",
+        "reason": "equivalent: CeilingOf runs only after a duration term was found, so the flag is always set before it is read"
+      }
     ]
   }
 }

@@ -337,7 +337,7 @@
       "unkilled": 0
     },
     "src/Soarscore.Domain/Competitions/InstrumentSetCheck.cs": {
-      "unkilled": 11
+      "unkilled": 0
     },
     "src/Soarscore.Domain/Competitions/PairTable.cs": {
       "unkilled": 0
@@ -355,28 +355,28 @@
       "unkilled": 2
     },
     "src/Soarscore.Domain/Entries/Entry.cs": {
-      "unkilled": 25
+      "unkilled": 0
     },
     "src/Soarscore.Domain/People/Person.cs": {
-      "unkilled": 14
+      "unkilled": 0
     },
     "src/Soarscore.Domain/PilotGroups/PilotGroup.cs": {
-      "unkilled": 15
+      "unkilled": 0
     },
     "src/Soarscore.Domain/PublishedClassDefinition/ClassDefinition.Tasks.cs": {
       "unkilled": 1
     },
     "src/Soarscore.Domain/PublishedClassDefinition/ParameterReferenceConverters.cs": {
-      "unkilled": 13
+      "unkilled": 0
     },
     "src/Soarscore.Domain/PublishedClassDefinition/PublishedClassDefinition.cs": {
       "unkilled": 0
     },
     "src/Soarscore.Domain/PublishedClassDefinition/ReadingScale.cs": {
-      "unkilled": 37
+      "unkilled": 0
     },
     "src/Soarscore.Domain/Result.cs": {
-      "unkilled": 12
+      "unkilled": 0
     },
     "src/Soarscore.Domain/Scoring/FlightInterpreter.cs": {
       "unkilled": 0
@@ -397,7 +397,7 @@
       "unkilled": 1
     },
     "src/Soarscore.Domain/Scoring/ParameterResolver.cs": {
-      "unkilled": 18
+      "unkilled": 0
     },
     "src/Soarscore.Domain/Scoring/PenaltyEngine.cs": {
       "unkilled": 0
@@ -442,7 +442,7 @@
       "unkilled": 0
     },
     "src/Soarscore.Domain/Scoring/WindowPlausibility.cs": {
-      "unkilled": 13
+      "unkilled": 0
     },
     "src/Soarscore.Domain/UnorderedPairs.cs": {
       "unkilled": 0
