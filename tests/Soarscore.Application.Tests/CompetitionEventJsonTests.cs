@@ -624,6 +624,57 @@ public class CompetitionEventJsonTests
         reemitted.Should().Be(json);
     }
 
+    private static Finalisation SampleFinalisation() => new()
+    {
+        Scope = FinalisationScope.Competition,
+        Revision = 1,
+        By = "CD",
+        At = DateTimeOffset.UtcNow,
+        DeclaredResults = [new DeclaredResult { CompetitorRef = CompetitorId.New(), Aggregate = 1000m, Placing = 1, Promoted = false }],
+    };
+
+    [Fact]
+    public void Finalised_event_with_a_below_minimum_reason_round_trips_with_the_minimum_as_a_string()
+    {
+        CompetitionEvent finalised = new Finalised(SampleFinalisation() with
+        {
+            BelowMinimumReason = "Rain stopped play after round 3",
+            UnmetMinima = [new UnmetMinimum { PhaseOrdinal = 0, Minimum = ValidityMinimum.MinRounds, Required = 4m, Achieved = 3 }],
+        });
+
+        var json = JsonSerializer.Serialize(finalised, SoarscoreEventJson.Options);
+
+        json.Should().Contain("\"MinRounds\"");
+        var reread = JsonSerializer.Deserialize<CompetitionEvent>(json, SoarscoreEventJson.Options)
+            .Should().BeOfType<Finalised>().Subject.Finalisation;
+        reread.BelowMinimumReason.Should().Be("Rain stopped play after round 3");
+        reread.UnmetMinima.Should().ContainSingle().Which.Should().BeEquivalentTo(
+            new UnmetMinimum { PhaseOrdinal = 0, Minimum = ValidityMinimum.MinRounds, Required = 4m, Achieved = 3 });
+        JsonSerializer.Serialize(JsonSerializer.Deserialize<CompetitionEvent>(json, SoarscoreEventJson.Options), SoarscoreEventJson.Options)
+            .Should().Be(json);
+    }
+
+    [Fact]
+    public void A_Finalised_event_written_before_the_below_minimum_fields_loads_with_no_reason_and_no_unmet_minima()
+    {
+        CompetitionEvent finalised = new Finalised(SampleFinalisation());
+        var node = JsonNode.Parse(JsonSerializer.Serialize(finalised, SoarscoreEventJson.Options))!.AsObject();
+        var finalisationNode = node.First(p => p.Value is JsonObject o && o.ContainsKey("scope")).Value!.AsObject();
+        foreach (var key in finalisationNode.Select(p => p.Key)
+            .Where(k => k.Equals("belowMinimumReason", StringComparison.OrdinalIgnoreCase) || k.Equals("unmetMinima", StringComparison.OrdinalIgnoreCase))
+            .ToList())
+        {
+            finalisationNode.Remove(key);
+        }
+
+        var reread = JsonSerializer.Deserialize<CompetitionEvent>(node.ToJsonString(), SoarscoreEventJson.Options)
+            .Should().BeOfType<Finalised>().Subject.Finalisation;
+
+        reread.BelowMinimumReason.Should().BeNull();
+        reread.UnmetMinima.IsDefault.Should().BeFalse();
+        reread.UnmetMinima.Should().BeEmpty();
+    }
+
     // GroupSpotsAssigned: discriminator and payload, since an unregistered alias fails at runtime.
 
     private static GroupSpotsAssigned SampleGroupSpotsAssignedEvent()

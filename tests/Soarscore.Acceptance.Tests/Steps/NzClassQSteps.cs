@@ -39,6 +39,7 @@ public sealed partial class NzClassQSteps
     private string contentHash = null!;
     private CompetitionId competitionId;
     private readonly Dictionary<string, CompetitorId> pilots = [];
+    private HttpResponseMessage? refusedFinalisation;
 
     private sealed record Flown(decimal Seconds, decimal Height, bool Outside);
 
@@ -95,6 +96,7 @@ public sealed partial class NzClassQSteps
 
     // ----------------------------------------------------------------- When
 
+    [Given("^the Class Q rounds are flown, one flight a round launched at 60 m:$")]
     [When("^the Class Q rounds are flown, one flight a round launched at 60 m:$")]
     public async Task WhenTheRoundsAreFlownOneFlightEach(DataTable table)
     {
@@ -125,6 +127,27 @@ public sealed partial class NzClassQSteps
             await FlyAsync(row["pilot"], round, flights);
         }
     }
+
+    [Given(@"^Class Q rounds (\d+) to (\d+) are closed$")]
+    [When(@"^Class Q rounds (\d+) to (\d+) are closed$")]
+    public async Task WhenRoundsAreClosed(int first, int last)
+    {
+        foreach (var round in Enumerable.Range(first, last - first + 1))
+        {
+            await ApiClient.PostCommandAsync<CompetitionId>(
+                Client, "/complete-task-round", new CompleteTaskRound(this.competitionId, 0, round, 1));
+        }
+    }
+
+    [When("^the Contest Director tries to finalise the Class Q competition with no reason$")]
+    public async Task WhenTheDirectorTriesToFinaliseWithNoReason() =>
+        this.refusedFinalisation = await ApiClient.PostCommandRawAsync(
+            Client, "/finalise-competition", new FinaliseCompetition(this.competitionId, Director));
+
+    [When(@"^the Contest Director finalises the Class Q competition because ""(.*)""$")]
+    public async Task WhenTheDirectorFinalisesBecause(string reason) =>
+        await ApiClient.PostCommandAsync<CompetitionId>(
+            Client, "/finalise-competition", new FinaliseCompetition(this.competitionId, Director, reason));
 
     [When(@"^the Contest Director records the Class Q tie-break fly-off with (\w+) ahead of (\w+)$")]
     public async Task WhenTheDirectorRecordsTheFlyOff(string first, string second)
@@ -167,6 +190,38 @@ public sealed partial class NzClassQSteps
         var tie = (await PendingAsync()).Ties.Should().ContainSingle().Subject;
         tie.CompetitorRefs.Should().BeEquivalentTo([this.pilots[first], this.pilots[second]]);
         tie.Directive.Should().BeOfType<TieBreakFlyoff>();
+    }
+
+    [Then("^the Class Q finalisation is refused because the class requires more distinct tasks flown$")]
+    public async Task ThenFinalisationIsRefusedForTooFewTasks()
+    {
+        this.refusedFinalisation.Should().NotBeNull();
+        this.refusedFinalisation!.StatusCode.Should().Be(System.Net.HttpStatusCode.BadRequest);
+        using var document = System.Text.Json.JsonDocument.Parse(
+            await this.refusedFinalisation.Content.ReadAsStringAsync(Xunit.TestContext.Current.CancellationToken));
+        document.RootElement.GetProperty("title").GetString().Should().Be("finalise.notEnoughTasks");
+    }
+
+    // NZ.7.8(cc)(i): three rounds, each a different task, so three rounds of Task B meet MinRounds only.
+    [Then(@"^the Class Q result is declared with the reason ""(.*)"" and only the task minimum unmet: required 3, achieved 1$")]
+    public async Task ThenTheResultIsDeclaredBelowTheTaskMinimum(string reason)
+    {
+        var view = await ApiClient.GetAsync<CompetitionView>(
+            Client, new Uri($"/competition?id={this.competitionId.Value}", UriKind.RelativeOrAbsolute));
+        var finalisation = view.Competition.Finalisations.Should().ContainSingle().Subject;
+
+        finalisation.BelowMinimumReason.Should().Be(reason);
+        var unmet = finalisation.UnmetMinima.Should().ContainSingle().Subject;
+        unmet.Minimum.Should().Be(ValidityMinimum.MinTasks);
+        unmet.Required.Should().Be(3m);
+        unmet.Achieved.Should().Be(1);
+
+        foreach (var declared in finalisation.DeclaredResults)
+        {
+            var standing = await StandingAsync(this.pilots.Single(p => p.Value == declared.CompetitorRef).Key);
+            declared.Aggregate.Should().Be(standing.Score);
+            declared.Placing.Should().Be(standing.Placing);
+        }
     }
 
     [Then("^no Class Q tie-break is awaited$")]

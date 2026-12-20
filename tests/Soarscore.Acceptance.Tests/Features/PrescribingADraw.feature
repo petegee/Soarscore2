@@ -130,3 +130,25 @@ Feature: Prescribing a draw
       | 2     | 5            |
     Then the prescription is refused because a group has a single pilot
     And the competition reads as having nothing drawn
+
+  Scenario: Prescribing three rounds of a four-round class warns
+    NZ E-RES 2M wants at least 4 rounds for an official contest (NZ.7.9(f)(i)); a club may still prescribe 3.
+    Given a published NZ E-RES rulebook for prescribed drawing
+    And a prescribed-draw competition with 8 registered competitors
+    When the contest director tries to prescribe the preliminary phase setting these groups
+      | round | group | flying order |
+      | 1     | 1     | 1, 2, 3, 4   |
+      | 1     | 2     | 5, 6, 7, 8   |
+      | 2     | 1     | 5, 6, 7, 8   |
+      | 2     | 2     | 1, 2, 3, 4   |
+      | 3     | 1     | 1, 2, 3, 4   |
+      | 3     | 2     | 5, 6, 7, 8   |
+    Then the prescription succeeds with one warning that 3 rounds are below the E-RES minimum of 4
+    And the drawn phase retains the rounds warning
+
+  Scenario: Drawing three rounds of a four-round class warns
+    Given a published NZ E-RES rulebook for prescribed drawing
+    And a prescribed-draw competition with 8 registered competitors
+    When the contest director tries to draw 3 rounds of the preliminary phase
+    Then the draw succeeds with one warning that 3 rounds are below the E-RES minimum of 4
+    And the drawn phase retains the rounds warning

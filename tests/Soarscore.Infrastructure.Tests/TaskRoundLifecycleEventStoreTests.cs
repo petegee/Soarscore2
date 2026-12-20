@@ -399,6 +399,39 @@ public abstract class TaskRoundLifecycleEventStoreTests<TFixture>(TFixture fixtu
         again.IsFailure.Should().BeTrue();
         again.Code.Should().Be("finalise.alreadyFinalised");
     }
+
+    // ---- 5. A below-minimum finalisation persists its reason and unmet minima --
+
+    [Fact]
+    public async Task Finalising_below_the_minimum_with_a_reason_persists_the_reason_and_the_unmet_minimum_through_the_real_store()
+    {
+        var (competitionId, _) = await DrawnCompetitionAsync(fixture, "Below Minimum", "belowmin", 3);
+        await AcceptDrawAsync(fixture, competitionId);
+
+        var rounds = (await LoadAsync(fixture, competitionId)).Phases.Single().Rounds;
+        var completeHandler = new CompleteTaskRoundHandler(fixture.EventStore, TimeProvider.System, TestActor.CurrentUser);
+        foreach (var round in rounds)
+        {
+            var group = round.TaskRounds.Single().Groups.Single();
+            foreach (var i in Enumerable.Range(0, group.CompetitorRefs.Length))
+            {
+                await OpenAndCaptureFlightAsync(fixture, competitionId, round.Ordinal, group.Id, group.CompetitorRefs[i], 350m + i * 50m);
+            }
+
+            var completed = await completeHandler.HandleAsync(new CompleteTaskRound(competitionId, 0, round.Ordinal, 1), Ct);
+            completed.IsSuccess.Should().BeTrue($"{completed.Code}: {completed.Message}");
+        }
+
+        var finalised = await new FinaliseCompetitionHandler(fixture.EventStore, fixture.EntryQuery, TimeProvider.System, TestActor.CurrentUser)
+            .HandleAsync(new FinaliseCompetition(competitionId, "CD Jane", "Rain stopped play after round 3"), Ct);
+        finalised.IsSuccess.Should().BeTrue($"{finalised.Code}: {finalised.Message}");
+
+        var finalisation = (await LoadAsync(fixture, competitionId)).Finalisations.Should().ContainSingle().Subject;
+        finalisation.BelowMinimumReason.Should().Be("Rain stopped play after round 3");
+        finalisation.UnmetMinima.Should().ContainSingle().Which.Should().BeEquivalentTo(
+            new UnmetMinimum { PhaseOrdinal = 0, Minimum = ValidityMinimum.MinRounds, Required = F5JMinRounds, Achieved = 3 });
+        (await ReadModelStateAsync(fixture, competitionId)).Should().Be("finalised");
+    }
 }
 
 [Trait("Category", "Storage")]

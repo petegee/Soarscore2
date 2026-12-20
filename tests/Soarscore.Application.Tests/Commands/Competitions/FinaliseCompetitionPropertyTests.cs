@@ -97,7 +97,7 @@ public class FinaliseCompetitionPropertyTests
         Score = [.. MetricNames.Select<string, ScoreTerm>(n => new RateTerm { MetricRef = n, Rate = 1 })],
     };
 
-    private static ClassDefinition MakeClassDefinition() => new()
+    private static ClassDefinition MakeClassDefinition(int minRounds) => new()
     {
         Name = "Synthetic",
         Version = "1.0",
@@ -112,7 +112,7 @@ public class FinaliseCompetitionPropertyTests
             {
                 Ordinal = 1,
                 Type = PhaseType.Preliminary,
-                Validity = new ValidityRule { MinRounds = 1 },
+                Validity = new ValidityRule { MinRounds = minRounds },
                 Tasks = [MakeTask()],
             },
         ],
@@ -120,10 +120,10 @@ public class FinaliseCompetitionPropertyTests
 
     /// <summary>Builds the competition and entries through the real decide functions and a fake store,
     /// returning the folded aggregates for independent re-derivation.</summary>
-    private static (CompetitionId Id, Competition Competition, Dictionary<EntryId, Entry> Entries) Seed(
-        FakeEventStore store, FakeEntryQuery entryQuery, int fieldSize, int rounds)
+    internal static (CompetitionId Id, Competition Competition, Dictionary<EntryId, Entry> Entries) Seed(
+        FakeEventStore store, FakeEntryQuery entryQuery, int fieldSize, int rounds, int minRounds = 1, int? roundsToComplete = null)
     {
-        var classDefinition = MakeClassDefinition();
+        var classDefinition = MakeClassDefinition(minRounds);
         var adoptedRules = new AdoptedRules
         {
             Definition = classDefinition,
@@ -199,7 +199,7 @@ public class FinaliseCompetitionPropertyTests
 
         // Every round completed — the CD's assertion that the scores are in,
         // which is what lets the validity gate (MinRounds 1) pass.
-        foreach (var round in competition.Phases[0].Rounds)
+        foreach (var round in competition.Phases[0].Rounds.Take(roundsToComplete ?? rounds))
         {
             var completed = competition.CompleteTaskRound(0, round.Ordinal, 1, Now);
             completed.IsSuccess.Should().BeTrue();

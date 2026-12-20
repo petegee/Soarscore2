@@ -850,6 +850,52 @@ public sealed class ResolvingATieBreakSteps
                 "the third flight was mistyped", "the contest director"));
     }
 
+    [Given("^the CD closes rounds 1 to 3$")]
+    [When("^the CD closes rounds 1 to 3$")]
+    public async Task WhenTheCdClosesRounds1To3()
+    {
+        foreach (var roundOrdinal in Enumerable.Range(1, 3))
+        {
+            await ApiClient.PostCommandAsync<CompetitionId>(
+                Client, "/complete-task-round", new CompleteTaskRound(this.competitionId, 0, roundOrdinal, 1));
+        }
+    }
+
+    [When(@"^the CD finalises the competition because ""(.*)""$")]
+    [When(@"^the CD finalises the competition again because ""(.*)""$")]
+    public async Task WhenTheCdFinalisesBecause(string reason) =>
+        await ApiClient.PostCommandAsync<CompetitionId>(
+            Client, "/finalise-competition", new FinaliseCompetition(this.competitionId, "CD Jane", reason));
+
+    [When("^the CD tries to finalise the competition again without a reason$")]
+    public async Task WhenTheCdTriesToFinaliseAgainWithoutAReason() =>
+        this.refusedOutcome = await ApiClient.PostCommandRawAsync(
+            Client, "/finalise-competition", new FinaliseCompetition(this.competitionId, "CD Jane"));
+
+    [Then("^the re-finalisation is refused because the class requires more rounds flown to a result$")]
+    public async Task ThenTheReFinalisationIsRefused()
+    {
+        this.refusedOutcome.Should().NotBeNull();
+        this.refusedOutcome!.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        var problem = await this.refusedOutcome.Content.ReadFromJsonAsync<ProblemDetails>(ApiClient.Options, cancellationToken: Xunit.TestContext.Current.CancellationToken);
+        problem.Should().NotBeNull();
+        problem.Title.Should().Be("finalise.notEnoughRounds");
+    }
+
+    [Then(@"^finalisation revision (\d+) is on record with the reason ""(.*)"" and 3 of the 4 required rounds flown$")]
+    public async Task ThenRevisionIsOnRecordWithTheReason(int revision, string reason)
+    {
+        var view = await ApiClient.GetAsync<CompetitionView>(Client, new Uri($"/competition?id={this.competitionId.Value}", UriKind.RelativeOrAbsolute));
+        var finalisation = view.Competition.Finalisations.Last();
+
+        finalisation.Revision.Should().Be(revision);
+        finalisation.BelowMinimumReason.Should().Be(reason);
+        var unmet = finalisation.UnmetMinima.Should().ContainSingle().Subject;
+        unmet.Minimum.Should().Be(ValidityMinimum.MinRounds);
+        unmet.Required.Should().Be(4m);
+        unmet.Achieved.Should().Be(3);
+    }
+
     [When("^the CD finalises the competition again$")]
     public async Task WhenTheCdFinalisesTheCompetitionAgain()
     {

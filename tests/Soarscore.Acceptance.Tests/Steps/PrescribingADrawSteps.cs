@@ -124,6 +124,34 @@ public sealed class PrescribingADrawSteps
             Client, "/prescribe-draw", new PrescribeDraw(this.competitionId, [new PrescribedRound(null, [], taskRounds)], CdName));
     }
 
+    [When(@"^the contest director tries to draw (\d+) rounds of the preliminary phase$")]
+    public async Task WhenTheContestDirectorTriesToDrawRounds(int rounds) =>
+        this.rawResponse = await ApiClient.PostCommandRawAsync(
+            Client, "/draw-phase", new DrawPhase(this.competitionId, rounds));
+
+    // NZ.7.9(f)(i): at least 4 rounds for the contest to be official; fewer is advised, never refused.
+    [Then(@"^the (prescription|draw) succeeds with one warning that (\d+) rounds are below the E-RES minimum of (\d+)$")]
+    public async Task ThenTheRoundCountWarns(string verb, int rounds, int minimum)
+    {
+        this.rawResponse!.StatusCode.Should().Be(HttpStatusCode.OK, "fewer rounds than the minimum warns, it is never refused");
+        using var document = System.Text.Json.JsonDocument.Parse(
+            await this.rawResponse.Content.ReadAsStringAsync(Xunit.TestContext.Current.CancellationToken));
+        document.RootElement.TryGetProperty("warnings", out var warningsElement).Should().BeTrue();
+        var warnings = System.Text.Json.JsonSerializer.Deserialize<IReadOnlyList<Advisory>>(warningsElement.GetRawText(), ApiClient.Options)!;
+        var warning = warnings.Should().ContainSingle().Subject;
+        warning.Code.Should().Be(verb == "draw" ? "drawPhase.roundsBelowClassMinimum" : "prescribeDraw.roundsBelowClassMinimum");
+        warning.Message.Should().Contain($"{rounds}");
+        warning.Message.Should().Contain($"{minimum}");
+    }
+
+    [Then("^the drawn phase retains the rounds warning$")]
+    public async Task ThenTheDrawnPhaseRetainsTheRoundsWarning()
+    {
+        var phase = await CompetitionPhaseAsync();
+        phase.Warnings.Should().ContainSingle().Which.Code.Should().EndWith(".roundsBelowClassMinimum");
+        phase.Rounds.Should().HaveCount(3);
+    }
+
     [Then("^the F3B prescription succeeds with one below-minimum warning naming Speed group 1 of 4 pilots$")]
     public async Task ThenTheF3BPrescriptionSucceedsWithOneBelowMinimumWarning()
     {
