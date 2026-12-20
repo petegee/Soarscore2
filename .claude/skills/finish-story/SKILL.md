@@ -44,8 +44,12 @@ the checks below in parallel phases and prints one pass/fail table:
 - Full track: `build/test-lock.sh check`
 
 Once it passes, run `build/check-complexity.sh --update-baseline` and
-`build/check-duplication.sh --update-baseline` and commit the lowered
-baselines, so gains lock in.
+`build/check-duplication.sh --update-baseline` and commit the lowered baselines,
+so gains lock in. Mutation testing is not part of finishing a story: it runs
+nightly (`.github/workflows/mutation-nightly.yml`), and a regression opens an
+issue. A story that kills mutation survivors runs
+`build/check-mutation.sh --files <its files>` and then `--update-baseline`, and
+commits the lowered `build/mutation-baseline.json`.
 
 A story touching the API, auth, an endpoint, a store adapter or configuration
 also records "security checklist applied" (the code-reviewer's Security section).

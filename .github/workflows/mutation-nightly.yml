@@ -1,0 +1,73 @@
+name: Mutation testing (nightly)
+
+# Plants small faults in every Domain and Application file and checks that the
+# tests notice. A file that got worse, or a run that fails, opens or updates one issue.
+on:
+  schedule:
+    - cron: '0 14 * * *'   # 03:00 NZDT
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: mutation-nightly
+  cancel-in-progress: false
+
+jobs:
+  mutation:
+    name: Domain and Application
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Mutation gate
+        shell: bash
+        timeout-minutes: 335
+        env:
+          SOARSCORE_MUTATION_TIMEOUT: '9000'
+        run: build/check-mutation.sh --all 2>&1 | grep --line-buffered -v '^  … ' | tee mutation.log
+
+      - name: Keep the reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: mutation-reports
+          path: |
+            MutatoOutput/**/mutation-report.html
+            MutatoOutput/**/mutation-report.json
+            mutation.log
+
+      - name: Open or update the regression issue
+        if: failure() || cancelled()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          title="Mutation testing: files got worse"
+          run_url="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+          { echo "The nightly mutation run on \`${GITHUB_SHA::8}\` failed or was cancelled; if files are listed, they have more unkilled mutants than \`build/mutation-baseline.json\`. Run: ${run_url}"
+            echo "For each file: kill the mutants with a test, or list them with a reason in \`build/mutation-accepted.json\`. Then run \`build/check-mutation.sh --files <file>\` and, if the file improved or is new, \`build/check-mutation.sh --update-baseline\`; to keep a rise on purpose, \`--accept-regression <file>\`."
+            echo; echo '```'
+            { sed -n '/^--- result after the repeat run ---$/,$p' mutation.log | grep -q . && sed -n '/^--- result after the repeat run ---$/,$p' mutation.log || cat mutation.log; } \
+              | grep -E '^(WORSE|UNMEASURED|Mutato failed|No report)|surviving, uncovered|^  src/[^ ]+:[0-9]+  ' | head -200
+            echo '```'; } > issue.md
+          number="$(gh issue list --state open --search "in:title \"$title\"" --json number --jq '.[0].number // empty')"
+          if [ -n "$number" ]; then gh issue edit "$number" --body-file issue.md
+          else gh issue create --title "$title" --body-file issue.md; fi
+
+      - name: Close the regression issue once the gate passes
+        if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          number="$(gh issue list --state open --search 'in:title "Mutation testing: files got worse"' --json number --jq '.[0].number // empty')"
+          if [ -n "$number" ]; then gh issue close "$number" --comment "The nightly run passed: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"; fi

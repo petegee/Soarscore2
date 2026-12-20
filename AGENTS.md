@@ -73,7 +73,8 @@ code decision. Backing: [NFR-1](docs/non-functional-requirements.md#nfr-1--one-c
   (NZMAA — a separate rulebook, refs written `NZ.7.4(d)(iii)`; the FAI
   cross-class invariants do not hold for it — `fai-rules` lists how).
 - `kanban/` — the work board (see below). `build/` — shared assembly
-  attributes, the inspection, complexity and duplication gates, the board and
+  attributes, the inspection, complexity, duplication and nightly mutation gates
+  (`build/check-mutation.sh`, Mutato pinned in `dotnet-tools.json`), the board and
   test-lock scripts, git hooks.
 
 ## Key constraints
