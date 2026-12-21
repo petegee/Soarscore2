@@ -1316,18 +1316,6 @@
         "reason": "path is never surfaced: decide results carry only the code and message"
       },
       {
-        "mutator": "Comparison",
-        "original": "tasks.Count > 1",
-        "replacement": "tasks.Count >= 1",
-        "reason": "free-text message wording; clients match on the failure code, not the message"
-      },
-      {
-        "mutator": "Comparison",
-        "original": "tasks.Count > 1",
-        "replacement": "tasks.Count <= 1",
-        "reason": "free-text message wording; clients match on the failure code, not the message"
-      },
-      {
         "mutator": "String",
         "original": "\"s\"",
         "replacement": "\"\"",
@@ -1337,30 +1325,6 @@
         "mutator": "String",
         "original": "\"\"",
         "replacement": "\"Mutato mutato mutato!\"",
-        "reason": "free-text message wording; clients match on the failure code, not the message"
-      },
-      {
-        "mutator": "Comparison",
-        "original": "tasks.Count > 1",
-        "replacement": "tasks.Count >= 1",
-        "reason": "free-text message wording; clients match on the failure code, not the message"
-      },
-      {
-        "mutator": "Comparison",
-        "original": "tasks.Count > 1",
-        "replacement": "tasks.Count <= 1",
-        "reason": "free-text message wording; clients match on the failure code, not the message"
-      },
-      {
-        "mutator": "String",
-        "original": "\"\"",
-        "replacement": "\"Mutato mutato mutato!\"",
-        "reason": "free-text message wording; clients match on the failure code, not the message"
-      },
-      {
-        "mutator": "String",
-        "original": "\"es\"",
-        "replacement": "\"\"",
         "reason": "free-text message wording; clients match on the failure code, not the message"
       },
       {

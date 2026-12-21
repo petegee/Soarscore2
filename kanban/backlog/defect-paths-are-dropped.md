@@ -1,6 +1,6 @@
 # Story — Surface or remove the dead `Defect` paths
 
-**Raised:** 2026-12-21 (found closing `kanban/in-progress/test-gaps.md`)
+**Raised:** 2026-12-21 (found closing `kanban/completed/test-gaps.md`)
 
 ## What
 Every decide function builds a `Defect(code, "$.path", message)`, and the handler then calls `Result.Failure(defect.Code, defect.Message)`, which drops the path. The `"$.name"`-style strings are therefore dead data: no client sees them and no test can observe them. The mutation gate accepts about 90 path-string mutants for this reason. Decide whether a refusal should carry its path to the client (a behaviour change, so a full-track story) or whether `Defect` should lose the field.

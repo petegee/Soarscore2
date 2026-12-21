@@ -727,7 +727,7 @@ WI-11).
 ## Mutation testing
 
 - **Verdicts that flip under load are not survivors, and a string mutant is killed only when a client matches on it.** **Decided 2026-12-21**
-  (`kanban/in-progress/test-gaps.md`). Heavy property tests time out under a full run, so
+  (`kanban/completed/test-gaps.md`). Heavy property tests time out under a full run, so
   some verdicts flip; the gate re-runs a worse file alone before failing it, and a mutant
   is never accepted just because it flipped. A free-text message is accepted with a
   reason when its failure code is asserted; codes and rule-bearing messages are killed.

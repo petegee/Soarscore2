@@ -21,8 +21,18 @@ public class ResultEqualityTests
         left.Equals((object)right).Should().BeFalse();
         (left == right).Should().BeFalse();
         (left != right).Should().BeTrue();
-        left.GetHashCode().Should().NotBe(right.GetHashCode());
     }
+
+    [Fact]
+    public void Results_differing_only_in_value_or_only_in_message_do_not_all_share_one_hash_code()
+    {
+        HashesOf(Result<int>.Success(1), Result<int>.Success(2), Result<int>.Success(3)).Should().HaveCountGreaterThan(1);
+        HashesOf(Failed("x", "m1"), Failed("x", "m2"), Failed("x", "m3")).Should().HaveCountGreaterThan(1);
+        HashesOf(Failed("c1"), Failed("c2"), Failed("c3")).Should().HaveCountGreaterThan(1);
+    }
+
+    private static int[] HashesOf(params Result<int>[] results) =>
+        [.. results.Select(r => r.GetHashCode()).Distinct()];
 
     [Fact]
     public void Identical_successes_are_equal_in_every_comparison_form()
