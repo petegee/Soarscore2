@@ -5,6 +5,7 @@ using System.Collections.Immutable;
 using AwesomeAssertions;
 using Soarscore.Application.Commands.Entries;
 using Soarscore.Application.Queries.Entries;
+using Soarscore.Application.Tests.Common;
 using Soarscore.Application.Tests.Common.Entries;
 using Soarscore.Domain.Competitions;
 using Soarscore.Domain.Entries;
@@ -435,5 +436,17 @@ public class OpenEntryHandlerTests
 
         result.IsFailure.Should().BeTrue();
         result.Code.Should().Be("openEntry.reasonRequired");
+    }
+
+    [Fact]
+    public async Task Opening_an_entry_surfaces_a_refused_append()
+    {
+        var (store, competitionId, competitors, groupRef) = SeedDrawnCompetition();
+        var handler = new OpenEntryHandler(new AppendFailingEventStore(store), new FakeEntryQuery(), new FakeClock(Now), TestActor.CurrentUser);
+
+        var result = await handler.HandleAsync(
+            new OpenEntry(competitionId, 0, 1, 1, groupRef, competitors[0]), TestContext.Current.CancellationToken);
+
+        (result.IsFailure, result.Code).Should().Be((true, AppendFailingEventStore.DefaultCode));
     }
 }

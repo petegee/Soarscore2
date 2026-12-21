@@ -161,4 +161,79 @@ public class DrawAndDeclarationHandlerTests
 
         (result.IsFailure, result.Code).Should().Be((true, AppendFailingEventStore.DefaultCode));
     }
+
+    [Fact]
+    public async Task Declaring_instruments_surfaces_a_refused_append()
+    {
+        var seed = await SeedAsync();
+        var handler = new DeclareInstrumentsHandler(new AppendFailingEventStore(seed.Store), new FakeClock(Now), TestActor.CurrentUser);
+
+        var result = await handler.HandleAsync(new DeclareInstruments(seed.Id, [], "CD Jane"), Ct);
+
+        (result.IsFailure, result.Code).Should().Be((true, AppendFailingEventStore.DefaultCode));
+    }
+
+    [Fact]
+    public async Task Accepting_a_drawn_phase_appends_DrawAccepted_and_a_refused_append_surfaces_the_stores_code()
+    {
+        var seed = await SeedAsync();
+        await DrawAsync(seed);
+        var before = StreamLength(seed);
+
+        var refused = await new AcceptDrawHandler(new AppendFailingEventStore(seed.Store), new FakeClock(Now), TestActor.CurrentUser)
+            .HandleAsync(new AcceptDraw(seed.Id), Ct);
+        (refused.IsFailure, refused.Code, StreamLength(seed)).Should().Be((true, AppendFailingEventStore.DefaultCode, before));
+
+        var accepted = await new AcceptDrawHandler(seed.Store, new FakeClock(Now), TestActor.CurrentUser)
+            .HandleAsync(new AcceptDraw(seed.Id), Ct);
+        (accepted.IsSuccess, accepted.Value).Should().Be((true, seed.Id));
+        seed.Store.Streams[seed.Id.Value][^1].Should().BeOfType<DrawAccepted>();
+    }
+
+    [Fact]
+    public async Task Configuring_the_back_to_back_policy_appends_the_choice_and_a_refused_append_surfaces_the_stores_code()
+    {
+        var seed = await SeedAsync();
+        var before = StreamLength(seed);
+
+        var refused = await new ConfigureBackToBackPolicyHandler(new AppendFailingEventStore(seed.Store), new FakeClock(Now), TestActor.CurrentUser)
+            .HandleAsync(new ConfigureBackToBackPolicy(seed.Id, true, "CD Jane"), Ct);
+        (refused.IsFailure, refused.Code, StreamLength(seed)).Should().Be((true, AppendFailingEventStore.DefaultCode, before));
+
+        var configured = await new ConfigureBackToBackPolicyHandler(seed.Store, new FakeClock(Now), TestActor.CurrentUser)
+            .HandleAsync(new ConfigureBackToBackPolicy(seed.Id, true, "CD Jane"), Ct);
+        (configured.IsSuccess, StreamLength(seed)).Should().Be((true, before + 1));
+    }
+
+    [Fact]
+    public async Task The_task_round_lifecycle_handlers_append_their_event_and_surface_a_refused_append()
+    {
+        var seed = await SeedAsync();
+        await DrawAsync(seed);
+        var before = StreamLength(seed);
+        var failing = new AppendFailingEventStore(seed.Store);
+        var clock = new FakeClock(Now);
+
+        var refusals = new[]
+        {
+            await new CompleteTaskRoundHandler(failing, clock, TestActor.CurrentUser).HandleAsync(new CompleteTaskRound(seed.Id, 0, 1, 1), Ct),
+            await new AnnulTaskRoundHandler(failing, clock, TestActor.CurrentUser).HandleAsync(new AnnulTaskRound(seed.Id, 0, 1, 1, "wind"), Ct),
+        };
+        refusals.Select(r => (r.IsFailure, r.Code)).Should().AllBeEquivalentTo((true, AppendFailingEventStore.DefaultCode));
+        StreamLength(seed).Should().Be(before);
+
+        (await new CompleteTaskRoundHandler(seed.Store, clock, TestActor.CurrentUser).HandleAsync(new CompleteTaskRound(seed.Id, 0, 1, 1), Ct))
+            .IsSuccess.Should().BeTrue();
+        seed.Store.Streams[seed.Id.Value][^1].Should().BeOfType<TaskRoundCompleted>();
+
+        var reopenRefused = await new ReopenTaskRoundHandler(failing, clock, TestActor.CurrentUser).HandleAsync(new ReopenTaskRound(seed.Id, 0, 1, 1, "late score"), Ct);
+        (reopenRefused.IsFailure, reopenRefused.Code).Should().Be((true, AppendFailingEventStore.DefaultCode));
+        (await new ReopenTaskRoundHandler(seed.Store, clock, TestActor.CurrentUser).HandleAsync(new ReopenTaskRound(seed.Id, 0, 1, 1, "late score"), Ct))
+            .IsSuccess.Should().BeTrue();
+        seed.Store.Streams[seed.Id.Value][^1].Should().BeOfType<TaskRoundReopened>();
+
+        (await new AnnulTaskRoundHandler(seed.Store, clock, TestActor.CurrentUser).HandleAsync(new AnnulTaskRound(seed.Id, 0, 1, 1, "wind"), Ct))
+            .IsSuccess.Should().BeTrue();
+        seed.Store.Streams[seed.Id.Value][^1].Should().BeOfType<TaskRoundAnnulled>();
+    }
 }

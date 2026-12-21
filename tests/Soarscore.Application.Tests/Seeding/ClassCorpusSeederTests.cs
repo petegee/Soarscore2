@@ -128,6 +128,17 @@ public class ClassCorpusSeederTests
             "the tapes subdirectory is test-fixture territory, never deployment data; if it were enumerated the garbage file would have thrown");
     }
 
+    [Fact]
+    public async Task A_top_level_file_that_is_not_json_is_left_alone()
+    {
+        var (dispatcher, _) = BuildDispatcher();
+        var directory = TemporaryCorpus(("a-class.json", CorpusFile("20-f3b")), ("notes.txt", "{ not json"));
+
+        var report = await ClassCorpusSeeder.SeedAsync(dispatcher, directory, TestContext.Current.CancellationToken);
+
+        report.Published.Select(entry => entry.FileName).Should().Equal("a-class.json");
+    }
+
     // -------------------------------------------------------------- plumbing
 
     private static (IDispatcher Dispatcher, FakeEventStore EventStore) BuildDispatcher()

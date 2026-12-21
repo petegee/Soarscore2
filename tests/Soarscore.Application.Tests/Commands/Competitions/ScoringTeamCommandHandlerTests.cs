@@ -3,6 +3,7 @@
 
 using AwesomeAssertions;
 using Soarscore.Application.Commands.Competitions;
+using Soarscore.Application.Tests.Common;
 using Soarscore.Application.Tests.Common.Competitions;
 using Soarscore.Domain.Competitions;
 using Soarscore.Domain.People;
@@ -325,5 +326,56 @@ public class ScoringTeamCommandHandlerTests
 
         result.IsFailure.Should().BeTrue();
         result.Code.Should().Be("competition.notFound");
+    }
+
+    // ------------------------------------------------------------- refused appends
+
+    private static void ShouldBeRefused<T>(Domain.Result<T> result) =>
+        (result.IsFailure, result.Code).Should().Be((true, AppendFailingEventStore.DefaultCode));
+
+    [Fact]
+    public async Task Defining_a_scoring_team_surfaces_a_refused_append()
+    {
+        var (store, competitionId) = SeedCompetition();
+        var handler = new DefineScoringTeamHandler(new AppendFailingEventStore(store), new FakeClock(Now), TestActor.CurrentUser);
+
+        ShouldBeRefused(await handler.HandleAsync(new DefineScoringTeam(competitionId, "Hawks"), TestContext.Current.CancellationToken));
+    }
+
+    [Fact]
+    public async Task Assigning_a_scoring_team_membership_surfaces_a_refused_append()
+    {
+        var (store, competitionId) = SeedCompetition();
+        var competitorId = SeedRegisteredCompetitor(store, competitionId, 1);
+        var teamId = await SeedScoringTeam(store, competitionId, "Hawks");
+        var handler = new AssignScoringTeamMembershipHandler(new AppendFailingEventStore(store), new FakeClock(Now), TestActor.CurrentUser);
+
+        ShouldBeRefused(await handler.HandleAsync(
+            new AssignScoringTeamMembership(competitionId, competitorId, teamId, true), TestContext.Current.CancellationToken));
+    }
+
+    [Fact]
+    public async Task Clearing_a_scoring_team_membership_surfaces_a_refused_append()
+    {
+        var (store, competitionId) = SeedCompetition();
+        var competitorId = SeedRegisteredCompetitor(store, competitionId, 1);
+        var teamId = await SeedScoringTeam(store, competitionId, "Hawks");
+        (await new AssignScoringTeamMembershipHandler(store, new FakeClock(Now), TestActor.CurrentUser).HandleAsync(
+            new AssignScoringTeamMembership(competitionId, competitorId, teamId, true), TestContext.Current.CancellationToken))
+            .IsSuccess.Should().BeTrue();
+        var handler = new ClearScoringTeamMembershipHandler(new AppendFailingEventStore(store), new FakeClock(Now), TestActor.CurrentUser);
+
+        ShouldBeRefused(await handler.HandleAsync(
+            new ClearScoringTeamMembership(competitionId, competitorId), TestContext.Current.CancellationToken));
+    }
+
+    [Fact]
+    public async Task Configuring_team_classification_surfaces_a_refused_append()
+    {
+        var (store, competitionId) = SeedCompetition();
+        var handler = new ConfigureTeamClassificationHandler(new AppendFailingEventStore(store), new FakeClock(Now), TestActor.CurrentUser);
+
+        ShouldBeRefused(await handler.HandleAsync(
+            new ConfigureTeamClassification(competitionId, Enabled: true, By: "CD"), TestContext.Current.CancellationToken));
     }
 }

@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using System.Reflection;
 using AwesomeAssertions;
 using Soarscore.Domain.Competitions;
 using Xunit;
@@ -34,4 +35,54 @@ public class RoundSearchStepLimitTests
         meetings.Max().Should().BeLessThanOrEqualTo(3);
         meetings.Sum(count => count - 1).Should().BeLessThanOrEqualTo(275);
     }
+
+    // Remembered dead ends keep this proof inside the limit; searching them again would run out.
+    [Fact]
+    public void A_21_pilot_12_round_draw_in_groups_of_3_finishes_every_round_inside_the_step_limit()
+    {
+        ImmutableArray<CompetitorId> field = [.. Enumerable.Range(0, 21).Select(_ => CompetitorId.New())];
+
+        var drawn = PhaseDraw.DrawPartitions(field, [.. Enumerable.Repeat(3, 12)], [], false, DummySetting.Off);
+
+        drawn.ExhaustedRounds.Should().Be(0);
+        drawn.Partitions.Should().HaveCount(12);
+        drawn.Partitions.Should().AllSatisfy(round =>
+            round.SelectMany(group => group).Should().BeEquivalentTo(field));
+    }
+
+    [Fact]
+    public void Dead_end_keys_are_equal_only_when_group_budget_and_every_pilot_word_match()
+    {
+        var comparer = DeadEndComparer();
+        var key = Key(1, 2, 3, 4);
+
+        comparer.Equals(key, Key(1, 2, 3, 4)).Should().BeTrue();
+        comparer.Equals(key, Key(1, 3, 3, 4)).Should().BeFalse();
+        comparer.Equals(key, Key(2, 2, 3, 4)).Should().BeFalse();
+        comparer.Equals(key, Key(2, 3, 3, 4)).Should().BeFalse();
+        comparer.Equals(key, Key(1, 2, 3, 5)).Should().BeFalse();
+        comparer.Equals(Key(1, 2, 3), Key(2, 3, 3)).Should().BeFalse();
+        comparer.Equals(Key(1, 2, 3), Key(1, 2, 4)).Should().BeFalse();
+    }
+
+    [Fact]
+    public void Dead_end_keys_that_differ_in_group_budget_or_any_pilot_word_hash_apart()
+    {
+        var comparer = DeadEndComparer();
+        var key = Key(1, 2, 3, 4);
+
+        comparer.GetHashCode(key).Should().Be(comparer.GetHashCode(Key(1, 2, 3, 4)));
+        comparer.GetHashCode(key).Should().NotBe(0);
+        comparer.GetHashCode(key).Should().NotBe(comparer.GetHashCode(Key(2, 2, 3, 4)));
+        comparer.GetHashCode(key).Should().NotBe(comparer.GetHashCode(Key(1, 3, 3, 4)));
+        comparer.GetHashCode(key).Should().NotBe(comparer.GetHashCode(Key(1, 2, 5, 4)));
+        comparer.GetHashCode(key).Should().NotBe(comparer.GetHashCode(Key(1, 2, 3, 5)));
+    }
+
+    private static (int Group, int Budget, ulong[] Pilots) Key(int group, int budget, params ulong[] pilots) =>
+        (group, budget, pilots);
+
+    private static IEqualityComparer<(int Group, int Budget, ulong[] Pilots)> DeadEndComparer() =>
+        (IEqualityComparer<(int Group, int Budget, ulong[] Pilots)>)Activator.CreateInstance(
+            typeof(RoundSearch).GetNestedType("DeadEndComparer", BindingFlags.NonPublic)!, nonPublic: true)!;
 }

@@ -3,6 +3,7 @@
 
 using AwesomeAssertions;
 using Soarscore.Application.Commands.Competitions;
+using Soarscore.Application.Tests.Common;
 using Soarscore.Application.Tests.Common.CompetitionClasses;
 using Soarscore.Domain.Competitions;
 using Soarscore.Domain.People;
@@ -299,5 +300,46 @@ public class ProtectionGroupCommandHandlerTests
 
         result.IsFailure.Should().BeTrue();
         result.Code.Should().Be("removeProtectionMember.drawExists");
+    }
+
+    // ------------------------------------------------------ refused appends
+
+    private static void ShouldBeRefused<T>(Domain.Result<T> result) =>
+        (result.IsFailure, result.Code).Should().Be((true, AppendFailingEventStore.DefaultCode));
+
+    [Fact]
+    public async Task Defining_a_protection_group_surfaces_a_refused_append()
+    {
+        var (store, competitionId) = SeedCompetition();
+        var handler = new DefineProtectionGroupHandler(new AppendFailingEventStore(store), new FakeClock(Now), TestActor.CurrentUser);
+
+        ShouldBeRefused(await handler.HandleAsync(new DefineProtectionGroup(competitionId, "Helpers"), TestContext.Current.CancellationToken));
+    }
+
+    [Fact]
+    public async Task Adding_a_protection_group_member_surfaces_a_refused_append()
+    {
+        var (store, competitionId) = SeedCompetition();
+        var competitorId = SeedRegisteredCompetitor(store, competitionId);
+        var groupId = await SeedProtectionGroup(store, competitionId, "Helpers");
+        var handler = new AddProtectionGroupMemberHandler(new AppendFailingEventStore(store), new FakeClock(Now), TestActor.CurrentUser);
+
+        ShouldBeRefused(await handler.HandleAsync(
+            new AddProtectionGroupMember(competitionId, competitorId, groupId), TestContext.Current.CancellationToken));
+    }
+
+    [Fact]
+    public async Task Removing_a_protection_group_member_surfaces_a_refused_append()
+    {
+        var (store, competitionId) = SeedCompetition();
+        var competitorId = SeedRegisteredCompetitor(store, competitionId);
+        var groupId = await SeedProtectionGroup(store, competitionId, "Helpers");
+        (await new AddProtectionGroupMemberHandler(store, new FakeClock(Now), TestActor.CurrentUser).HandleAsync(
+            new AddProtectionGroupMember(competitionId, competitorId, groupId), TestContext.Current.CancellationToken))
+            .IsSuccess.Should().BeTrue();
+        var handler = new RemoveProtectionGroupMemberHandler(new AppendFailingEventStore(store), new FakeClock(Now), TestActor.CurrentUser);
+
+        ShouldBeRefused(await handler.HandleAsync(
+            new RemoveProtectionGroupMember(competitionId, competitorId, groupId), TestContext.Current.CancellationToken));
     }
 }

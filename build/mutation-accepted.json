@@ -644,36 +644,6 @@
         "original": "currentMax + 2 - lowestCeiling",
         "replacement": "currentMax + 2 + lowestCeiling",
         "reason": "equivalent: the ceiling currentMax + 1 admits every partition, so no larger ceiling admits one it refused"
-      },
-      {
-        "mutator": "Logical",
-        "original": "x.Group == y.Group && x.Budget == y.Budget",
-        "replacement": "x.Group == y.Group || x.Budget == y.Budget",
-        "reason": "equivalent: the set calls Equals only for keys with the same hash code, which already covers group, budget and every pilot word"
-      },
-      {
-        "mutator": "Logical",
-        "original": "x.Group == y.Group && x.Budget == y.Budget && x.Pilots.AsSpan().SequenceEqual(y.Pilots)",
-        "replacement": "x.Group == y.Group && x.Budget == y.Budget || x.Pilots.AsSpan().SequenceEqual(y.Pilots)",
-        "reason": "equivalent: the set calls Equals only for keys with the same hash code, which already covers group, budget and every pilot word"
-      },
-      {
-        "mutator": "BlockRemoval",
-        "original": "hash.Add(obj.Group);",
-        "replacement": "/* removed */",
-        "reason": "equivalent: Equals still compares the group index, so leaving it out of the hash only adds collisions"
-      },
-      {
-        "mutator": "BlockRemoval",
-        "original": "hash.Add(word);",
-        "replacement": "/* removed */",
-        "reason": "equivalent: Equals still compares every pilot word, so leaving one out of the hash only adds collisions"
-      },
-      {
-        "mutator": "Return",
-        "original": "hash.ToHashCode()",
-        "replacement": "0",
-        "reason": "equivalent: Equals decides equality, so a constant hash code changes only lookup speed, never a result"
       }
     ],
     "src/Soarscore.Domain/Competitions/GroupCandidates.cs": [
@@ -2405,6 +2375,108 @@
         "original": "options.Converters.Add(new JsonStringEnumConverter());",
         "replacement": "/* removed */",
         "reason": "equivalent: the tape document has no enum member, so the enum converter never runs"
+      }
+    ],
+    "src/Soarscore.Domain/Scoring/PhaseAggregator.cs": [
+      {
+        "mutator": "Linq",
+        "original": "g.Sum(s => s.Score)",
+        "replacement": "g.Max(s => s.Score)",
+        "reason": "equivalent: the predicate is 'sum != 0 || g.Any()' and every group from GroupBy is non-empty, so it is true whatever the sum"
+      },
+      {
+        "mutator": "Equality",
+        "original": "g.Sum(s => s.Score) != 0",
+        "replacement": "g.Sum(s => s.Score) == 0",
+        "reason": "equivalent: the predicate is 'sum != 0 || g.Any()' and every group from GroupBy is non-empty, so it is true whatever the sum"
+      },
+      {
+        "mutator": "Linq",
+        "original": "allScores.Values .FirstOrDefault(s => s.RoundOrdinal == round.RoundOrdinal && s.TaskOrdinal == taskRound.TaskOrdinal && s.TaskCode == taskRound.TaskCode)",
+        "replacement": "allScores.Values .LastOrDefault(s => s.RoundOrdinal == round.RoundOrdinal && s.TaskOrdinal == taskRound.TaskOrdinal && s.TaskCode == taskRound.TaskCode)",
+        "reason": "equivalent: a competitor has one score per task-round, so at most one entry matches the round, task ordinal and code"
+      }
+    ],
+    "src/Soarscore.Application/Commands/CompetitionClasses/PublishClassDefinition.cs": [
+      {
+        "mutator": "String",
+        "original": "\"The definition exceeds one or more ingestion limits.\"",
+        "replacement": "\"\"",
+        "reason": "free-text message; clients match on the code, which a test asserts"
+      },
+      {
+        "mutator": "String",
+        "original": "\"The definition failed one or more adoption checks.\"",
+        "replacement": "\"\"",
+        "reason": "free-text message; clients match on the code, which a test asserts"
+      }
+    ],
+    "src/Soarscore.Application/Commands/Competitions/BindParameter.cs": [
+      {
+        "mutator": "String",
+        "original": "\"By is required \u2014 a self-declared CD name, not an authorisation claim.\"",
+        "replacement": "\"\"",
+        "reason": "free-text message; clients match on the code, which a test asserts"
+      },
+      {
+        "mutator": "Boolean",
+        "original": "false",
+        "replacement": "true",
+        "reason": "equivalent: the flag is read only for a round-scoped bind, which always assigns it first"
+      }
+    ],
+    "src/Soarscore.Application/Commands/Competitions/DeclareInstruments.cs": [
+      {
+        "mutator": "String",
+        "original": "\"By is required \u2014 a self-declared CD name, not an authorisation claim.\"",
+        "replacement": "\"\"",
+        "reason": "free-text message; clients match on the code, which a test asserts"
+      }
+    ],
+    "src/Soarscore.Application/Queries/People/FindPeople.cs": [
+      {
+        "mutator": "String",
+        "original": "\"Provide an email or a name to search by.\"",
+        "replacement": "\"\"",
+        "reason": "free-text message; clients match on the code, which a test asserts"
+      }
+    ],
+    "src/Soarscore.Application/Queries/PilotGroups/GetPilotGroup.cs": [
+      {
+        "mutator": "String",
+        "original": "\"This pilot group belongs to another organiser.\"",
+        "replacement": "\"\"",
+        "reason": "free-text message; clients match on the code, which a test asserts"
+      }
+    ],
+    "src/Soarscore.Application/Queries/Entries/GetTaskRoundEntries.cs": [
+      {
+        "mutator": "String",
+        "original": "\"its stream is empty\"",
+        "replacement": "\"\"",
+        "reason": "free-text defect detail; clients match on the defect code"
+      },
+      {
+        "mutator": "String",
+        "original": "\"The competition cannot place every Entry of this task-round; the stored data is inconsistent.\"",
+        "replacement": "\"\"",
+        "reason": "free-text message; clients match on the code, which a test asserts"
+      }
+    ],
+    "src/Soarscore.Application/Seeding/ClassCorpusSeeder.cs": [
+      {
+        "mutator": "String",
+        "original": "\"; \"",
+        "replacement": "\"\"",
+        "reason": "free-text separator inside a startup failure message"
+      }
+    ],
+    "src/Soarscore.Application/Queries/Competitions/PairwiseCoOccurrence.cs": [
+      {
+        "mutator": "Comparison",
+        "original": "a.Value.CompareTo(b.Value) <= 0",
+        "replacement": "a.Value.CompareTo(b.Value) < 0",
+        "reason": "equivalent: when the two ids are equal, swapping them gives the same pair"
       }
     ]
   }
