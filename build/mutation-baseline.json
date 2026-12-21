@@ -43,10 +43,10 @@
       "unkilled": 0
     },
     "src/Soarscore.Application/Commands/CompetitionClasses/ClassDefinitionIngestion.cs": {
-      "unkilled": 7
+      "unkilled": 0
     },
     "src/Soarscore.Application/Commands/CompetitionClasses/ClassDefinitionValidation.cs": {
-      "unkilled": 47
+      "unkilled": 0
     },
     "src/Soarscore.Application/Commands/CompetitionClasses/PublishClassDefinition.cs": {
       "unkilled": 2
@@ -76,10 +76,10 @@
       "unkilled": 1
     },
     "src/Soarscore.Application/Commands/Competitions/CorrectInstrumentDeclaration.cs": {
-      "unkilled": 3
+      "unkilled": 0
     },
     "src/Soarscore.Application/Commands/Competitions/CreateCompetition.cs": {
-      "unkilled": 3
+      "unkilled": 0
     },
     "src/Soarscore.Application/Commands/Competitions/DeclareInstruments.cs": {
       "unkilled": 2
@@ -97,7 +97,7 @@
       "unkilled": 2
     },
     "src/Soarscore.Application/Commands/Competitions/PrescribeDraw.cs": {
-      "unkilled": 4
+      "unkilled": 0
     },
     "src/Soarscore.Application/Commands/Competitions/ProtectScoringTeam.cs": {
       "unkilled": 0
@@ -118,7 +118,7 @@
       "unkilled": 0
     },
     "src/Soarscore.Application/Commands/Competitions/RejectDraw.cs": {
-      "unkilled": 7
+      "unkilled": 0
     },
     "src/Soarscore.Application/Commands/Competitions/RemoveProtectionGroupMember.cs": {
       "unkilled": 1
@@ -130,7 +130,7 @@
       "unkilled": 1
     },
     "src/Soarscore.Application/Commands/Entries/AmendMeasurement.cs": {
-      "unkilled": 4
+      "unkilled": 0
     },
     "src/Soarscore.Application/Commands/Entries/AnnulEntry.cs": {
       "unkilled": 0
@@ -139,7 +139,7 @@
       "unkilled": 0
     },
     "src/Soarscore.Application/Commands/Entries/OpenEntry.Guard.cs": {
-      "unkilled": 11
+      "unkilled": 0
     },
     "src/Soarscore.Application/Commands/Entries/OpenEntry.cs": {
       "unkilled": 1
@@ -154,43 +154,43 @@
       "unkilled": 5
     },
     "src/Soarscore.Application/Commands/People/BindIdentity.cs": {
-      "unkilled": 2
+      "unkilled": 0
     },
     "src/Soarscore.Application/Commands/People/ChangePersonClubAffiliation.cs": {
-      "unkilled": 1
+      "unkilled": 0
     },
     "src/Soarscore.Application/Commands/People/ChangePersonContactDetails.cs": {
-      "unkilled": 2
+      "unkilled": 0
     },
     "src/Soarscore.Application/Commands/People/GrantRole.cs": {
-      "unkilled": 1
+      "unkilled": 0
     },
     "src/Soarscore.Application/Commands/People/LinkSignIn.cs": {
-      "unkilled": 8
+      "unkilled": 0
     },
     "src/Soarscore.Application/Commands/People/RegisterPerson.cs": {
-      "unkilled": 1
+      "unkilled": 0
     },
     "src/Soarscore.Application/Commands/People/RenamePerson.cs": {
-      "unkilled": 1
+      "unkilled": 0
     },
     "src/Soarscore.Application/Commands/People/RevokeRole.cs": {
-      "unkilled": 2
+      "unkilled": 0
     },
     "src/Soarscore.Application/Commands/PilotGroups/AddPilotGroupMember.cs": {
-      "unkilled": 2
+      "unkilled": 0
     },
     "src/Soarscore.Application/Commands/PilotGroups/CreatePilotGroup.cs": {
-      "unkilled": 4
+      "unkilled": 0
     },
     "src/Soarscore.Application/Commands/PilotGroups/DeletePilotGroup.cs": {
-      "unkilled": 1
+      "unkilled": 0
     },
     "src/Soarscore.Application/Commands/PilotGroups/RemovePilotGroupMember.cs": {
-      "unkilled": 2
+      "unkilled": 0
     },
     "src/Soarscore.Application/Commands/PilotGroups/RenamePilotGroup.cs": {
-      "unkilled": 1
+      "unkilled": 0
     },
     "src/Soarscore.Application/Common/CompetitionClasses/ClassDefinitionStreamId.cs": {
       "unkilled": 1
@@ -292,16 +292,16 @@
       "unkilled": 0
     },
     "src/Soarscore.Application/Queries/Scoring/ScoreTaskRound.Groups.cs": {
-      "unkilled": 3
+      "unkilled": 0
     },
     "src/Soarscore.Application/Queries/Scoring/ScoreTaskRound.cs": {
-      "unkilled": 7
+      "unkilled": 0
     },
     "src/Soarscore.Application/Queries/Scoring/ScoreTeamStandings.cs": {
       "unkilled": 0
     },
     "src/Soarscore.Application/Queries/Scoring/TaskRoundRecording.cs": {
-      "unkilled": 2
+      "unkilled": 0
     },
     "src/Soarscore.Application/Queries/Tapes/GetTape.cs": {
       "unkilled": 0

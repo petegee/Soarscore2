@@ -2030,6 +2030,270 @@
         "replacement": "true",
         "reason": "equivalent: CeilingOf runs only after a duration term was found, so the flag is always set before it is read"
       }
+    ],
+    "src/Soarscore.Application/Commands/CompetitionClasses/ClassDefinitionValidation.cs": [
+      {
+        "mutator": "Arithmetic",
+        "original": "i - 1",
+        "replacement": "i + 1",
+        "reason": "message text only; the defect code and path are asserted and no client matches on the wording"
+      },
+      {
+        "mutator": "String",
+        "original": "\"An unbounded lookup row (upTo omitted) must be the last row.\"",
+        "replacement": "\"\"",
+        "reason": "message text only; the defect code and path are asserted and no client matches on the wording"
+      },
+      {
+        "mutator": "String",
+        "original": "\"Lookup rows must ascend strictly.\"",
+        "replacement": "\"\"",
+        "reason": "message text only; the defect code and path are asserted and no client matches on the wording"
+      },
+      {
+        "mutator": "String",
+        "original": "\"Drop policy gates must be strictly descending (whenResultsAtLeast).\"",
+        "replacement": "\"\"",
+        "reason": "message text only; the defect code and path are asserted and no client matches on the wording"
+      },
+      {
+        "mutator": "String",
+        "original": "\"A tie-break ladder containing undefinedRequiresRuling must contain only it.\"",
+        "replacement": "\"\"",
+        "reason": "message text only; the defect code and path are asserted and no client matches on the wording"
+      },
+      {
+        "mutator": "String",
+        "original": "\"A tie-break ladder containing equalPlaces must contain only it.\"",
+        "replacement": "\"\"",
+        "reason": "message text only; the defect code and path are asserted and no client matches on the wording"
+      },
+      {
+        "mutator": "String",
+        "original": "\"(none)\"",
+        "replacement": "\"\"",
+        "reason": "message text only; the defect code and path are asserted and no client matches on the wording"
+      }
+    ],
+    "src/Soarscore.Application/Commands/Competitions/CorrectInstrumentDeclaration.cs": [
+      {
+        "mutator": "String",
+        "original": "\"By is required \u2014 a self-declared CD name, not an authorisation claim.\"",
+        "replacement": "\"\"",
+        "reason": "message text only; the refusal code is asserted and no client matches on the wording"
+      }
+    ],
+    "src/Soarscore.Application/Commands/Competitions/PrescribeDraw.cs": [
+      {
+        "mutator": "String",
+        "original": "\"By is required \u2014 a self-declared CD name, not an authorisation claim.\"",
+        "replacement": "\"\"",
+        "reason": "message text only; the refusal code is asserted and no client matches on the wording"
+      }
+    ],
+    "src/Soarscore.Application/Commands/Competitions/RejectDraw.cs": [
+      {
+        "mutator": "Boolean",
+        "original": "false",
+        "replacement": "true",
+        "reason": "equivalent: with no phase the decide refuses noDrawnPhase before it reads phaseHasEntries"
+      },
+      {
+        "mutator": "InitializerValue",
+        "original": "competition.Phases.Single().Ordinal",
+        "replacement": "0",
+        "reason": "equivalent: the one live phase is always phase 0 (a draw takes ordinal Phases.Length of an empty list), so the entry lookup is the same"
+      }
+    ],
+    "src/Soarscore.Application/Commands/Entries/OpenEntry.Guard.cs": [
+      {
+        "mutator": "String",
+        "original": "\"An entry is already open for this competitor in this task-round.\"",
+        "replacement": "\"\"",
+        "reason": "message text only; the refusal code is asserted and no client matches on the wording"
+      },
+      {
+        "mutator": "String",
+        "original": "\"a competitor who was not allocated the new attempt is not entitled to another working time.\"",
+        "replacement": "\"\"",
+        "reason": "message text only; the refusal code is asserted and no client matches on the wording"
+      },
+      {
+        "mutator": "Boolean",
+        "original": "true",
+        "replacement": "false",
+        "reason": "equivalent: the Result<bool> value is never read, only IsFailure is"
+      },
+      {
+        "mutator": "String",
+        "original": "\"This dummy slot has already been flown.\"",
+        "replacement": "\"\"",
+        "reason": "message text only; the refusal code is asserted and no client matches on the wording"
+      },
+      {
+        "mutator": "Boolean",
+        "original": "true",
+        "replacement": "false",
+        "reason": "equivalent: the Result<bool> value is never read, only IsFailure is"
+      },
+      {
+        "mutator": "Boolean",
+        "original": "true",
+        "replacement": "false",
+        "reason": "equivalent: the Result<bool> value is never read, only IsFailure is"
+      },
+      {
+        "mutator": "String",
+        "original": "\"a make-up cannot count for a round the competitor also flew.\"",
+        "replacement": "\"\"",
+        "reason": "message text only; the refusal code is asserted and no client matches on the wording"
+      },
+      {
+        "mutator": "Boolean",
+        "original": "true",
+        "replacement": "false",
+        "reason": "equivalent: the Result<bool> value is never read, only IsFailure is"
+      }
+    ],
+    "src/Soarscore.Application/Commands/People/BindIdentity.cs": [
+      {
+        "mutator": "StringMethod",
+        "original": "provider.ToLowerInvariant()",
+        "replacement": "provider.ToUpperInvariant()",
+        "reason": "equivalent: Person.LinkIdentity lowercases the provider again, so the stored provider is the same"
+      }
+    ],
+    "src/Soarscore.Application/Commands/People/LinkSignIn.cs": [
+      {
+        "mutator": "String",
+        "original": "\"Sign-in requires an email claim \u2014 it is how the identity is matched to, or creates, a person.\"",
+        "replacement": "\"\"",
+        "reason": "message text only; the refusal code is asserted and no client matches on the wording"
+      },
+      {
+        "mutator": "String",
+        "original": "\"The sign-in email address is not verified \u2014 the identity provider must vouch for the address before it can match an existing person or create one.\"",
+        "replacement": "\"\"",
+        "reason": "message text only; the refusal code is asserted and no client matches on the wording"
+      },
+      {
+        "mutator": "String",
+        "original": "\"The verified email matches a person that already has a linked sign-in \u2014 automatic linking would merge accounts. Ask an organiser to link this identity explicitly.\"",
+        "replacement": "\"\"",
+        "reason": "message text only; the refusal code is asserted and no client matches on the wording"
+      },
+      {
+        "mutator": "String",
+        "original": "\"The sign-in email address is not verified \u2014 the identity provider must vouch for the address before it can claim a bootstrap grant.\"",
+        "replacement": "\"\"",
+        "reason": "message text only; the refusal code is asserted and no client matches on the wording"
+      }
+    ],
+    "src/Soarscore.Application/Commands/People/RevokeRole.cs": [
+      {
+        "mutator": "String",
+        "original": "\"Refusing to revoke the only Organiser \u2014 no one would be left able to grant roles back.\"",
+        "replacement": "\"\"",
+        "reason": "message text only; the refusal code is asserted and no client matches on the wording"
+      }
+    ],
+    "src/Soarscore.Application/Commands/PilotGroups/AddPilotGroupMember.cs": [
+      {
+        "mutator": "String",
+        "original": "\"This pilot group belongs to another organiser.\"",
+        "replacement": "\"\"",
+        "reason": "message text only; the refusal code is asserted and no client matches on the wording"
+      }
+    ],
+    "src/Soarscore.Application/Commands/PilotGroups/CreatePilotGroup.cs": [
+      {
+        "mutator": "String",
+        "original": "\"Name must not be blank.\"",
+        "replacement": "\"\"",
+        "reason": "message text only; the refusal code is asserted and no client matches on the wording"
+      },
+      {
+        "mutator": "String",
+        "original": "\"No linked person to own the group \u2014 sign in with a linked identity first.\"",
+        "replacement": "\"\"",
+        "reason": "message text only; the refusal code is asserted and no client matches on the wording"
+      },
+      {
+        "mutator": "Comparison",
+        "original": "members.Count > 0",
+        "replacement": "members.Count >= 0",
+        "reason": "equivalent: an empty member list looks up no rows, so the unknown-person check gives the same result"
+      }
+    ],
+    "src/Soarscore.Application/Commands/PilotGroups/DeletePilotGroup.cs": [
+      {
+        "mutator": "String",
+        "original": "\"This pilot group belongs to another organiser.\"",
+        "replacement": "\"\"",
+        "reason": "message text only; the refusal code is asserted and no client matches on the wording"
+      }
+    ],
+    "src/Soarscore.Application/Commands/PilotGroups/RemovePilotGroupMember.cs": [
+      {
+        "mutator": "String",
+        "original": "\"This pilot group belongs to another organiser.\"",
+        "replacement": "\"\"",
+        "reason": "message text only; the refusal code is asserted and no client matches on the wording"
+      }
+    ],
+    "src/Soarscore.Application/Commands/PilotGroups/RenamePilotGroup.cs": [
+      {
+        "mutator": "String",
+        "original": "\"This pilot group belongs to another organiser.\"",
+        "replacement": "\"\"",
+        "reason": "message text only; the refusal code is asserted and no client matches on the wording"
+      }
+    ],
+    "src/Soarscore.Application/Queries/Scoring/ScoreTaskRound.cs": [
+      {
+        "mutator": "Comparison",
+        "original": "termIndex < scoreTerms.Length",
+        "replacement": "termIndex <= scoreTerms.Length",
+        "reason": "equivalent: term indices come from the task's own score terms, so they are always in range"
+      },
+      {
+        "mutator": "Logical",
+        "original": "termIndex >= 0 && termIndex < scoreTerms.Length",
+        "replacement": "termIndex >= 0 || termIndex < scoreTerms.Length",
+        "reason": "equivalent: term indices come from the task's own score terms, so they are always in range"
+      },
+      {
+        "mutator": "Comparison",
+        "original": "contribution.Index < normalisedTerms.Length",
+        "replacement": "contribution.Index <= normalisedTerms.Length",
+        "reason": "equivalent: normalised contributions are one per normalised term, so an index is always in range"
+      },
+      {
+        "mutator": "Arithmetic",
+        "original": "position + 1",
+        "replacement": "position - 1",
+        "reason": "equivalent: the position fallback is unreachable, the interpreter always injects flight.sequence"
+      },
+      {
+        "mutator": "Return",
+        "original": "position + 1",
+        "replacement": "0",
+        "reason": "equivalent: the position fallback is unreachable, the interpreter always injects flight.sequence"
+      }
+    ],
+    "src/Soarscore.Application/Queries/Scoring/ScoreTaskRound.Groups.cs": [
+      {
+        "mutator": "Logical",
+        "original": "e.PhaseOrdinal == context.Query.PhaseOrdinal && e.RoundOrdinal == context.Query.RoundOrdinal",
+        "replacement": "e.PhaseOrdinal == context.Query.PhaseOrdinal || e.RoundOrdinal == context.Query.RoundOrdinal",
+        "reason": "equivalent: a group belongs to one task-round, so the group ref alone selects its entries and the ordinal tests never differ"
+      },
+      {
+        "mutator": "Logical",
+        "original": "e.PhaseOrdinal == context.Query.PhaseOrdinal && e.RoundOrdinal == context.Query.RoundOrdinal && e.TaskRoundOrdinal == context.Query.TaskRoundOrdinal",
+        "replacement": "e.PhaseOrdinal == context.Query.PhaseOrdinal && e.RoundOrdinal == context.Query.RoundOrdinal || e.TaskRoundOrdinal == context.Query.TaskRoundOrdinal",
+        "reason": "equivalent: a group belongs to one task-round, so the group ref alone selects its entries and the ordinal tests never differ"
+      }
     ]
   }
 }

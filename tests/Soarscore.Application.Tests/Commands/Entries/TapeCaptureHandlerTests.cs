@@ -5,6 +5,7 @@ using System.Collections.Immutable;
 using AwesomeAssertions;
 using Soarscore.Application.Commands.Competitions;
 using Soarscore.Application.Commands.Entries;
+using Soarscore.Application.Tests.Common;
 using Soarscore.Application.Tests.Common.Entries;
 using Soarscore.Domain.Competitions;
 using Soarscore.Domain.Entries;
@@ -183,6 +184,37 @@ public class TapeCaptureHandlerTests
         var measurement = entry.Flights.Single().Measurements.Single(m => m.Metric == "landingDistance");
         measurement.Amendments.Should().HaveCount(3);
         measurement.EffectiveInstrument.Should().BeNull();
+    }
+
+    [Fact]
+    public async Task Amend_omitting_the_instrument_keeps_a_reading_taken_off_the_tape()
+    {
+        var (store, competitionId, entryId) = SeedOpenEntryWithFlight();
+        var ct = TestContext.Current.CancellationToken;
+        await DeclareNzF3JSideAsync(store, competitionId);
+        (await new CaptureMeasurementHandler(store, new FakeClock(Now), TestActor.CurrentUser).HandleAsync(
+            new CaptureMeasurement(entryId, 1, "landingDistance", MeasuredValue.Of(96m), "nz-f3j-side"), ct)).IsSuccess.Should().BeTrue();
+
+        var result = await new AmendMeasurementHandler(store, new FakeClock(Now), TestActor.CurrentUser).HandleAsync(
+            new AmendMeasurement(entryId, 1, "landingDistance", MeasuredValue.Of(95m), "re-read", "the scorer"), ct);
+
+        result.IsSuccess.Should().BeTrue($"{result.Code}: {result.Message}");
+        var amendment = store.Streams[entryId.Value].OfType<MeasurementAmended>().Single().Amendment;
+        (amendment.Instrument, amendment.NewValue.Number).Should().Be(("nz-f3j-side", 95m));
+    }
+
+    [Fact]
+    public async Task Amend_surfaces_a_refused_append()
+    {
+        var (store, _, entryId) = SeedOpenEntryWithFlight();
+        var ct = TestContext.Current.CancellationToken;
+        (await new CaptureMeasurementHandler(store, new FakeClock(Now), TestActor.CurrentUser).HandleAsync(
+            new CaptureMeasurement(entryId, 1, "landingDistance", MeasuredValue.Of(1.57m)), ct)).IsSuccess.Should().BeTrue();
+
+        var result = await new AmendMeasurementHandler(new AppendFailingEventStore(store), new FakeClock(Now), TestActor.CurrentUser).HandleAsync(
+            new AmendMeasurement(entryId, 1, "landingDistance", MeasuredValue.Of(2.22m), "re-taped", "the scorer"), ct);
+
+        (result.IsFailure, result.Code).Should().Be((true, AppendFailingEventStore.DefaultCode));
     }
 
     [Fact]
