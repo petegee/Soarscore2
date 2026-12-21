@@ -324,4 +324,66 @@ public class GetDrawMatrixHandlerTests
             numbers[entry.CompetitorA].Should().BeLessThan(numbers[entry.CompetitorB]);
         }
     }
+
+    [Fact]
+    public async Task When_every_pair_has_met_the_minimum_is_the_smallest_count_not_zero()
+    {
+        var (store, competitionId) = SeedCompetition();
+        var ids = RegisterSix(store, competitionId);
+        // Round 1 is one group of six (every pair once); round 2 splits into two trios (trio pairs a second time).
+        Append(store, competitionId, competition => competition.PrescribeDraw(
+            [
+                new PrescribedRound(null, [new PrescribedGroup(ids)]),
+                new PrescribedRound(null, [new PrescribedGroup(ids[..3]), new PrescribedGroup(ids[3..])]),
+            ],
+            "CD",
+            Now));
+
+        var view = await QueryMatrix(store, competitionId);
+
+        view.Distribution.Select(entry => (entry.Meetings, entry.Count)).Should().Equal((0, 0), (1, 9), (2, 6));
+        view.MinMeetings.Should().Be(1);
+        view.MaxMeetings.Should().Be(2);
+        view.MeanMeetings.Should().Be(1.4m);
+    }
+
+    [Fact]
+    public async Task Groups_are_listed_in_phase_ordinal_order_whatever_order_the_phases_were_drawn_in()
+    {
+        var (store, competitionId) = SeedCompetition();
+        var ids = RegisterSix(store, competitionId);
+        static PhaseDrawn Phase(int ordinal, params CompetitorId[] members) => new(
+            ordinal,
+            PhaseType.Preliminary,
+            new Draw { CreatedAt = Now, Status = "drawn" },
+            [
+                new Round
+                {
+                    Ordinal = 1,
+                    TaskRounds =
+                    [
+                        new TaskRound
+                        {
+                            Ordinal = 1,
+                            State = TaskRoundState.Drawn,
+                            TaskRef = "D",
+                            Groups = [new Group { Id = GroupId.New(), Ordinal = 1, CompetitorRefs = [.. members] }],
+                        },
+                    ],
+                },
+            ],
+            Now);
+        var count = store.Streams[competitionId.Value].Count;
+        (await store.AppendAsync(
+            competitionId.Value,
+            ExpectedVersion.Exact(count),
+            TestActor.Value,
+            [Phase(1, ids[3], ids[4], ids[5]), Phase(0, ids[0], ids[1], ids[2])],
+            TestContext.Current.CancellationToken)).IsSuccess.Should().BeTrue();
+
+        var view = await QueryMatrix(store, competitionId);
+
+        view.Groups.Select(g => g.PhaseOrdinal).Should().Equal(0, 1);
+        view.Groups[0].CompetitorRefs.Should().Equal(ids[0], ids[1], ids[2]);
+    }
 }

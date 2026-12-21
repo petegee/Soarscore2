@@ -2294,6 +2294,118 @@
         "replacement": "e.PhaseOrdinal == context.Query.PhaseOrdinal && e.RoundOrdinal == context.Query.RoundOrdinal || e.TaskRoundOrdinal == context.Query.TaskRoundOrdinal",
         "reason": "equivalent: a group belongs to one task-round, so the group ref alone selects its entries and the ordinal tests never differ"
       }
+    ],
+    "src/Soarscore.Application/Auth/ActorJson.cs": [
+      {
+        "mutator": "String",
+        "original": "\"D\"",
+        "replacement": "\"\"",
+        "reason": "equivalent: Guid.ToString with an empty format is the same as the D format"
+      }
+    ],
+    "src/Soarscore.Application/Auth/Policies/CapturePolicyPolicy.Auth.cs": [
+      {
+        "mutator": "String",
+        "original": "\"The capture policy could not read the entry index \u2014 no IEntryQuery is registered; the pipeline fails closed.\"",
+        "replacement": "\"\"",
+        "reason": "free-text denial message; clients match on the code, which the tests assert"
+      },
+      {
+        "mutator": "String",
+        "original": "\"This competition only allows its competitors to enter scores \u2014 this person holds no live competitor entry here.\"",
+        "replacement": "\"\"",
+        "reason": "free-text denial message; clients match on the code, which the tests assert"
+      },
+      {
+        "mutator": "String",
+        "original": "\"This competition only allows a competitor to enter scores for their own entry.\"",
+        "replacement": "\"\"",
+        "reason": "free-text denial message; clients match on the code, which the tests assert"
+      },
+      {
+        "mutator": "String",
+        "original": "\"This competition only allows a competitor to enter scores for their own entry.\"",
+        "replacement": "\"\"",
+        "reason": "free-text denial message; clients match on the code, which the tests assert"
+      }
+    ],
+    "src/Soarscore.Application/Auth/Policies/CapturePolicyPolicy.cs": [
+      {
+        "mutator": "String",
+        "original": "\"The capture policy could not read the competition's policy \u2014 no ICompetitionsQuery is registered; the pipeline fails closed.\"",
+        "replacement": "\"\"",
+        "reason": "free-text denial message; clients match on the code, which the tests assert"
+      },
+      {
+        "mutator": "String",
+        "original": "\"This competition's capture policy reserves score entry for organisers.\"",
+        "replacement": "\"\"",
+        "reason": "free-text denial message; clients match on the code, which the tests assert"
+      },
+      {
+        "mutator": "String",
+        "original": "\"This competition's capture policy is not one this service recognises; score entry is refused.\"",
+        "replacement": "\"\"",
+        "reason": "free-text denial message; clients match on the code, which the tests assert"
+      }
+    ],
+    "src/Soarscore.Application/Auth/Policies/ContactDetailsPolicy.cs": [
+      {
+        "mutator": "String",
+        "original": "\"The contact-details policy could not read the person's stored address \u2014 no IPeopleQuery is registered; the pipeline fails closed.\"",
+        "replacement": "\"\"",
+        "reason": "free-text denial message; clients match on the code, which the tests assert"
+      },
+      {
+        "mutator": "String",
+        "original": "\"A person may keep their contact email unchanged or set it to the address their identity provider has verified \u2014 ask an organiser for any other change.\"",
+        "replacement": "\"\"",
+        "reason": "free-text denial message; clients match on the code, which the tests assert"
+      }
+    ],
+    "src/Soarscore.Application/Queries/Competitions/EventLogSummariser.cs": [
+      {
+        "mutator": "Linq",
+        "original": "BaseTypesOf(type) .SelectMany(baseType => baseType.GetCustomAttributes<JsonDerivedTypeAttribute>()) .Where(attribute => attribute.DerivedType == type) .Select(attribute => attribute.TypeDiscriminator as string) .FirstOrDefault(discriminator => discriminator is not null)",
+        "replacement": "BaseTypesOf(type) .SelectMany(baseType => baseType.GetCustomAttributes<JsonDerivedTypeAttribute>()) .Where(attribute => attribute.DerivedType == type) .Select(attribute => attribute.TypeDiscriminator as string) .LastOrDefault(discriminator => discriminator is not null)",
+        "reason": "equivalent: each event type is derived-type on exactly one union base with one discriminator, so first and last match are the same"
+      },
+      {
+        "mutator": "Linq",
+        "original": "BaseTypesOf(baseType).Prepend(baseType)",
+        "replacement": "BaseTypesOf(baseType).Append(baseType)",
+        "reason": "equivalent: each event type matches one discriminator on one base, so the order of the base types never changes the result"
+      }
+    ],
+    "src/Soarscore.Application/Queries/Competitions/GetDrawMatrix.Matrix.cs": [
+      {
+        "mutator": "Comparison",
+        "original": "numberA <= numberB",
+        "replacement": "numberA < numberB",
+        "reason": "equivalent: a pair is two distinct competitors and competitor numbers are unique, so the two numbers never tie"
+      }
+    ],
+    "src/Soarscore.Application/Tapes/ITapeCatalogue.cs": [
+      {
+        "mutator": "Linq",
+        "original": "this.tapes.FirstOrDefault(t => string.Equals(t.Key, key, StringComparison.Ordinal))",
+        "replacement": "this.tapes.LastOrDefault(t => string.Equals(t.Key, key, StringComparison.Ordinal))",
+        "reason": "equivalent: tape keys are file stems in one directory and so unique, so first and last match are the same"
+      }
+    ],
+    "src/Soarscore.Application/Tapes/TapeIngestion.cs": [
+      {
+        "mutator": "Boolean",
+        "original": "true",
+        "replacement": "false",
+        "reason": "equivalent: the tape document has no polymorphic type, so metadata ordering never arises"
+      },
+      {
+        "mutator": "BlockRemoval",
+        "original": "options.Converters.Add(new JsonStringEnumConverter());",
+        "replacement": "/* removed */",
+        "reason": "equivalent: the tape document has no enum member, so the enum converter never runs"
+      }
     ]
   }
 }
