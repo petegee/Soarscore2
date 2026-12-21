@@ -60,6 +60,16 @@ public class PersonCommandsTests
     }
 
     [Fact]
+    public async Task GetPerson_for_an_unknown_id_fails_with_person_notFound()
+    {
+        var dispatcher = BuildDispatcher(new FakeEventStore(), new FakeClock(DateTimeOffset.UtcNow));
+
+        var result = await dispatcher.QueryAsync(new GetPerson(PersonId.New()), TestContext.Current.CancellationToken);
+
+        (result.IsFailure, result.Code).Should().Be((true, "person.notFound"));
+    }
+
+    [Fact]
     public async Task RenamePerson_after_registration_is_reflected_by_GetPerson()
     {
         var eventStore = new FakeEventStore();

@@ -142,9 +142,34 @@ public class GetCompetitionEventLogHandlerTests
         result.IsSuccess.Should().BeTrue();
         result.Value.Streams.Should().HaveCount(3);
         result.Value.Streams.Skip(1).Select(s => s.StreamId).Should().Equal(first.Id.Value, second.Id.Value);
+        result.Value.Streams.Skip(1).Select(s => s.Kind).Should().OnlyContain(kind => kind == "entry");
         result.Value.Streams[1].Label.Should().Be("John Smith (#3) — task-round 0.1.1");
         result.Value.Streams[1].Events.Select(e => e.Name).Should().Equal("entryOpened", "flightOpened", "measurementCaptured");
         result.Value.Streams[1].Events[2].Summary.Should().Be("Flight 1: flightTime = 47.3 (on stopwatch)");
+    }
+
+    [Fact]
+    public async Task Entry_streams_run_through_the_rounds_in_ascending_order()
+    {
+        var (store, _, people, id) = Scenario();
+        var competitorRef = store.Streams[id.Value].OfType<CompetitorRegistered>().Single().Competitor.Id;
+        var roundTwo = new EntrySummary(
+            new EntryId(Guid.CreateVersion7()), id, 0, 2, 1, GroupId.New(), competitorRef, ReflightRole.Original);
+        var roundOne = new EntrySummary(
+            new EntryId(Guid.CreateVersion7()), id, 0, 1, 1, GroupId.New(), competitorRef, ReflightRole.Original);
+        var entries = new EntryDoubles.FakeEntryQuery();
+        foreach (var entry in new[] { roundTwo, roundOne })
+        {
+            entries.Seed(entry);
+            await store.AppendAsync(entry.Id.Value, ExpectedVersion.NoStream, TestActor.Value,
+                [new EntryOpened(entry.Id, id, 0, entry.RoundOrdinal, 1, entry.GroupRef, competitorRef, ReflightRole.Original, Now)],
+                TestContext.Current.CancellationToken);
+        }
+
+        var result = await new GetCompetitionEventLogHandler(store, entries, people)
+            .HandleAsync(new GetCompetitionEventLog(id), TestContext.Current.CancellationToken);
+
+        result.Value.Streams.Skip(1).Select(s => s.StreamId).Should().Equal(roundOne.Id.Value, roundTwo.Id.Value);
     }
 
     [Fact]

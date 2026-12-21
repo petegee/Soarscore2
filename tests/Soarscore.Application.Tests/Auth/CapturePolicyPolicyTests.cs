@@ -524,4 +524,32 @@ public class CapturePolicyPolicyTests
         outcome.Allowed.Should().BeTrue(
             "the allow-list names this principal and round state is not a policy input (NFR-4)");
     }
+
+    // ---- Fail-closed: shapes the policy cannot evaluate ------------------------
+
+    private sealed record NotAnOpenEntry(CompetitionId CompetitionRef) : ICompetitionScopedCommand;
+
+    [Fact]
+    public async Task An_unrecognised_mode_is_denied_with_the_capture_policy_code()
+    {
+        var competitions = CompetitorModes((CapturePolicyMode)99, new CompetitorLookup(OwnCompetitor, null));
+
+        var outcome = await Policy.AuthorizeAsync(
+            OpenEntryFor(OwnCompetitor), Competitor, ServicesWith(competitions), TestContext.Current.CancellationToken);
+
+        outcome.Allowed.Should().BeFalse();
+        outcome.Code.Should().Be("auth.capturePolicy.denied");
+    }
+
+    [Fact]
+    public async Task OwnEntryOnly_fails_closed_for_a_competition_scoped_command_that_is_not_an_open_entry()
+    {
+        var competitions = CompetitorModes(CapturePolicyMode.OwnEntryOnly, new CompetitorLookup(OwnCompetitor, null));
+
+        var outcome = await Policy.AuthorizeAsync(
+            new NotAnOpenEntry(Competition), Competitor, ServicesWith(competitions), TestContext.Current.CancellationToken);
+
+        outcome.Allowed.Should().BeFalse();
+        outcome.Code.Should().Be("auth.policyMissing");
+    }
 }

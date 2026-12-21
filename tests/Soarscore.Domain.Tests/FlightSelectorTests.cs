@@ -501,4 +501,58 @@ public class FlightSelectorTests
         }
         return FlightInterpreter.Interpret(task, seq, metrics);
     }
+
+    [Fact]
+    public void CapScope_PerTask_reduction_scales_with_the_rate()
+    {
+        // 4 flights of 150 s at 2 pt/s score 1200; the 599 s cap removes the 1 s excess at 2 pt/s.
+        var task = MakePerTaskCappedTask() with
+        {
+            Score = [new RateTerm { MetricRef = "flightTime", Rate = 2, Cap = 599m, CapScope = CapScope.PerTask }],
+        };
+
+        var result = FlightSelector.SelectAndScore(null, task, CreateFlights(task, [150m, 150m, 150m, 150m]));
+
+        result.RawScore.Should().Be(1198m);
+    }
+
+    [Fact]
+    public void BestNFlights_with_a_target_mode_but_no_target_values_scores_the_flights_unclamped()
+    {
+        var task = MakeBestNByScoreTask(2) with
+        {
+            Flights = new BestNFlights { Count = 2, Targets = TargetAssignment.InOrder, TargetValues = [] },
+        };
+
+        var result = FlightSelector.SelectAndScore(null, task, CreateFlights(task, [100m, 300m, 200m]));
+
+        result.RawScore.Should().Be(500m);
+        result.Selection!.Flights.Should().HaveCount(2);
+    }
+
+    [Theory]
+    [InlineData(false, 599)]
+    [InlineData(true, 599)]
+    public void CapScope_PerTask_on_either_branch_of_a_conditional_term_caps_the_branch_that_scored(bool capOnThen, int expected)
+    {
+        // A false condition scores the Else branch; a true one scores Then. Only the capped branch has an excess.
+        var capped = new RateTerm { MetricRef = "flightTime", Rate = 1, Cap = 599m, CapScope = CapScope.PerTask };
+        var plain = new RateTerm { MetricRef = "flightTime", Rate = 1 };
+        var task = MakePerTaskCappedTask() with
+        {
+            Score =
+            [
+                new ConditionalTerm
+                {
+                    When = new Comparison { LeftMetricRef = "flightTime", Op = Comparator.LessThan, RightValue = MeasuredValue.Of(capOnThen ? 1000m : 0m) },
+                    Then = capOnThen ? capped : plain,
+                    Else = capOnThen ? plain : capped,
+                },
+            ],
+        };
+
+        var result = FlightSelector.SelectAndScore(null, task, CreateFlights(task, [150m, 150m, 150m, 150m]));
+
+        result.RawScore.Should().Be(expected);
+    }
 }

@@ -23,6 +23,7 @@ Drained from `gap.md` (deleted 2026-08-16); decisions dated where the record has
 - Score capture and corrections
 - Annulments and penalties
 - Authentication and authorisation
+- Mutation testing
 - Decisions that have since been taken up
 
 ## Event store
@@ -722,6 +723,15 @@ WI-11).
   tenant is configured, the open-sign-up exposure stands; that is an
   operational step for the owner, not something the repository enforces.
   Reopen if the club ever wants the API itself to refuse unlisted people.
+
+## Mutation testing
+
+- **Verdicts that flip under load are not survivors, and a string mutant is killed only when a client matches on it.** **Decided 2026-12-21**
+  (`kanban/completed/test-gaps.md`). Heavy property tests time out under a full run, so
+  some verdicts flip; the gate re-runs a worse file alone before failing it, and a mutant
+  is never accepted just because it flipped. A free-text message is accepted with a
+  reason when its failure code is asserted; codes and rule-bearing messages are killed.
+  Cold reruns of `GroupCandidates.cs` can cost about 28 minutes when mutants hang.
 
 ---
 

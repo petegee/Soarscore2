@@ -152,6 +152,50 @@ public class AppendReflightGroupDecideTests
         result.Code.Should().Be("appendReflightGroup.notPermitted");
     }
 
+    [Theory]
+    [InlineData(ReflightSelection.NotPermitted, ReflightSelection.BetterOf)]
+    [InlineData(ReflightSelection.BetterOf, ReflightSelection.NotPermitted)]
+    public void AppendReflightGroup_is_refused_when_either_side_of_the_class_rule_forbids_the_reflight(
+        ReflightSelection entitledScores, ReflightSelection othersScore)
+    {
+        var definition = WithReflightRule(SeedF3K.Definition, new ReflightRule
+        {
+            EntitledScores = entitledScores,
+            OthersScore = othersScore,
+            MinNewGroupSize = 4,
+        });
+        var (competition, competitors) = BuildDrawnCompetition(definition, "A", 8);
+
+        var result = competition.AppendReflightGroup(
+            0, 1, 1, [competitors[0], competitors[1], competitors[2], competitors[3]], "Mid-air collision", At);
+
+        result.Code.Should().Be("appendReflightGroup.notPermitted");
+    }
+
+    [Fact]
+    public void AppendReflightGroup_names_the_withdrawn_member_wherever_it_sits_in_the_field()
+    {
+        var (competition, competitors) = BuildDrawnCompetition(SeedF3K.Definition, "A", 8);
+        competition = competition.Apply(competition.WithdrawCompetitor(competitors[2], At).Value);
+
+        var result = competition.AppendReflightGroup(
+            0, 1, 1, [competitors[2], competitors[3], competitors[4], competitors[5]], "Mid-air collision", At);
+
+        result.Code.Should().Be("appendReflightGroup.memberWithdrawn");
+    }
+
+    [Fact]
+    public void AppendReflightGroup_is_not_blocked_by_a_withdrawn_competitor_outside_the_group()
+    {
+        var (competition, competitors) = BuildDrawnCompetition(SeedF3K.Definition, "A", 8);
+        competition = competition.Apply(competition.WithdrawCompetitor(competitors[0], At).Value);
+
+        var result = competition.AppendReflightGroup(
+            0, 1, 1, [competitors[1], competitors[2], competitors[3], competitors[4]], "Mid-air collision", At);
+
+        result.IsSuccess.Should().BeTrue(result.Code);
+    }
+
     [Fact]
     public void AppendReflightGroup_under_an_unbound_parameterised_minimum_fails_with_a_stable_code()
     {

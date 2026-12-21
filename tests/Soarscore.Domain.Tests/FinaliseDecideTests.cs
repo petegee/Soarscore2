@@ -172,6 +172,51 @@ public class FinaliseDecideTests
         competition.Finalisations.Should().HaveCount(2);
     }
 
+    [Fact]
+    public void Re_finalisation_needs_a_tie_break_outcome_recorded_after_the_latest_finalisation_not_the_first()
+    {
+        // Finalised at 9:00 and again at 11:00; the outcome logged at 10:00 predates the latest one.
+        var (competition, competitors) = BuildDrawnF5KForTieBreak();
+        competition = competition.Apply(competition.Finalise(OneResult, [], "CD Jane", At).Value);
+        var outcome = competition.RecordTieBreakOutcome(
+            new TieBreakOutcome
+            {
+                PhaseOrdinal = 0,
+                Directive = new TieBreakFlyoff(),
+                Placings = [new TieBreakOutcomePlacing(competitors[0], 1), new TieBreakOutcomePlacing(competitors[1], 2)],
+                Reason = "Flyoff",
+                By = "CD Jane",
+                At = Later,
+            });
+        competition = competition.Apply(outcome.Value);
+        var second = competition.Finalise(OneResult, [], "CD Jane", Later.AddHours(1));
+        second.IsSuccess.Should().BeTrue(second.Code);
+        competition = competition.Apply(second.Value);
+
+        var third = competition.Finalise(OneResult, [], "CD Jane", Later.AddHours(2));
+
+        third.Code.Should().Be("finalise.alreadyFinalised");
+    }
+
+    [Fact]
+    public void A_phase_scope_finalisation_does_not_count_toward_the_competition_revision()
+    {
+        var competition = DrawnF3J(rounds: 4, complete: 4);
+        competition = competition.Apply(new Finalised(new Finalisation
+        {
+            Scope = FinalisationScope.Phase,
+            Revision = 1,
+            By = "CD Jane",
+            At = At,
+            DeclaredResults = OneResult,
+        }));
+
+        var result = competition.Finalise(OneResult, [], "CD Jane", Later);
+
+        result.IsSuccess.Should().BeTrue(result.Code);
+        result.Value.Finalisation.Revision.Should().Be(1);
+    }
+
     /// <summary>F5K, 2 competitors, 1 phase drawn, round complete — minimal setup for tie-break test. minRounds parameter bound to 1.</summary>
     private static (Competition Competition, ImmutableArray<CompetitorId> Competitors) BuildDrawnF5KForTieBreak()
     {

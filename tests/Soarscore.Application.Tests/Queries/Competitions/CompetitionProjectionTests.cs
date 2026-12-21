@@ -128,4 +128,54 @@ public class CompetitionProjectionTests
 
         result.Should().BeNull();
     }
+
+    // ---- State: the summary mirrors the live phase's draw and the competition's finalisation.
+
+    private static Finalised FinalisedAt(FinalisationScope scope) => new(new Finalisation
+    {
+        Scope = scope,
+        Revision = 1,
+        By = "CD",
+        At = DateTimeOffset.UtcNow,
+        DeclaredResults = [],
+    });
+
+    [Fact]
+    public void A_new_summary_is_created_and_follows_the_draw_through_drawn_accepted_rejected_and_finalised()
+    {
+        var created = CompetitionProjection.Apply(null, SampleCreatedEvent())!;
+        var drawn = CompetitionProjection.Apply(
+            created, new PhaseDrawn(0, PhaseType.Preliminary, new Draw { CreatedAt = DateTimeOffset.UtcNow, Status = "drawn" }, [], DateTimeOffset.UtcNow))!;
+        var accepted = CompetitionProjection.Apply(drawn, new DrawAccepted(0, DateTimeOffset.UtcNow))!;
+        var rejected = CompetitionProjection.Apply(accepted, new DrawRejected(0, "too many repeats", DateTimeOffset.UtcNow))!;
+        var finalised = CompetitionProjection.Apply(accepted, FinalisedAt(FinalisationScope.Competition))!;
+
+        created.State.Should().Be("created");
+        drawn.State.Should().Be("drawn");
+        accepted.State.Should().Be("accepted");
+        rejected.State.Should().Be("created");
+        finalised.State.Should().Be("finalised");
+    }
+
+    [Fact]
+    public void A_phase_scope_finalisation_leaves_the_competition_state_alone()
+    {
+        var accepted = CompetitionProjection.Apply(
+            CompetitionProjection.Apply(null, SampleCreatedEvent()),
+            new DrawAccepted(0, DateTimeOffset.UtcNow))!;
+
+        CompetitionProjection.Apply(accepted, FinalisedAt(FinalisationScope.Phase)).Should().BeSameAs(accepted);
+    }
+
+    [Fact]
+    public void Draw_and_finalisation_events_against_no_summary_leave_none()
+    {
+        var at = DateTimeOffset.UtcNow;
+        var draw = new Draw { CreatedAt = at, Status = "drawn" };
+
+        CompetitionProjection.Apply(null, new PhaseDrawn(0, PhaseType.Preliminary, draw, [], at)).Should().BeNull();
+        CompetitionProjection.Apply(null, new DrawAccepted(0, at)).Should().BeNull();
+        CompetitionProjection.Apply(null, new DrawRejected(0, "no", at)).Should().BeNull();
+        CompetitionProjection.Apply(null, FinalisedAt(FinalisationScope.Competition)).Should().BeNull();
+    }
 }

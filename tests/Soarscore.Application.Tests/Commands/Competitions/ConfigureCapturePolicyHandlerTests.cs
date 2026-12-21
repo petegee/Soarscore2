@@ -4,6 +4,7 @@
 using AwesomeAssertions;
 using Soarscore.Application.Commands.Competitions;
 using Soarscore.Application.Queries.People;
+using Soarscore.Application.Tests.Common;
 using Soarscore.Application.Tests.Common.Competitions;
 using Soarscore.Domain;
 using Soarscore.Domain.Competitions;
@@ -160,5 +161,18 @@ public class ConfigureCapturePolicyHandlerTests
 
         result.IsFailure.Should().BeTrue();
         result.Code.Should().Be("competition.notFound");
+    }
+
+    [Fact]
+    public async Task Configuring_a_capture_policy_surfaces_a_refused_append()
+    {
+        var (store, competitionId, people) = SeedCompetition();
+        var handler = new ConfigureCapturePolicyHandler(new AppendFailingEventStore(store), people, new FakeClock(Now), TestActor.CurrentUser);
+
+        var result = await handler.HandleAsync(
+            new ConfigureCapturePolicy(competitionId, new CapturePolicy(CapturePolicyMode.CompetitorsOnly, [])),
+            TestContext.Current.CancellationToken);
+
+        (result.IsFailure, result.Code).Should().Be((true, AppendFailingEventStore.DefaultCode));
     }
 }

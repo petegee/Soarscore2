@@ -109,6 +109,22 @@ public class DummyOpenEntryHandlerTests
     }
 
     [Fact]
+    public async Task One_pilot_cannot_fly_two_dummies_of_the_same_group()
+    {
+        var (store, competitionId, pilots, _, shortGroup) = Seed(drawn: false, secondSlot: true);
+        var entryQuery = new FakeEntryQuery();
+        var handler = HandlerFor(store, entryQuery);
+        var first = await OpenDummy(handler, competitionId, shortGroup, pilots[0], "Dummy A");
+        first.IsSuccess.Should().BeTrue(first.Message);
+        entryQuery.Seed(new EntrySummary(first.Value, competitionId, 0, 1, 1, shortGroup.Id, pilots[0], ReflightRole.Original));
+
+        var second = await OpenDummy(handler, competitionId, shortGroup, pilots[0], "Dummy B");
+
+        second.IsFailure.Should().BeTrue();
+        second.Code.Should().Be("openEntry.alreadyOpen");
+    }
+
+    [Fact]
     public async Task An_annulled_dummy_entry_does_not_block_the_slot_being_flown_again()
     {
         var (store, competitionId, pilots, _, shortGroup) = Seed(drawn: false);

@@ -53,6 +53,7 @@ public class PairwiseCoOccurrenceTests
         entries.Sum(x => x.Count).Should().Be(18); // 3 rounds x 2 groups x C(3,2) pairs
 
         entries.Should().BeInAscendingOrder(x => x.CompetitorA.Value).And.OnlyHaveUniqueItems();
+        entries.Select(x => (x.CompetitorA.Value, x.CompetitorB.Value)).Should().BeInAscendingOrder();
     }
 
     [Fact]

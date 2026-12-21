@@ -17,7 +17,7 @@ public class GetDrawMatrixHandlerTests
 {
     private static readonly DateTimeOffset Now = new(2026, 9, 30, 9, 0, 0, TimeSpan.Zero);
 
-    private static (FakeEventStore Store, CompetitionId CompetitionId) SeedCompetition()
+    private static (FakeEventStore Store, CompetitionId CompetitionId) SeedCompetition(int minPerGroup = 3)
     {
         var store = new FakeEventStore();
         var id = CompetitionId.New();
@@ -25,7 +25,7 @@ public class GetDrawMatrixHandlerTests
         var minimal = ClassDefinitionFixtures.Minimal();
         var definition = ClassDefinitionFixtures.WithSingleTask(
             minimal,
-            minimal.Phases[0].Tasks[0] with { Group = new GroupConstraint { MinPerGroup = 3 } });
+            minimal.Phases[0].Tasks[0] with { Group = new GroupConstraint { MinPerGroup = minPerGroup } });
         var created = new CompetitionCreated(
             id, "Matrix Comp 2026", "Auckland", new DateOnly(2026, 9, 12), new DateOnly(2026, 9, 13),
             "1", new AdoptedRules
@@ -172,6 +172,40 @@ public class GetDrawMatrixHandlerTests
         view.MaxMeetings.Should().Be(1);
         view.MeanMeetings.Should().BeApproximately(0.4m, 0.000000001m);
         view.MeanAbsoluteDeviation.Should().BeApproximately(0.48m, 0.000000001m);
+    }
+
+    [Fact]
+    public async Task An_open_ended_round_window_keeps_everything_on_its_open_side()
+    {
+        var (store, competitionId) = SeedCompetition();
+        var ids = RegisterSix(store, competitionId);
+        PrescribeThreeRoundFixture(store, competitionId, ids);
+
+        var fromTwo = await QueryMatrix(store, competitionId, fromRound: 2);
+        var toTwo = await QueryMatrix(store, competitionId, toRound: 2);
+
+        fromTwo.Groups.Select(g => g.RoundOrdinal).Should().Equal(2, 2, 3, 3);
+        toTwo.Groups.Select(g => g.RoundOrdinal).Should().Equal(1, 1, 2, 2);
+    }
+
+    [Fact]
+    public async Task A_two_pilot_field_reports_its_one_pair_with_the_meetings_it_has_had()
+    {
+        var (store, competitionId) = SeedCompetition(minPerGroup: 2);
+        var ids = Enumerable.Range(0, 2).Select(_ => CompetitorId.New()).ToArray();
+        foreach (var id in ids)
+        {
+            Append(store, competitionId, competition => competition.RegisterCompetitor(id, PersonId.New(), Now));
+        }
+
+        Append(store, competitionId, competition => competition.PrescribeDraw(
+            [new PrescribedRound(null, [new PrescribedGroup([ids[0], ids[1]])])], "CD", Now));
+
+        var view = await QueryMatrix(store, competitionId);
+
+        view.Entries.Select(row => (row.CompetitorA, row.CompetitorB, row.Count)).Should().Equal((ids[0], ids[1], 1));
+        view.Distribution.Select(entry => (entry.Meetings, entry.Count)).Should().Equal((0, 0), (1, 1));
+        (view.MinMeetings, view.MaxMeetings, view.MeanMeetings).Should().Be((1, 1, 1m));
     }
 
     [Fact]
@@ -323,5 +357,67 @@ public class GetDrawMatrixHandlerTests
         {
             numbers[entry.CompetitorA].Should().BeLessThan(numbers[entry.CompetitorB]);
         }
+    }
+
+    [Fact]
+    public async Task When_every_pair_has_met_the_minimum_is_the_smallest_count_not_zero()
+    {
+        var (store, competitionId) = SeedCompetition();
+        var ids = RegisterSix(store, competitionId);
+        // Round 1 is one group of six (every pair once); round 2 splits into two trios (trio pairs a second time).
+        Append(store, competitionId, competition => competition.PrescribeDraw(
+            [
+                new PrescribedRound(null, [new PrescribedGroup(ids)]),
+                new PrescribedRound(null, [new PrescribedGroup(ids[..3]), new PrescribedGroup(ids[3..])]),
+            ],
+            "CD",
+            Now));
+
+        var view = await QueryMatrix(store, competitionId);
+
+        view.Distribution.Select(entry => (entry.Meetings, entry.Count)).Should().Equal((0, 0), (1, 9), (2, 6));
+        view.MinMeetings.Should().Be(1);
+        view.MaxMeetings.Should().Be(2);
+        view.MeanMeetings.Should().Be(1.4m);
+    }
+
+    [Fact]
+    public async Task Groups_are_listed_in_phase_ordinal_order_whatever_order_the_phases_were_drawn_in()
+    {
+        var (store, competitionId) = SeedCompetition();
+        var ids = RegisterSix(store, competitionId);
+        static PhaseDrawn Phase(int ordinal, params CompetitorId[] members) => new(
+            ordinal,
+            PhaseType.Preliminary,
+            new Draw { CreatedAt = Now, Status = "drawn" },
+            [
+                new Round
+                {
+                    Ordinal = 1,
+                    TaskRounds =
+                    [
+                        new TaskRound
+                        {
+                            Ordinal = 1,
+                            State = TaskRoundState.Drawn,
+                            TaskRef = "D",
+                            Groups = [new Group { Id = GroupId.New(), Ordinal = 1, CompetitorRefs = [.. members] }],
+                        },
+                    ],
+                },
+            ],
+            Now);
+        var count = store.Streams[competitionId.Value].Count;
+        (await store.AppendAsync(
+            competitionId.Value,
+            ExpectedVersion.Exact(count),
+            TestActor.Value,
+            [Phase(1, ids[3], ids[4], ids[5]), Phase(0, ids[0], ids[1], ids[2])],
+            TestContext.Current.CancellationToken)).IsSuccess.Should().BeTrue();
+
+        var view = await QueryMatrix(store, competitionId);
+
+        view.Groups.Select(g => g.PhaseOrdinal).Should().Equal(0, 1);
+        view.Groups[0].CompetitorRefs.Should().Equal(ids[0], ids[1], ids[2]);
     }
 }

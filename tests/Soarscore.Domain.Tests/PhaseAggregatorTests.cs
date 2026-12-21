@@ -56,6 +56,20 @@ public class PhaseAggregatorTests
         result.DroppedScores.Should().BeEmpty();
     }
 
+    [Fact]
+    public void A_round_with_no_recorded_score_counts_as_zero_and_can_be_the_dropped_round()
+    {
+        var phase = MakePhase(drops: [ByRoundDrop(count: 1, completedAtLeast: 4)]);
+        var rounds = MakeRounds(5, taskCode: "A");
+        var allScores = MakeScores([.. rounds.Skip(1)], [200m, 300m, 400m, 500m]);
+
+        var result = PhaseAggregator.Aggregate("C1", phase, rounds, allScores);
+
+        result.AllScores.Select(s => s.Score).Should().Equal(0m, 200m, 300m, 400m, 500m);
+        result.DroppedScores.Should().ContainSingle().Which.RoundOrdinal.Should().Be(1);
+        result.Aggregate.Should().Be(1400m);
+    }
+
     // ------------------------------------------------------ Two-tier drops (F3F)
 
     [Fact]

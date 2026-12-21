@@ -223,6 +223,7 @@ public class BindParameterDecideTests
 
         result.IsFailure.Should().BeTrue();
         result.Code.Should().Be("competition.parameter.notConsumedByTask");
+        result.Message.Should().Contain("task (").And.Contain("does not consume 'workingTime.A'");
     }
 
     [Fact]

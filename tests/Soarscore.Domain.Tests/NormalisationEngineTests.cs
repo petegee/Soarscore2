@@ -238,7 +238,41 @@ public class NormalisationEngineTests
         group.Results["B"].RawScore.Should().Be(0m);
         group.Results["B"].RawScore
             .ToString(System.Globalization.CultureInfo.InvariantCulture)
-            .Should().Be("0");  // a surviving -0.0m would serialise as "-0.0"
+            .Should().Be("0");
+        decimal.IsNegative(group.Results["B"].RawScore).Should().BeFalse();  // a surviving negative zero keeps its sign bit
+    }
+
+    [Fact]
+    public void A_valid_row_with_no_selected_flights_takes_no_score_normalised_term()
+    {
+        var task = MakeNormalisedTask(HigherIsBetter(1000)) with
+        {
+            ScoreNormalised = [new ConstantTerm { Value = 130m }],
+        };
+
+        var results = new Dictionary<string, TaskResult>
+        {
+            ["A"] = ValidResultWithFlight(100m),
+            ["B"] = new(TaskResultState.Valid, null, 50m),
+        };
+
+        var group = NormalisationEngine.Normalise(
+            "G1", results.ToImmutableDictionary(), task);
+
+        group.Results["B"].RawScore.Should().Be(500m);
+        group.NormalisedTermScores["B"].Should().BeEmpty();
+    }
+
+    [Fact]
+    public void A_task_with_no_score_normalised_terms_records_none_for_a_row_with_a_selected_flight()
+    {
+        var task = MakeNormalisedTask(HigherIsBetter(1000));
+        var results = new Dictionary<string, TaskResult> { ["A"] = ValidResultWithFlight(100m) };
+
+        var group = NormalisationEngine.Normalise(
+            "G1", results.ToImmutableDictionary(), task);
+
+        group.NormalisedTermScores["A"].Should().BeEmpty();
     }
 
     // With no Normalisation the raw passes through unchanged, negative included:
@@ -282,6 +316,28 @@ public class NormalisationEngineTests
 
         group.IsAnnulled.Should().BeTrue();
         group.ValidCount.Should().Be(2);
+    }
+
+    [Fact]
+    public void Group_is_not_annulled_when_valid_count_equals_min()
+    {
+        var task = MakeNormalisedTask(HigherIsBetter(1000)) with
+        {
+            Group = new ResolvedGroupConstraint(MinPerGroup: 3, MinValidResults: 3),
+        };
+
+        var results = new Dictionary<string, TaskResult>
+        {
+            ["A"] = ValidResult(600m),
+            ["B"] = ValidResult(500m),
+            ["C"] = ValidResult(400m),
+        };
+
+        var group = NormalisationEngine.Normalise(
+            "G1", results.ToImmutableDictionary(), task);
+
+        group.IsAnnulled.Should().BeFalse();
+        group.ValidCount.Should().Be(3);
     }
 
     // The map carries each row's incoming RawScore through every overwrite branch,

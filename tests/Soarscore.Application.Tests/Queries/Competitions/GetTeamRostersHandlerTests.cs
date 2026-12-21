@@ -139,6 +139,7 @@ public class GetTeamRostersHandlerTests
         hawks.TeamRef.Should().Be(hawksId);
         hawks.Name.Should().Be("Hawks");
         hawks.Members.Should().HaveCount(2);
+        hawks.Members.Select(m => m.CompetitorRef.Value).Should().BeInAscendingOrder();
         hawks.Members.Single(m => m.CompetitorRef == scorer1).Contributes.Should().BeTrue();
         hawks.Members.Single(m => m.CompetitorRef == scorer2).Contributes.Should().BeFalse();
 

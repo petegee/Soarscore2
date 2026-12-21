@@ -2,6 +2,7 @@
 
 using AwesomeAssertions;
 using Soarscore.Application.Commands.Competitions;
+using Soarscore.Application.Tests.Common;
 using Soarscore.Application.Tests.Common.Competitions;
 using Soarscore.Domain.Competitions;
 using Soarscore.Domain.People;
@@ -110,5 +111,17 @@ public class WithdrawCompetitorHandlerTests
 
         second.IsFailure.Should().BeTrue();
         second.Code.Should().Be("competition.competitor.alreadyWithdrawn");
+    }
+
+    [Fact]
+    public async Task Withdrawing_a_competitor_surfaces_a_refused_append()
+    {
+        var (store, competitionId) = SeedCompetition();
+        var competitorId = SeedRegisteredCompetitor(store, competitionId);
+        var handler = new WithdrawCompetitorHandler(new AppendFailingEventStore(store), new FakeClock(Now), TestActor.CurrentUser);
+
+        var result = await handler.HandleAsync(new WithdrawCompetitor(competitionId, competitorId), TestContext.Current.CancellationToken);
+
+        (result.IsFailure, result.Code).Should().Be((true, AppendFailingEventStore.DefaultCode));
     }
 }

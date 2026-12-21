@@ -711,6 +711,20 @@ public class TapeLandingScaleProofTests
         competition.DeclaredInstruments!.Instruments.Should().BeEmpty("the correction replaces the set whole");
     }
 
+    [Fact]
+    public void Declaration_correction_refuses_a_defective_set_under_its_own_command_code()
+    {
+        var competition = AdoptedCompetition(F3JDefinition);
+        competition = competition.Apply(competition.DeclareInstruments(DeclaredNzF3JSide(), "cd", Now).Value);
+
+        var refused = competition.CorrectInstrumentDeclaration(
+            [new DeclaredInstrument { Instrument = "t1", Metric = "noSuchMetric", Scale = NzF3JSideScale() }],
+            "wrong metric", "cd", Now);
+
+        refused.Code.Should().Be("correctInstrumentDeclaration.metricNotDeclared");
+        competition.DeclaredInstruments!.Instruments.Should().ContainSingle("a refused correction appends no state");
+    }
+
     // ============================================================ capture + amendment
 
     [Fact]

@@ -6,6 +6,7 @@ using CsCheck;
 using Soarscore.Application.Auth;
 using Soarscore.Application.Commands.Competitions;
 using Soarscore.Application.Tests.Auth;
+using Soarscore.Application.Tests.Common;
 using Soarscore.Application.Tests.Common.Competitions;
 using Soarscore.Domain;
 using Soarscore.Domain.Competitions;
@@ -155,5 +156,17 @@ public class RecordDiscretionaryPenaltyHandlerTests
             result.Code.Should().Be(refusal.Code);
             store.AppendCallCount.Should().Be(appendsBefore, "a refused penalty is not stored in the audit trail");
         });
+    }
+
+    [Fact]
+    public async Task Recording_a_discretionary_penalty_surfaces_a_refused_append()
+    {
+        var (store, competitionId, competitorId) = SeedCompetition();
+        var handler = new RecordDiscretionaryPenaltyHandler(new AppendFailingEventStore(store), TestActor.CurrentUser);
+
+        var result = await handler.HandleAsync(
+            Deduct(competitionId, competitorId, 10m, ValidReason), TestContext.Current.CancellationToken);
+
+        (result.IsFailure, result.Code).Should().Be((true, AppendFailingEventStore.DefaultCode));
     }
 }

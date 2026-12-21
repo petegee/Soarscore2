@@ -350,4 +350,30 @@ public class RecordDiscretionaryPenaltyDecideTests
         result.IsFailure.Should().BeTrue();
         result.Code.Should().Be("competition.competitor.notFound");
     }
+
+    [Fact]
+    public void Discretionary_penalty_naming_a_task_round_that_was_never_drawn_is_refused_under_its_own_command()
+    {
+        var (competition, competitor) = SeedCompetition(SeedF5K.Definition);
+
+        var result = competition.RecordDiscretionaryPenalty(
+            competitor, new TaskRoundCoordinate(0, 9, 1), new PenaltyEffectSpec(PenaltyEffect.DeductPoints, 100m), ValidReason, null);
+
+        result.IsFailure.Should().BeTrue();
+        result.Code.Should().Be("recordDiscretionaryPenalty.taskRoundNotFound");
+    }
+
+    [Fact]
+    public void Discretionary_penalty_with_a_blank_recorder_is_refused_but_an_absent_one_is_accepted()
+    {
+        var (competition, competitor) = SeedCompetition(SeedF5K.Definition);
+        var effect = new PenaltyEffectSpec(PenaltyEffect.DeductPoints, 100m);
+
+        var blank = competition.RecordDiscretionaryPenalty(competitor, null, effect, ValidReason, "  ");
+        var absent = competition.RecordDiscretionaryPenalty(competitor, null, effect, ValidReason, null);
+
+        blank.IsFailure.Should().BeTrue();
+        blank.Code.Should().Be("recordDiscretionaryPenalty.byBlank");
+        absent.IsSuccess.Should().BeTrue();
+    }
 }

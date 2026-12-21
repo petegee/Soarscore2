@@ -101,6 +101,19 @@ public class TapeAmendmentDecideTests
     }
 
     [Fact]
+    public void Amend_with_an_instrument_and_no_number_is_refused_as_no_reading()
+    {
+        var entry = WithCaptured("landingDistance", MeasuredValue.Of(96m), "nz-f3j-side", Declared);
+
+        var refused = entry.AmendMeasurement(
+            1, "landingDistance", new MeasuredValue { Kind = MeasuredKind.Number }, "no mark", "the scorer",
+            DateTimeOffset.UtcNow, SampleMetrics, "nz-f3j-side", Declared);
+
+        refused.Code.Should().Be("amendMeasurement.readingNotOnScale");
+        refused.Message.Should().Contain("'no reading'");
+    }
+
+    [Fact]
     public void Amend_reading_to_reading_restates_the_instrument_with_no_rounding()
     {
         var entry = WithCaptured("landingDistance", MeasuredValue.Of(96m), "nz-f3j-side", Declared);
@@ -146,6 +159,7 @@ public class TapeAmendmentDecideTests
 
         refused.IsFailure.Should().BeTrue();
         refused.Code.Should().Be("amendMeasurement.readingNotOnScale");
+        refused.Message.Should().Contain("'96'").And.Contain("instrument 'other-side'").And.Contain("exact member");
 
         // 50 is on the other side — the switch lands.
         var switched = entry.AmendMeasurement(

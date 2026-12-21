@@ -4,6 +4,7 @@
 using System.Collections.Immutable;
 using AwesomeAssertions;
 using CsCheck;
+using Soarscore.Application.Auth;
 using Soarscore.Application.Queries.Competitions;
 using Soarscore.Application.Queries.Entries;
 using Soarscore.Application.Queries.People;
@@ -103,6 +104,56 @@ public class GetCompetitionPenaltiesHandlerTests
 
         listed.Select(r => r.Competitor).Should().BeEquivalentTo("Sam Smith (#1)", "Sam Smith (#3)");
         listed.Select(r => r.CompetitorRef).ToHashSet().Should().BeEquivalentTo(new HashSet<CompetitorId> { CompetitorFor(1), CompetitorFor(3) });
+    }
+
+    // Penalties appended in one batch share a store time, so the stream id and then the version order them.
+    [Fact]
+    public async Task Penalties_recorded_at_the_same_instant_list_by_stream_id_then_version()
+    {
+        var world = await WorldAsync(
+            competitionPenalties: [DeclaredPenalty(1, by: null), DeclaredPenalty(2, by: null)],
+            entryPenalties:
+            [
+                (3, [FlightPenalty(1), FlightPenalty(2)], new TaskRoundCoordinate(0, 1, 1)),
+                (3, [FlightPenalty(3), FlightPenalty(4)], new TaskRoundCoordinate(0, 2, 1)),
+            ]);
+        (Guid StreamId, (string Competitor, int? Flight)[] Rows)[] streams =
+        [
+            (world.Id.Value, [("Pilot 1 (#1)", null), ("Pilot 2 (#2)", null)]),
+            (world.EntryStreams[0].Id.Value, [("Pilot 3 (#3)", 1), ("Pilot 3 (#3)", 2)]),
+            (world.EntryStreams[1].Id.Value, [("Pilot 3 (#3)", 3), ("Pilot 3 (#3)", 4)]),
+        ];
+
+        var result = await new GetCompetitionPenaltiesHandler(new SameInstantEventStore(world.Store), world.Entries, world.People)
+            .HandleAsync(new GetCompetitionPenalties(world.Id), TestContext.Current.CancellationToken);
+
+        result.Value.Select(r => (r.Competitor, r.FlightSequence))
+            .Should().Equal(streams.OrderBy(s => s.StreamId).SelectMany(s => s.Rows));
+    }
+
+    // Reads every event as appended at one instant, as a store batch does.
+    private sealed class SameInstantEventStore(IEventStore inner) : IEventStore
+    {
+        public Task<Result<long>> AppendAsync(
+            Guid streamId, ExpectedVersion expected, Actor actor, IReadOnlyList<IDomainEvent> events, CancellationToken cancellationToken = default) =>
+            inner.AppendAsync(streamId, expected, actor, events, cancellationToken);
+
+        public async Task<Result<IReadOnlyList<RecordedEvent>>> ReadStreamAsync(
+            Guid streamId, long fromVersion, CancellationToken cancellationToken = default)
+        {
+            var read = await inner.ReadStreamAsync(streamId, fromVersion, cancellationToken);
+            return read.IsFailure
+                ? read
+                : Result<IReadOnlyList<RecordedEvent>>.Success([.. read.Value.Select(e => e with { RecordedAt = DateTimeOffset.UnixEpoch })]);
+        }
+
+        public Task<Result<IReadOnlyDictionary<Guid, IReadOnlyList<RecordedEvent>>>> ReadStreamsAsync(
+            IReadOnlyCollection<Guid> streamIds, CancellationToken cancellationToken = default) =>
+            inner.ReadStreamsAsync(streamIds, cancellationToken);
+
+        public Task<Result<IReadOnlyList<RecordedEvent>>> ReadAllAsync(
+            long fromPosition, int batchSize, CancellationToken cancellationToken = default) =>
+            inner.ReadAllAsync(fromPosition, batchSize, cancellationToken);
     }
 
     // Property over generated penalties: the listing, order and row fields. Pilots are drawn from

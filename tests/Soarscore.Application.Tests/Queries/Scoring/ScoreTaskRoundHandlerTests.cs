@@ -1229,4 +1229,49 @@ public class ScoreTaskRoundHandlerTests
 
         return competitionId;
     }
+
+    private static ClassDefinition LastFlightDefinition(ImmutableArray<Parameter> parameters = default, NumberOrParam? cap = null) =>
+        ClassDefinitionFixtures.WithSingleTask(
+            ClassDefinitionFixtures.Minimal() with { Parameters = parameters.IsDefault ? [] : parameters },
+            new TaskDefinition
+            {
+                Code = "A",
+                Name = "Task A",
+                Metrics = [new MetricDefinition { Name = "flightTime", Kind = MeasuredKind.Number, Unit = "s" }],
+                Flights = new LastFlight(),
+                Timing = new TaskTiming { Kind = WorkingTimeKind.Fixed, WorkingTime = 600 },
+                Score = [new RateTerm { MetricRef = "flightTime", Rate = 1, Cap = cap }],
+            });
+
+    [Fact]
+    public async Task A_selected_flight_reports_its_own_sequence_not_its_place_in_the_selection()
+    {
+        var store = new FakeEventStore();
+        var entryQuery = new FakeEntryQuery();
+        var definition = LastFlightDefinition();
+        var (competition, competitionId, group, competitors) = SeedDrawnGroup(store, definition, 1);
+        OpenMultiFlightEntry(
+            store, entryQuery, definition, competition, competitionId, group, competitors[0],
+            [[("flightTime", MeasuredValue.Of(120m))], [("flightTime", MeasuredValue.Of(200m))]]);
+
+        var views = await ScoreSeededGroup(store, entryQuery, competitionId);
+
+        var row = views.Should().ContainSingle().Subject.Results.Should().ContainSingle().Subject;
+        row.RawScore.Should().Be(200m);
+        row.Flights.Should().ContainSingle().Which.Sequence.Should().Be(2);
+    }
+
+    [Fact]
+    public async Task A_parameter_nobody_bound_fails_the_score_with_parameterUnbound()
+    {
+        var store = new FakeEventStore();
+        var entryQuery = new FakeEntryQuery();
+        var definition = LastFlightDefinition([new Parameter { Name = "cap", Unit = "s" }], NumberOrParam.Param("cap"));
+        var (competitionId, _, _) = SeedGroupWithCaptures(store, entryQuery, definition, [[("flightTime", MeasuredValue.Of(100m))]]);
+
+        var result = await new ScoreTaskRoundHandler(store, entryQuery).HandleAsync(
+            new ScoreTaskRound(competitionId, PhaseOrdinal, RoundOrdinal, TaskRoundOrdinal, null), TestContext.Current.CancellationToken);
+
+        (result.IsFailure, result.Code).Should().Be((true, "scoreTaskRound.parameterUnbound"));
+    }
 }
