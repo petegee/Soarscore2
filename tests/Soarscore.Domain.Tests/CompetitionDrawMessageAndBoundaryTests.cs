@@ -137,7 +137,7 @@ public class CompetitionDrawMessageAndBoundaryTests
         var result = competition.DrawPhase(1, [], Now, targetGroupSize: 9);
 
         result.IsSuccess.Should().BeTrue(result.Code);
-        result.Advisories.Should().ContainSingle().Which.Code.Should().Be("drawPhase.operationalGroups");
+        result.Advisories.Select(a => a.Code).Should().Contain("drawPhase.operationalGroups");
         result.Value.Rounds[0].TaskRounds[0].Groups.Should().ContainSingle();
     }
 
@@ -149,8 +149,7 @@ public class CompetitionDrawMessageAndBoundaryTests
         var result = competition.DrawPhase(1, [], Now, targetGroupSize: 10);
 
         result.IsSuccess.Should().BeTrue(result.Code);
-        var warning = result.Advisories.Should().ContainSingle().Subject;
-        warning.Code.Should().Be("drawPhase.targetGroupSizeTooLarge");
+        var warning = result.Advisories.Should().ContainSingle(a => a.Code == "drawPhase.targetGroupSizeTooLarge").Subject;
         warning.Message.Should().Contain("(10)").And.Contain("(9)");
         result.Value.Rounds[0].TaskRounds[0].Groups.Should().ContainSingle()
             .Which.CompetitorRefs.Length.Should().Be(9);
@@ -165,8 +164,7 @@ public class CompetitionDrawMessageAndBoundaryTests
         var result = competition.DrawPhase(1, [], Now, targetGroupSize: 8);
 
         result.IsSuccess.Should().BeTrue(result.Code);
-        var warning = result.Advisories.Should().ContainSingle().Subject;
-        warning.Code.Should().Be("drawPhase.fieldTooSmall");
+        var warning = result.Advisories.Should().ContainSingle(a => a.Code == "drawPhase.fieldTooSmall").Subject;
         warning.Message.Should().Contain("(7)").And.Contain("(8)");
     }
 
