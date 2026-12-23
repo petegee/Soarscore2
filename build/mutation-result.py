@@ -15,7 +15,8 @@ An accepted-mutants file ({"files": {path: [{"mutator", "original", "replacement
 "reason"}]}}) takes named mutants out of the count: an entry matches one unkilled
 mutant with that mutator, original text and replacement, wherever it sits in the
 file. An entry that matches nothing is stale and shows as "stale_accepted", which
-fails the gate until the entry is removed.
+fails the gate until the entry is removed. A mutant killed only by a time limit
+may survive on a faster run, so it keeps its entry from going stale.
 """
 import json
 import sys
@@ -24,6 +25,8 @@ from pathlib import Path
 
 UNKILLED = ("Survived", "NoCoverage", "Timeout")
 COUNTED = UNKILLED + ("Killed",)
+# How a report's statusReason words a kill that no test assertion made.
+TIMED_OUT = ("MutationTimeoutException", "after a timeout kill", "hard-killed")
 
 
 def load_reports(pairs, root):
@@ -50,14 +53,18 @@ def unkilled_of(name, file, accepted):
     """(unaccepted unkilled mutants of one file, accepted entries that matched nothing)."""
     lines = file["source"].split("\n")
     open_entries = list(accepted.get(name, []))
-    left = []
-    for m in sorted((m for m in file["mutants"] if m["status"] in UNKILLED), key=lambda m: m["location"]["start"]["line"]):
+    def take(m):
         key = (m["mutatorName"], squash(original_text(lines, m["location"])), squash(m["replacement"]))
         hit = next((e for e in open_entries if (e["mutator"], squash(e["original"]), squash(e["replacement"])) == key), None)
-        if hit is None:
-            left.append(m)
-        else:
+        if hit is not None:
             open_entries.remove(hit)
+        return hit is not None
+
+    unkilled = sorted((m for m in file["mutants"] if m["status"] in UNKILLED), key=lambda m: m["location"]["start"]["line"])
+    left = [m for m in unkilled if not take(m)]
+    for m in file["mutants"]:
+        if m["status"] == "Killed" and any(mark in m.get("statusReason", "") for mark in TIMED_OUT):
+            take(m)
     return left, open_entries
 
 
@@ -151,6 +158,12 @@ def self_test():
         assert result(one, accepted)["files"]["src/P/B.cs"] == {"unkilled": 1}
         shown = detail(one, ["src/P/Sub/A.cs"], accepted)
         assert shown[0].endswith(": 2 surviving, uncovered or timed-out mutants") and "stale accepted entry" in shown[-1], shown
+        slow = mutant("Killed", 2, 7, 13) | {"statusReason": "warm lane: T — MutationTimeoutException"}
+        asserted = mutant("Killed", 2, 7, 13) | {"statusReason": "warm lane: T — expected 1"}
+        entry = {"a.cs": [{"mutator": "Equality", "original": "a >= b", "replacement": "x", "reason": "equivalent"}]}
+        # A timed-out kill keeps its entry; a kill by a test leaves the entry stale.
+        assert unkilled_of("a.cs", {"source": text, "mutants": [slow]}, entry) == ([], [])
+        assert unkilled_of("a.cs", {"source": text, "mutants": [asserted]}, entry) == ([], entry["a.cs"])
         spanning = {"start": {"line": 2, "column": 3}, "end": {"line": 3, "column": 3}}
         assert squash(original_text(source, spanning)) == "if (a >= b) ta"
     first = {"files": {"a.cs": {"unkilled": 5}, "b.cs": {"unkilled": 1}}}

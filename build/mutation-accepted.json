@@ -644,6 +644,12 @@
         "original": "currentMax + 2 - lowestCeiling",
         "replacement": "currentMax + 2 + lowestCeiling",
         "reason": "equivalent: the ceiling currentMax + 1 admits every partition, so no larger ceiling admits one it refused"
+      },
+      {
+        "mutator": "Arithmetic",
+        "original": "(this.pilotCount + 63) / 64",
+        "replacement": "(this.pilotCount + 63) * 64",
+        "reason": "equivalent: the pilot bit set is only larger than it needs to be"
       }
     ],
     "src/Soarscore.Domain/Competitions/GroupCandidates.cs": [
@@ -670,6 +676,12 @@
         "original": "!needsWorstPair",
         "replacement": "needsWorstPair",
         "reason": "equivalent: a group that misses the worst pair has a lower bound above the limit at the last depth, so it is pruned before this test"
+      },
+      {
+        "mutator": "Boolean",
+        "original": "false",
+        "replacement": "true",
+        "reason": "equivalent: the next depth then holds too few pilots, so the search loop backs out of it at once"
       }
     ],
     "src/Soarscore.Domain/Competitions/Competition.cs": [
@@ -1574,12 +1586,6 @@
         "original": "true",
         "replacement": "false",
         "reason": "equivalent: the Success payload of this internal check is never read; callers test IsFailure only"
-      },
-      {
-        "mutator": "Boolean",
-        "original": "true",
-        "replacement": "false",
-        "reason": "equivalent: the Success payload of this internal check is never read; callers test IsFailure only"
       }
     ],
     "src/Soarscore.Domain/Competitions/Competition.Entries.cs": [
@@ -2441,6 +2447,20 @@
         "original": "a.Value.CompareTo(b.Value) <= 0",
         "replacement": "a.Value.CompareTo(b.Value) < 0",
         "reason": "equivalent: when the two ids are equal, swapping them gives the same pair"
+      }
+    ],
+    "src/Soarscore.Domain/Competitions/PhaseValidity.cs": [
+      {
+        "mutator": "Assignment",
+        "original": "roundsFlown += flownRounds.Length;",
+        "replacement": "roundsFlown -= flownRounds.Length;",
+        "reason": "equivalent: the count is only compared with zero, and a sum of round counts is zero either way"
+      },
+      {
+        "mutator": "String",
+        "original": "\"Every class minimum was met, so no below-minimum reason applies.\"",
+        "replacement": "\"\"",
+        "reason": "free-text message; clients match on the code finalise.reasonNotNeeded"
       }
     ]
   }
