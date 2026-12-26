@@ -13,7 +13,7 @@ public class ClassDefinitionHashUnchangedTests
 {
     private static readonly IReadOnlyDictionary<string, string> PinnedHashes = new Dictionary<string, string>
     {
-        ["10-f3k"] = "e10a77c7cd3e49e0c14390261aff79d02fed010371baf189b6f4432b623616a9",
+        ["10-f3k"] = "beda0b9aa181c16c4d2149c753b65e01162e401dbd8b74ba7cf8dd67927eb3da",
         ["20-f3b"] = "01956237af8afaebc898d6b8c7144b9964f9f5992ae441a59b80679c45e4e483",
         ["30-f5j"] = "ad4eb9510fd577959e70fefcfead654b5e2ad3aa54c645332844d432b36085c7",
         ["31-f5j-gliderscore"] = "2569f2bef88019fbe2aa3eea593343d5e14805d1005500661aa40f413db6c26c",
@@ -26,7 +26,7 @@ public class ClassDefinitionHashUnchangedTests
         ["81-nz-m-ndc"] = "5cffa01f58d780eb5ada00bc8f796afde0af3b36a827c58462255111e501a42f",
         ["83-nz-n-ales123"] = "e1f88df52397c6e6c7d06009c5f7262957d0d033e2effd2bd291d16006384ecf",
         ["85-nz-p-radian"] = "855a47047437c959b5d6a082634fb04b2912547665fa73cf882b1a6d837463f2",
-        ["85b-nz-f3k-ndc"] = "550d44da7ce2b93ed12d1d7f4b32c75c2d19f2a93412838193f5ec76706d08d5",
+        ["85b-nz-f3k-ndc"] = "5397637f4ffdc237542f90cac0f74b583d4e89d612314716ce6976c0bfc04911",
         ["85c-nz-f5j-ndc"] = "e4a5f7320d492085e18890526556a258b7630b1a2b482059c7e92cec8e6c8d13",
         ["85d-nz-f5k-ndc"] = "862fe7ebb7d5d091987c9e5da6a6120d323c9ca2df51838ac659fe5040e09e7e",
         ["85e-nz-f3k-gliderscore"] = "3bdd4d0b2d8de974a5dad1b73467c482921d16147ccff1af1be5fceb4d5a9138",

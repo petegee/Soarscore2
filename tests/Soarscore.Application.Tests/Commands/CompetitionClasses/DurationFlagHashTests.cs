@@ -13,7 +13,7 @@ public class DurationFlagHashTests
 {
     private static readonly ImmutableDictionary<string, string> RecordedHashes = new Dictionary<string, string>
     {
-        ["10-f3k"] = "d6ab4f46cf9c567165d494da6b4ae6413059b8c4b33453f2aa0f82507037e3eb",
+        ["10-f3k"] = "5d7955503845f7491f1636aa1f4e82c6e9d9c83d0cbb56e56176e666188caa44",
         ["20-f3b"] = "668b9c78a5a889430511a00433cd7962e321be27145234bb16288dfb94ca146a",
         ["30-f5j"] = "713c67ffb6e809c69e20eb97792807d5e48278e35b3a871ebba0faa96648ccf6",
         ["31-f5j-gliderscore"] = "fe0702790d656c72124f27accf1bc3c4c8f4e8b8ee9e0a04464d32aa6e6b39d0",
@@ -26,7 +26,7 @@ public class DurationFlagHashTests
         ["81-nz-m-ndc"] = "45b9243a16ba41ba746eb2ce3b2aa19e5eb75a7d83fe0e1415cd5879701a62f2",
         ["83-nz-n-ales123"] = "63afcf7197f211de37491c2d56ae41ada27d83cfe5704589a68d89b71739f93a",
         ["85-nz-p-radian"] = "0166d0356efec77ab1a94027b0b50ff09925f5aae5b4ffd081d6bd4fcec2c42e",
-        ["85b-nz-f3k-ndc"] = "bc1aa26aab0caca14cb0b40c2b988266cc3565aa84e809ac2b3dd06b8f9e8e3f",
+        ["85b-nz-f3k-ndc"] = "d6b2002f773962bb5d9389ccccb33a6d816310a4a40b7367d43d702418d2903e",
         ["85c-nz-f5j-ndc"] = "66f35f805ac2b2ca811d9d0d5b41fb97ee094a16cec1d737586a74c7e62f889f",
         ["85d-nz-f5k-ndc"] = "bfc3caa3127cdca8a61ad1572bd791b5f4df9af1e9797499563bf0912b1189ad",
         ["85e-nz-f3k-gliderscore"] = "9b2f16e7bfe9319b98fd0992e61e6c05e3f844228cede0cfa3c8929763d76428",

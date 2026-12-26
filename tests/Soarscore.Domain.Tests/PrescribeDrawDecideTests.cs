@@ -445,8 +445,9 @@ public class PrescribeDrawDecideTests
     [Fact]
     public void PrescribeDraw_with_a_field_smaller_than_minPerGroup_fails_with_a_stable_code()
     {
-        // F3K.9.1's minimum of 5 is mandatory (shall), refused before any partition check.
-        var competition = CompetitionAdopting(SeedF3K.Definition, 4);
+        // A doctored Shall minimum of 5 on F3K's Task A is refused before any partition check.
+        var definition = WithTaskGroup(SeedF3K.Definition, "A", new GroupConstraint { MinPerGroup = 5, MinEnforcement = MinEnforcement.Shall });
+        var competition = CompetitionAdopting(definition, 4);
         var field = EligibleField(competition);
 
         var result = competition.PrescribeDraw([MakeRound("A", [.. field])], "CD", Now);
@@ -550,8 +551,9 @@ public class PrescribeDrawDecideTests
     [Fact]
     public void PrescribeDraw_with_a_group_below_the_class_minimum_fails_with_a_stable_code()
     {
-        // Both groups clear the 2-member floor; the four-member one is below F3K.9.1's mandatory five.
-        var competition = CompetitionAdopting(SeedF3K.Definition, 10);
+        // Both groups clear the 2-member floor; the four-member one is below a doctored Shall minimum of 5.
+        var definition = WithTaskGroup(SeedF3K.Definition, "A", new GroupConstraint { MinPerGroup = 5, MinEnforcement = MinEnforcement.Shall });
+        var competition = CompetitionAdopting(definition, 10);
         var field = EligibleField(competition);
 
         var result = competition.PrescribeDraw(

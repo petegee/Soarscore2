@@ -262,3 +262,8 @@ the discharging story and git history are the record.
 - [ ] No post-deploy smoke of a signed-in read. A deploy is not checked against a copy of the deployed database, so a stored document the new code cannot read only shows up as a 500 in the UI. Add a staging step that runs `GET /competitions` as an Organiser against a database copy.
 - [ ] Dead code in `PhaseAggregator`. The drop-by-round predicate `g.Sum(...) != 0 || g.Any()` (around line 134) is always true, since a non-empty group always satisfies `Any()`, so the sum test never decides anything. Remove the redundant half, or fix the predicate if it was meant to exclude rounds with no recorded score.
 - [ ] Redundant flag in `ScoringService.Walk.cs`. `CollapseCandidates` ORs `destinationGroup.Any(c => c.Disqualified)` into the competitor's flags, but `CollectCandidates` already adds each candidate's disqualified flag as it collects. The second add is unreachable work; remove it.
+- [ ] Four class copies in `docs/verification/` are out of date: `publish-f3b-body.json`,
+  `publish-f3j-body.json`, `publish-f5k-body.json` and `publish-nz-m-ales200-body.json`
+  differ from their seeds in `tools/Soarscore.SeedData/json/`. The walkthroughs beside
+  them publish these copies, so a re-run tests old class rules. Regenerating them edits
+  `docs/`, so it needs the owner's approval.

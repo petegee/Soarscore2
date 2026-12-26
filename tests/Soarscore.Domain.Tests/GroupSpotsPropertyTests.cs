@@ -21,8 +21,7 @@ public class GroupSpotsPropertyTests
 
     private static readonly ClassDefinition F3K = Corpus.All[0].Definition;
 
-    // F3K's literal minPerGroup (F3K.9.1) lets the model predict draw success
-    // (eligible ≥ 5), and fields of 5..9 give exactly one group.
+    // Fields of 5 to 9 give exactly one group: F3K.9.1 asks for at least 5 competitors in a group.
     private const int MinPerGroupFloor = 5;
 
     private static readonly string[] CatalogueHead = ["A", "B", "C"];

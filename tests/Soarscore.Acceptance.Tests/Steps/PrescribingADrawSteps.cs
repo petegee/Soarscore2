@@ -38,6 +38,7 @@ public sealed class PrescribingADrawSteps
         var fileName = faiDesignation switch
         {
             "F3B" => "20-f3b",
+            "F3F" => "70-f3f",
             "F3K" => "10-f3k",
             "F5J" => "30-f5j",
             "NZ E-RES" => "88-nz-r-eres2m",
@@ -258,10 +259,11 @@ public sealed class PrescribingADrawSteps
     }
 
     // NZ.7.9(f)(iii): a minimum of 4 pilots a group "where possible".
-    [Then(@"^the prescription warns that group (\d+) of (\d+) pilots is below the E-RES minimum of (\d+)$")]
-    public async Task ThenThePrescriptionWarnsThatAGroupIsBelowTheEresMinimum(int groupOrdinal, int size, int minimum)
+    // F3K.9.1: a group must consist of at least 5 competitors; NZ clubs run smaller, so it warns.
+    [Then(@"^the prescription warns that group (\d+) of (\d+) pilots is below the (?:E-RES|F3K) minimum of (\d+)$")]
+    public async Task ThenThePrescriptionWarnsThatAGroupIsBelowTheMinimum(int groupOrdinal, int size, int minimum)
     {
-        this.rawResponse!.StatusCode.Should().Be(HttpStatusCode.OK, "a short E-RES group warns, it is never refused");
+        this.rawResponse!.StatusCode.Should().Be(HttpStatusCode.OK, "a short group warns, it is never refused");
         using var document = System.Text.Json.JsonDocument.Parse(
             await this.rawResponse.Content.ReadAsStringAsync(Xunit.TestContext.Current.CancellationToken));
         document.RootElement.TryGetProperty("warnings", out var warningsElement).Should().BeTrue();
@@ -272,8 +274,8 @@ public sealed class PrescribingADrawSteps
         warning.Message.Should().Contain($"({minimum})");
     }
 
-    [Then(@"^the drawn phase retains the E-RES warning naming group (\d+)$")]
-    public async Task ThenTheDrawnPhaseRetainsTheEresWarning(int groupOrdinal)
+    [Then(@"^the drawn phase retains the (?:E-RES|F3K) warning naming group (\d+)$")]
+    public async Task ThenTheDrawnPhaseRetainsTheShortGroupWarning(int groupOrdinal)
     {
         var phase = await CompetitionPhaseAsync();
         var warning = phase.Warnings.Where(w => w.Code == "prescribeDraw.groupBelowClassMinimum").Should().ContainSingle().Subject;
@@ -290,7 +292,7 @@ public sealed class PrescribingADrawSteps
         warning.Message.Should().Contain("5 member(s)");
     }
 
-    // A must-level minimum (F3K, 5) still refuses with the stable code, leaving the phase undrawn.
+    // A must-level minimum (F3F, 10) still refuses with the stable code, leaving the phase undrawn.
     [Then("^the prescription is refused as below the class minimum$")]
     public async Task ThenThePrescriptionIsRefusedAsBelowTheClassMinimum()
     {

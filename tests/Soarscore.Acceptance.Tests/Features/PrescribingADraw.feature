@@ -65,13 +65,23 @@ Feature: Prescribing a draw
     Then the prescription succeeds with a warning naming group 1
     And the drawn phase retains the warning naming group 1
 
-  Scenario: A below-minimum prescription under a shall-class is still refused
+  Scenario: An F3K group of four prescribes with a warning, retained on the phase
     Given a published F3K rulebook for prescribed drawing
     And a prescribed-draw competition with 10 registered competitors
     When the contest director tries to prescribe the preliminary phase naming these tasks and groups
-      | round | task | group | flying order    |
-      | 1     | A    | 1     | 1, 2, 3, 4      |
+      | round | task | group | flying order      |
+      | 1     | A    | 1     | 1, 2, 3, 4        |
       | 1     | A    | 2     | 5, 6, 7, 8, 9, 10 |
+    Then the prescription warns that group 1 of 4 pilots is below the F3K minimum of 5
+    And the drawn phase retains the F3K warning naming group 1
+
+  Scenario: A below-minimum prescription under a shall-class is still refused
+    Given a published F3F rulebook for prescribed drawing
+    And a prescribed-draw competition with 20 registered competitors
+    When the contest director tries to prescribe the preliminary phase setting these groups
+      | group | flying order                               |
+      | 1     | 1, 2, 3, 4, 5, 6, 7, 8, 9                  |
+      | 2     | 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20 |
     Then the prescription is refused as below the class minimum
     And the competition reads as having nothing drawn
 

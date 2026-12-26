@@ -29,8 +29,8 @@ internal static class SeedNzF3KNdc
         Metrics = FlightMetrics,
         Flights = new LastNFlights(2),
         Timing = new() { Kind = WorkingTimeKind.Fixed, WorkingTime = NumberOrParam.Param("workingTime.B") },
-        Group = new() { MinPerGroup = 5 },                                     // F3K.9.1 carries (ruling); governs the draw
-                                                                               // NO normalise: NZ.2.3(a) "Total is sum of raw scores"
+        Group = new() { MinPerGroup = 5, MinEnforcement = MinEnforcement.Should },  // F3K.9.1 (carries by ruling; governs the draw) requires at least 5 in a group; Should records NZ club practice, not the rule
+                                                                                    // NO normalise: NZ.2.3(a) "Total is sum of raw scores"
         FlightValidWhen = Predicate.All(
             Predicate.Is("landedWithinWindow", true),                                  // F3K.9.3
             Predicate.Is("launchedInWorkingTime", true)),                              // F3K.7
@@ -46,7 +46,7 @@ internal static class SeedNzF3KNdc
         Metrics = FlightMetrics,
         Flights = new AllFlights(),
         Timing = new() { Kind = WorkingTimeKind.Fixed, WorkingTime = 600, MaxLaunches = 2 },
-        Group = new() { MinPerGroup = 5 },                                     // F3K.9.1 carries (ruling); see TaskB
+        Group = new() { MinPerGroup = 5, MinEnforcement = MinEnforcement.Should },  // F3K.9.1 carries (ruling); see TaskB
         // NO normalise — see TaskB
         FlightValidWhen = Predicate.All(
             Predicate.Is("landedWithinWindow", true),                                  // F3K.9.3
@@ -61,7 +61,7 @@ internal static class SeedNzF3KNdc
         Metrics = FlightMetrics,
         Flights = new BestNFlights { Count = 5 },
         Timing = new() { Kind = WorkingTimeKind.Fixed, WorkingTime = 600 },
-        Group = new() { MinPerGroup = 5 },                                     // F3K.9.1 carries (ruling); see TaskB
+        Group = new() { MinPerGroup = 5, MinEnforcement = MinEnforcement.Should },  // F3K.9.1 carries (ruling); see TaskB
         // NO normalise — see TaskB
         FlightValidWhen = Predicate.All(
             Predicate.Is("landedWithinWindow", true),                                  // F3K.9.3
@@ -84,7 +84,7 @@ internal static class SeedNzF3KNdc
             TargetValues = [60, 120, 180, 240],
         },
         Timing = new() { Kind = WorkingTimeKind.Fixed, WorkingTime = 600 },
-        Group = new() { MinPerGroup = 5 },                                     // F3K.9.1 carries (ruling); see TaskB
+        Group = new() { MinPerGroup = 5, MinEnforcement = MinEnforcement.Should },  // F3K.9.1 carries (ruling); see TaskB
         // NO normalise — see TaskB
         FlightValidWhen = Predicate.All(
             Predicate.Is("landedWithinWindow", true),                                  // F3K.9.3

@@ -388,9 +388,9 @@ public class PhaseDrawnDecideTests
     [Fact]
     public void DrawPhase_with_a_field_smaller_than_minPerGroup_fails_with_a_stable_code()
     {
-        // F3K.9.1's minimum is 5 and mandatory (shall) — F3J's 6 is SHOULD
-        // (should-level-minima story) and now warns through instead.
-        var competition = CompetitionAdopting(SeedF3K.Definition, 4);
+        // A doctored Shall minimum of 5 on F3K's Task A; 4 eligible pilots cannot fill one group.
+        var definition = WithTaskGroup(SeedF3K.Definition, "A", new GroupConstraint { MinPerGroup = 5, MinEnforcement = MinEnforcement.Shall });
+        var competition = CompetitionAdopting(definition, 4);
 
         var result = competition.DrawPhase(1, ["A"], DateTimeOffset.UtcNow);
 
@@ -483,7 +483,8 @@ public class PhaseDrawnDecideTests
     [Fact]
     public void DrawPhase_with_targetGroupSize_below_a_shall_minimum_refuses()
     {
-        var competition = CompetitionAdopting(SeedF3K.Definition, 12);
+        var definition = WithTaskGroup(SeedF3K.Definition, "A", new GroupConstraint { MinPerGroup = 5, MinEnforcement = MinEnforcement.Shall });
+        var competition = CompetitionAdopting(definition, 12);
 
         var result = competition.DrawPhase(1, ["A"], DateTimeOffset.UtcNow, targetGroupSize: 3);
 
