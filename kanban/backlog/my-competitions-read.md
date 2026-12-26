@@ -41,7 +41,7 @@ with 40 past competitions means about 40 reads to open the list.
 - **Out of scope:** the hand-over's optional cross-competition entry list is
   `kanban/backlog/my-entries-read.md`.
 
-## Decisions (proposed by product owner, 2026-12-27 — owner approval pending)
+## Decisions (owner, 2026-12-27)
 
 **Track:** standard — a query and API surface over an existing read model. No
 scoring behaviour changes.
