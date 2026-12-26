@@ -1,6 +1,6 @@
 # Story — Let F3K groups smaller than five draw with a warning
 
-**Raised:** 2026-12-26 (owner, asking why an F3K draw cannot go below five a group)
+**Started:** 2026-12-26 · **Raised:** 2026-12-26 (owner, asking why an F3K draw cannot go below five a group)
 
 ## What
 
