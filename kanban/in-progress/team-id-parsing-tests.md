@@ -1,6 +1,7 @@
 # Story — Remove the unused team-id parsers and pin the protected-pair order
 
 **Raised:** 2026-12-15 (found by the mutation gate in `kanban/completed/mutation-testing-with-stryker.md`)
+**Started:** 2026-12-27
 
 ## What
 `ScoringTeamId` and `ProtectionGroupId` (`src/Soarscore.Domain/Competitions/Teams.cs`)

@@ -13,7 +13,7 @@ The Scorer, Contest Director and Pilot rely on the draw, scoring and penalty cod
 ## Premises re-verified (kanban rule 8, 2026-12-20)
 - The gate, nightly workflow, baseline and accepted-mutants file are on `master` (`build/check-mutation.sh`, `build/mutation-baseline.json`, `build/mutation-accepted.json`). The earlier note that the gate lived only on an unmerged branch is gone.
 - The baseline is the survivor list: no 85-minute run is needed to start. Totals drifted from the first snapshot (Domain 546 → 554, `Teams.cs` 6 → 7, `ScoringService.Walk.cs` 32 → 38); the baseline wins.
-- `Teams.cs` is already a stub, `kanban/backlog/team-id-parsing-tests.md` (six `TryParse` mutants plus the `ProtectedPair` `A`-is-smaller assertion). A completed story cites that path and completed stories are never edited, so the stub stays and **this story leaves `Teams.cs` to it**.
+- `Teams.cs` is already a stub, `kanban/in-progress/team-id-parsing-tests.md` (six `TryParse` mutants plus the `ProtectedPair` `A`-is-smaller assertion). A completed story cites that path and completed stories are never edited, so the stub stays and **this story leaves `Teams.cs` to it**.
 - `build/mutation-accepted.json` matches one mutant per entry (mutator, original text, replacement): there is no wildcard, and an entry that matches nothing fails the gate. Accepting many mutants costs one entry each.
 - Heavy property tests time out under a full run, so some verdicts flip between runs (about 34 in `GroupCandidates.cs`, `ScoringService.Walk.cs`, `RoundSearch.cs`, `FlightMetricResolution.cs`). The gate re-runs a worse file alone before failing it; use `--files <file>` for the real number.
 
@@ -49,7 +49,7 @@ Each item ends the same way: run `build/check-mutation.sh --files <the item's fi
 - **WI-4 — Application commands and validation.** `ClassDefinitionValidation.cs` (47), `ClassDefinitionIngestion.cs` (7), `OpenEntry.Guard.cs` (11), `ScoreTaskRound*.cs` (10), `RejectDraw.cs` (7), `PrescribeDraw.cs` (4), `AmendMeasurement.cs` (4), `CreateCompetition.cs` (3), `CorrectInstrumentDeclaration.cs` (3), `LinkSignIn.cs` (8), `CreatePilotGroup.cs` (4), and the pilot-group and people commands.
 - **WI-5 — Application reads, policies and tapes.** `EventLogSummariser.cs` (34), `CompetitionProjection.cs` (9), `GetDrawMatrix.Matrix.cs` (5), `TaskResolver.cs` (5), `TapeIntegrity.cs` (5), `ITapeCatalogue.cs` (4), `CapturePolicyPolicy*.cs` (9), `ContactDetailsPolicy.cs` (2), `CurrentUser.cs` (3).
 - **WI-6 — The tail.** Every remaining file with a non-zero baseline in `build/mutation-baseline.json`.
-- **WI-7 — Reconcile.** Delete nothing from `src/`. Confirm `Teams.cs` is untouched here and still owned by `kanban/backlog/team-id-parsing-tests.md`. Record any bug found as a backlog stub, and any settled non-decision in `kanban/deferred-decisions.md`.
+- **WI-7 — Reconcile.** Delete nothing from `src/`. Confirm `Teams.cs` is untouched here and still owned by `kanban/in-progress/team-id-parsing-tests.md`. Record any bug found as a backlog stub, and any settled non-decision in `kanban/deferred-decisions.md`.
 
 The story is large; each WI is independently shippable, and `/start-story` may take them one per sitting.
 
