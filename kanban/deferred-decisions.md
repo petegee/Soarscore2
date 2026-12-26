@@ -158,11 +158,13 @@ Drained from `gap.md` (deleted 2026-08-16); decisions dated where the record has
   `PhaseDrawn.Warnings` entry per breach (retained on the phase, so the log
   keeps the trace and the existing `GET /competition` surfaces it), carried
   synchronously on `Result<T>.Advisories` (200 with an advisory extension).
-  SHOULD-marked: F3J / F5J / F5J-NDC min-6; shall-hard unchanged: FAI F3K 5
-  (the `85e` NZ GliderScore F3K seed is `Should` by owner decision 2026-11-19, recording
-  NZ club practice), F3F 10 (contingency scope noted). F3B 5/3/8 is also `Should` by owner decision
-  2026-11-16, recording NZ club practice and not the rule (`F3B.1.8 b` says "must"),
-  so the seed deliberately runs looser than the rulebook. The mechanism half of this
+  SHOULD-marked: F3J / F5J / F5J-NDC min-6; shall-hard unchanged: F3F 10
+  (contingency scope noted). The `85e` NZ GliderScore F3K seed is `Should` by owner
+  decision 2026-11-19, recording NZ club practice. FAI F3K 5 and F3K NDC 5 are also
+  `Should` by owner decision 2026-12-26, recording NZ club practice and not the rule
+  (`F3K.9.1` says "must"), delivered by `kanban/completed/f3k-group-minimum-warns.md`.
+  F3B 5/3/8 is also `Should` by owner decision 2026-11-16, recording NZ club practice
+  and not the rule (`F3B.1.8 b` says "must"), so the seed deliberately runs looser than the rulebook. The mechanism half of this
   deferral is discharged; the principle half stands.
 
 ## Task-round lifecycle and finalisation

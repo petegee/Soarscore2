@@ -187,7 +187,9 @@ public class F3KSeedMinimumTests
             t =>
             {
                 var (field, wanted, tasks) = t;
-                AssertWarned(Schedule(className, field, tasks, wanted).Warnings, DrawGroupBelow, wanted < Minimum ? EveryRound(tasks) : []);
+                var schedule = Schedule(className, field, tasks, wanted);
+                AssertWarned(schedule.Warnings, DrawGroupBelow, wanted < Minimum ? EveryRound(tasks) : []);
+                schedule.MinPerGroupByTaskRound.Should().OnlyContain(size => size == wanted);
             },
             iter: 100);
     }
@@ -350,6 +352,7 @@ public class F3KSeedMinimumTests
 
         AssertDrawWarned(mistyped, DrawFieldTooSmall, EveryRound(tasks));
         AssertDrawWarned(usual, DrawFieldTooSmall);
+        AssertDrawWarned(usual, DrawGroupBelow);
         SizesByRound(mistyped.Value).Concat(SizesByRound(usual.Value)).Should().AllSatisfy(sizes => sizes.Should().Equal(6, 6));
     }
 

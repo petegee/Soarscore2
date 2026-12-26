@@ -262,3 +262,13 @@ the discharging story and git history are the record.
 - [ ] No post-deploy smoke of a signed-in read. A deploy is not checked against a copy of the deployed database, so a stored document the new code cannot read only shows up as a 500 in the UI. Add a staging step that runs `GET /competitions` as an Organiser against a database copy.
 - [ ] Dead code in `PhaseAggregator`. The drop-by-round predicate `g.Sum(...) != 0 || g.Any()` (around line 134) is always true, since a non-empty group always satisfies `Any()`, so the sum test never decides anything. Remove the redundant half, or fix the predicate if it was meant to exclude rounds with no recorded score.
 - [ ] Redundant flag in `ScoringService.Walk.cs`. `CollapseCandidates` ORs `destinationGroup.Any(c => c.Disqualified)` into the competitor's flags, but `CollectCandidates` already adds each candidate's disqualified flag as it collects. The second add is unreachable work; remove it.
+- [ ] The F3K class copy in `docs/verification/publish-f3k-body.json` is out of date.
+  `docs/verification/catalogue-choice-draw-e2e.http` publishes it and says to regenerate
+  it when the seed changes, but it already differs from
+  `tools/Soarscore.SeedData/json/10-f3k.json`. Regenerating it edits `docs/`, so it needs
+  the owner's approval.
+- [ ] `FinaliseBelowMinimumPropertyTests.The_generator_reaches_every_class_of_case` may be
+  flaky. It failed in some trial baseline runs of the mutation tool, when its random cases
+  never produced "tasks unmet", and passed when repeated. The mutation tool aborts on a
+  failing baseline, so a miss would fail the nightly run. Generate each class of case
+  directly, or raise the sample size.

@@ -724,7 +724,7 @@
       "duplicates": 2
     },
     "tools/Soarscore.SeedData/SeedF3K.cs": {
-      "duplicates": 2
+      "duplicates": 3
     },
     "tools/Soarscore.SeedData/SeedF5J.cs": {
       "duplicates": 3
@@ -748,7 +748,7 @@
       "duplicates": 0
     },
     "tools/Soarscore.SeedData/SeedNzF3kGliderscore.cs": {
-      "duplicates": 1
+      "duplicates": 2
     },
     "tools/Soarscore.SeedData/SeedNzF3kNdc.cs": {
       "duplicates": 2

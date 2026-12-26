@@ -1,6 +1,6 @@
 # Story — Let F3K groups smaller than five draw with a warning
 
-**Started:** 2026-12-26 · **Raised:** 2026-12-26 (owner, asking why an F3K draw cannot go below five a group)
+**Red commit:** f49e2ad2 · **Started:** 2026-12-26 · **Raised:** 2026-12-26 (owner, asking why an F3K draw cannot go below five a group)
 
 ## What
 
@@ -9,6 +9,9 @@ pilots. The draw or prescription succeeds and records a warning, as F3B, F3J, F5
 the GliderScore F3K class already do. Only class data changes: the minimum stays 5,
 and its hardness goes from refuse (`MinEnforcement.Shall`, the default) to warn
 (`MinEnforcement.Should`).
+
+One more refusal softens with it: a requested size bigger than the field now draws the
+usual groups with a warning. Twelve pilots with 14 typed by mistake draw as 6 + 6.
 
 ## Why it matters
 
@@ -36,10 +39,20 @@ deliberately.
 1. **Both classes warn, neither refuses.** FAI F3K and F3K NDC.
 2. **The number stays 5.** With no group size requested, the draw makes the same groups
    as today.
-3. **The two-pilot floor stays.** A lone pilot has nobody to be scored against.
+3. **The two-pilot floor stays for requested sizes and prescribed groups.** A field of
+   one pilot draws alone with a warning, as F3B, F3J and F5J already do. Stopping that
+   for every class is `kanban/backlog/refuse-one-pilot-draw.md`.
+4. **A requested size above the field warns instead of refusing**, as for every other
+   class whose minimum is `Should`.
 
 Out of scope: the reflight minimum of 4 (`F3K.9.6`) still refuses, and F3F (10) and
 NZ Premier Duration (2) are unchanged.
+
+## Corrections (2026-12-26, plan audit, owner-approved)
+
+Decision 3 narrowed and Decision 4 added; INV-1 to INV-4 made exact (round limits, no
+dummies); INV-7 to INV-9 added; an F3K NDC scenario and the step work named; the
+comment-line limit stated in WI-1; WI-4 widened.
 
 ## Premises verified (2026-12-26, against `origin/master` 44244e49)
 
@@ -61,10 +74,13 @@ NZ Premier Duration (2) are unchanged.
 Corpus-affecting: seed data and the draw change, so the full GliderScore corpus runs
 locally.
 
-- **Invariants** (each for both classes):
-  - INV-1 For any field of 2 to 65 pilots and any round count, drawing with no
-    requested size succeeds. Each round carries exactly one `drawPhase.fieldTooSmall`
-    warning when the field is below 5, and none otherwise.
+- **Invariants** (each for both classes). Rounds are 1 to 13 for F3K and 1 to 4 for F3K
+  NDC, each round naming a different task. INV-1 to INV-4 and INV-7 to INV-9 are for
+  draws with no dummies. Warning counts are for the named code only; other codes, such
+  as `roundsBelowClassMinimum`, may also appear.
+  - INV-1 For any field of 2 to 65 pilots, drawing with no requested size succeeds. Each
+    round carries exactly one `drawPhase.fieldTooSmall` warning when the field is below
+    5, and none otherwise.
   - INV-2 For any requested size from 2 to 4, no larger than the field, the draw
     succeeds with exactly one `drawPhase.groupBelowClassMinimum` warning per round,
     and no group is smaller than the requested size. A requested size of 5 or more,
@@ -73,24 +89,44 @@ locally.
     exactly one `prescribeDraw.groupBelowClassMinimum` warning naming that round and
     group. Groups of 5 or more carry none.
   - INV-4 A prescribed group of one is refused with `prescribeDraw.groupTooSmall`.
-  - INV-5 Every task in every phase has minimum 5 and hardness `Should`.
+  - INV-5 Every task in every phase has minimum 5 and hardness `Should`, checked on the
+    class data.
   - INV-6 A class whose minimum is `Shall` still refuses, for both draw and
     prescription.
+  - INV-7 With a field of at least 5, a requested size above the field succeeds with
+    exactly one `drawPhase.fieldTooSmall` warning per round, and the group sizes are
+    those drawn when no size is requested.
+  - INV-8 With a field of 2 to 4, a prescription in groups of two or more succeeds with
+    one `prescribeDraw.fieldTooSmall` warning per round plus one
+    `prescribeDraw.groupBelowClassMinimum` warning per group.
+  - INV-9 A field of one, drawn with no requested size, draws as one group of one, with
+    one `drawPhase.fieldTooSmall` warning per round.
 - **Scenarios:**
   - `DrawingACatalogueChoicePhase.feature`: "Eight F3K pilots are drawn in two groups
     of four with a warning"
   - `DrawingACatalogueChoicePhase.feature`: "Four F3K pilots fly as one group with a
     warning"
+  - `DrawingACatalogueChoicePhase.feature`: "Eight F3K NDC pilots are drawn in two groups
+    of four with a warning"
   - `PrescribingADraw.feature`: "An F3K group of four prescribes with a warning,
     retained on the phase"
   - `PrescribingADraw.feature`: "A below-minimum prescription under a shall-class is
-    still refused" — kept, but moved from F3K to F3F (minimum 10)
+    still refused" — kept, but moved from F3K to F3F (minimum 10), with
+    20 pilots prescribed as 9 + 11
+- **Step work:** new draw steps for a requested size, group shape and warnings, and a
+  Given for F3K NDC, in `DrawingACatalogueChoicePhaseSteps.cs`. In
+  `PrescribingADrawSteps.cs`, F3F added to the rulebook switch, warning steps that take
+  the group size and minimum as parameters (today's steps hard-code 5 and 6), and the comment that
+  names F3K as the refusing class corrected. F3F has one fixed task, so its scenario uses
+  the "setting these groups" step with no task column.
 
 ## Work items
 
 - **WI-1** Set `MinEnforcement.Should` on the F3K minimum in `SeedF3K.cs` and on all
   four in `SeedNzF3kNdc.cs`. The comment says that `F3K.9.1` requires at least 5 and
-  that `Should` records NZ club practice, not the rule.
+  that `Should` records NZ club practice, not the rule. Both files sit at their line
+  limit in the complexity baseline, so the wording goes in the existing trailing
+  comments, in full once per file and "see TaskB" on the other NDC tasks.
 - **WI-2** Regenerate `10-f3k.json` and `85b-nz-f3k-ndc.json`; no other seed file
   changes.
 - **WI-3** Add the tests above and update those that pin the old refusal. Keep the
@@ -108,19 +144,36 @@ locally.
     `P2_every_mutated_prescription_is_rejected_with_the_code_of_the_invariant_it_breaks`
   - `DurationFlagHashTests` and `ClassDefinitionHashUnchangedTests`: new hashes for the
     two changed classes only.
-- **WI-4** Update the board: the F3K line of the `kanban/deferred-decisions.md` entry,
-  and `kanban/backlog/draw-screen-group-size-control.md`, which uses F3K as its example
-  of a refusal ("F3K, 12, Y=3 → refused").
+- **WI-4** Update the board: the FAI F3K and F3K NDC wording in the
+  `kanban/deferred-decisions.md` entry, and both lines of
+  `kanban/backlog/draw-screen-group-size-control.md` that say F3K refuses (F3F, minimum
+  10, becomes the example of a refusal). The stale F3K copy under `docs/verification/` is
+  recorded in `kanban/tech-debt.md`, not fixed here.
 
 ## Acceptance criteria
 
 - `POST /draw-phase` for eight F3K pilots with `targetGroupSize` 4 returns 200, two
   groups of four, and one `drawPhase.groupBelowClassMinimum` warning per round.
 - `GET /competition` still shows those warnings after the draw.
-- The same request succeeds for F3K NDC.
+- The same draw, naming NDC tasks, succeeds for F3K NDC.
 - With no requested size, twelve F3K pilots still draw as 6 + 6 with no group-size
   warning.
 - A prescribed group of one pilot is still refused.
 - Only the two F3K seed files change under `tools/Soarscore.SeedData/json/`, and
   nothing changes under `src/`.
 - The acceptance suite passes on both stores and the full GliderScore corpus passes.
+
+## Delivery notes
+
+- The duplication baseline rose by one for `SeedF3K.cs` and `SeedNzF3kGliderscore.cs`:
+  Task A in the two classes now states the same minimum and hardness. Each class keeps
+  its own definition on purpose, so the repeat is accepted, not shared.
+- Full gate with the whole corpus: PostgreSQL 3478, SQLite acceptance 448 and corpus 191
+  passed, as did build, format, inspections and complexity; duplication passed after the
+  accepted rise above.
+- Code review: accepted, two minor findings, both fixed. QA: coverage real, two small gaps.
+- The red tests were unlocked with the owner's approval (2026-12-27) to add two stricter
+  checks to `F3KSeedMinimumTests`: the requested size is the size used (INV-2), and an
+  ordinary twelve-pilot draw carries neither group-size warning.
+- The new test class does not hang the mutation tool, but it is one of the slowest there.
+  If the nightly run nears its time limit, exclude it in `build/check-mutation.sh`.

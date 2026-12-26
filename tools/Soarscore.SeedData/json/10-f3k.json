@@ -342,7 +342,8 @@
             }
           },
           "group": {
-            "minPerGroup": 5
+            "minPerGroup": 5,
+            "minEnforcement": "Should"
           },
           "normalise": {
             "direction": "HigherIsBetter",
@@ -431,7 +432,8 @@
             }
           },
           "group": {
-            "minPerGroup": 5
+            "minPerGroup": 5,
+            "minEnforcement": "Should"
           },
           "normalise": {
             "direction": "HigherIsBetter",
@@ -531,7 +533,8 @@
             }
           },
           "group": {
-            "minPerGroup": 5
+            "minPerGroup": 5,
+            "minEnforcement": "Should"
           },
           "normalise": {
             "direction": "HigherIsBetter",
@@ -627,7 +630,8 @@
             "maxLaunches": 2
           },
           "group": {
-            "minPerGroup": 5
+            "minPerGroup": 5,
+            "minEnforcement": "Should"
           },
           "normalise": {
             "direction": "HigherIsBetter",
@@ -728,7 +732,8 @@
             }
           },
           "group": {
-            "minPerGroup": 5
+            "minPerGroup": 5,
+            "minEnforcement": "Should"
           },
           "normalise": {
             "direction": "HigherIsBetter",
@@ -826,7 +831,8 @@
             "maxLaunches": 6
           },
           "group": {
-            "minPerGroup": 5
+            "minPerGroup": 5,
+            "minEnforcement": "Should"
           },
           "normalise": {
             "direction": "HigherIsBetter",
@@ -915,7 +921,8 @@
             "workingTime": 600
           },
           "group": {
-            "minPerGroup": 5
+            "minPerGroup": 5,
+            "minEnforcement": "Should"
           },
           "normalise": {
             "direction": "HigherIsBetter",
@@ -1010,7 +1017,8 @@
             "workingTime": 600
           },
           "group": {
-            "minPerGroup": 5
+            "minPerGroup": 5,
+            "minEnforcement": "Should"
           },
           "normalise": {
             "direction": "HigherIsBetter",
@@ -1098,7 +1106,8 @@
             "workingTime": 600
           },
           "group": {
-            "minPerGroup": 5
+            "minPerGroup": 5,
+            "minEnforcement": "Should"
           },
           "normalise": {
             "direction": "HigherIsBetter",
@@ -1185,7 +1194,8 @@
             "workingTime": 600
           },
           "group": {
-            "minPerGroup": 5
+            "minPerGroup": 5,
+            "minEnforcement": "Should"
           },
           "normalise": {
             "direction": "HigherIsBetter",
@@ -1281,7 +1291,8 @@
             "maxLaunches": 5
           },
           "group": {
-            "minPerGroup": 5
+            "minPerGroup": 5,
+            "minEnforcement": "Should"
           },
           "normalise": {
             "direction": "HigherIsBetter",
@@ -1369,7 +1380,8 @@
             "maxLaunches": 1
           },
           "group": {
-            "minPerGroup": 5
+            "minPerGroup": 5,
+            "minEnforcement": "Should"
           },
           "normalise": {
             "direction": "HigherIsBetter",
@@ -1460,7 +1472,8 @@
             "workingTime": 600
           },
           "group": {
-            "minPerGroup": 5
+            "minPerGroup": 5,
+            "minEnforcement": "Should"
           },
           "normalise": {
             "direction": "HigherIsBetter",
@@ -1575,7 +1588,8 @@
             }
           },
           "group": {
-            "minPerGroup": 5
+            "minPerGroup": 5,
+            "minEnforcement": "Should"
           },
           "normalise": {
             "direction": "HigherIsBetter",
@@ -1664,7 +1678,8 @@
             }
           },
           "group": {
-            "minPerGroup": 5
+            "minPerGroup": 5,
+            "minEnforcement": "Should"
           },
           "normalise": {
             "direction": "HigherIsBetter",
@@ -1764,7 +1779,8 @@
             }
           },
           "group": {
-            "minPerGroup": 5
+            "minPerGroup": 5,
+            "minEnforcement": "Should"
           },
           "normalise": {
             "direction": "HigherIsBetter",
@@ -1860,7 +1876,8 @@
             "maxLaunches": 2
           },
           "group": {
-            "minPerGroup": 5
+            "minPerGroup": 5,
+            "minEnforcement": "Should"
           },
           "normalise": {
             "direction": "HigherIsBetter",
@@ -1961,7 +1978,8 @@
             }
           },
           "group": {
-            "minPerGroup": 5
+            "minPerGroup": 5,
+            "minEnforcement": "Should"
           },
           "normalise": {
             "direction": "HigherIsBetter",
@@ -2059,7 +2077,8 @@
             "maxLaunches": 6
           },
           "group": {
-            "minPerGroup": 5
+            "minPerGroup": 5,
+            "minEnforcement": "Should"
           },
           "normalise": {
             "direction": "HigherIsBetter",
@@ -2148,7 +2167,8 @@
             "workingTime": 600
           },
           "group": {
-            "minPerGroup": 5
+            "minPerGroup": 5,
+            "minEnforcement": "Should"
           },
           "normalise": {
             "direction": "HigherIsBetter",
@@ -2243,7 +2263,8 @@
             "workingTime": 600
           },
           "group": {
-            "minPerGroup": 5
+            "minPerGroup": 5,
+            "minEnforcement": "Should"
           },
           "normalise": {
             "direction": "HigherIsBetter",
@@ -2331,7 +2352,8 @@
             "workingTime": 600
           },
           "group": {
-            "minPerGroup": 5
+            "minPerGroup": 5,
+            "minEnforcement": "Should"
           },
           "normalise": {
             "direction": "HigherIsBetter",
@@ -2418,7 +2440,8 @@
             "workingTime": 600
           },
           "group": {
-            "minPerGroup": 5
+            "minPerGroup": 5,
+            "minEnforcement": "Should"
           },
           "normalise": {
             "direction": "HigherIsBetter",
@@ -2514,7 +2537,8 @@
             "maxLaunches": 5
           },
           "group": {
-            "minPerGroup": 5
+            "minPerGroup": 5,
+            "minEnforcement": "Should"
           },
           "normalise": {
             "direction": "HigherIsBetter",
@@ -2602,7 +2626,8 @@
             "maxLaunches": 1
           },
           "group": {
-            "minPerGroup": 5
+            "minPerGroup": 5,
+            "minEnforcement": "Should"
           },
           "normalise": {
             "direction": "HigherIsBetter",
@@ -2693,7 +2718,8 @@
             "workingTime": 600
           },
           "group": {
-            "minPerGroup": 5
+            "minPerGroup": 5,
+            "minEnforcement": "Should"
           },
           "normalise": {
             "direction": "HigherIsBetter",
@@ -2787,7 +2813,8 @@
             "maxLaunches": 3
           },
           "group": {
-            "minPerGroup": 5
+            "minPerGroup": 5,
+            "minEnforcement": "Should"
           },
           "normalise": {
             "direction": "HigherIsBetter",
