@@ -177,3 +177,6 @@ locally.
   ordinary twelve-pilot draw carries neither group-size warning.
 - The new test class does not hang the mutation tool, but it is one of the slowest there.
   If the nightly run nears its time limit, exclude it in `build/check-mutation.sh`.
+- Docs updated with the owner's approval (2026-12-27): the class diagram names every
+  class that warns, and the F3K copy under `docs/verification/` was regenerated, so no
+  tech-debt item remains for it (WI-4).

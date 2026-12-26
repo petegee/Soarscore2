@@ -8,6 +8,8 @@
       {
         "name": "workingTime.A",
         "kind": "Number",
+        "label": "Task A working time",
+        "description": "Working time for Task A (Last flight) \u2014 7 or 10 min (F3K.11.1). Set per round.",
         "unit": "s",
         "defaultValue": {
           "kind": "Number",
@@ -28,6 +30,8 @@
       {
         "name": "workingTime.B",
         "kind": "Number",
+        "label": "Task B working time",
+        "description": "Working time for Task B \u2014 10 min, 7 min for large fields (F3K.11.2). Set per round.",
         "unit": "s",
         "defaultValue": {
           "kind": "Number",
@@ -48,6 +52,8 @@
       {
         "name": "maxFlight.B",
         "kind": "Number",
+        "label": "Task B max flight",
+        "description": "Maximum scoring flight for Task B \u2014 240 s, 180 s for large fields (F3K.11.2). Set per round.",
         "unit": "s",
         "defaultValue": {
           "kind": "Number",
@@ -68,6 +74,8 @@
       {
         "name": "launches.C",
         "kind": "Number",
+        "label": "Task C launches",
+        "description": "Launches allowed for Task C (All up, last down) \u2014 3, 4 or 5 (F3K.11.3).",
         "defaultValue": {
           "kind": "Number",
           "number": 3
@@ -91,6 +99,8 @@
       {
         "name": "workingTime.E",
         "kind": "Number",
+        "label": "Task E working time",
+        "description": "Working time for Task E (Poker) \u2014 10 or 15 min (F3K.11.5). Set per round.",
         "unit": "s",
         "defaultValue": {
           "kind": "Number",
@@ -111,6 +121,8 @@
       {
         "name": "workingTime.L",
         "kind": "Number",
+        "label": "Task L working time",
+        "description": "Working time for Task L (One flight) \u2014 7 or 10 min (F3K.11.12). Set per round.",
         "unit": "s",
         "defaultValue": {
           "kind": "Number",
@@ -131,6 +143,8 @@
       {
         "name": "maxFlight.L",
         "kind": "Number",
+        "label": "Task L max flight",
+        "description": "Maximum scoring flight for Task L \u2014 599 s, 419 s short option (F3K.11.12). Set per round.",
         "unit": "s",
         "defaultValue": {
           "kind": "Number",
@@ -151,12 +165,16 @@
       {
         "name": "flyoffSize",
         "kind": "Number",
+        "label": "Fly-off size",
+        "description": "Pilots promoted to the fly-off (F3K.9.1 \u2014 number not fixed by the rules; CD decides).",
         "allowedValues": [],
         "boundAt": "CompetitionSetup"
       },
       {
         "name": "carryPenalties",
         "kind": "Flag",
+        "label": "Carry penalties to fly-off",
+        "description": "Whether preliminary-round penalties carry into the fly-off (rules silent; CD decides).",
         "allowedValues": [],
         "boundAt": "CompetitionSetup"
       }
@@ -251,6 +269,7 @@
         ]
       }
     ],
+    "floorTotalAtZero": true,
     "phases": [
       {
         "ordinal": 1,
@@ -267,7 +286,16 @@
           {
             "dimension": "ByRound",
             "dropCount": 1,
-            "applyWhenRoundsCompletedAtLeast": 6
+            "applyWhenRoundsCompletedAtLeast": 6,
+            "tieBreak": "Latest"
+          }
+        ],
+        "tieBreaks": [
+          {
+            "$kind": "bestDroppedScore"
+          },
+          {
+            "$kind": "tiebreakFlyoff"
           }
         ],
         "tasks": [
@@ -283,17 +311,26 @@
                 "precision": {
                   "mode": "Truncate",
                   "precision": 0.1
-                }
+                },
+                "duration": true
               },
               {
                 "name": "landedWithinWindow",
                 "kind": "Flag",
-                "declaredBeforeLaunch": false
+                "declaredBeforeLaunch": false,
+                "whenNotRecorded": {
+                  "kind": "Flag",
+                  "flag": true
+                }
               },
               {
                 "name": "launchedInWorkingTime",
                 "kind": "Flag",
-                "declaredBeforeLaunch": false
+                "declaredBeforeLaunch": false,
+                "whenNotRecorded": {
+                  "kind": "Flag",
+                  "flag": true
+                }
               }
             ],
             "flights": {
@@ -306,7 +343,8 @@
               }
             },
             "group": {
-              "minPerGroup": 5
+              "minPerGroup": 5,
+              "minEnforcement": "Should"
             },
             "normalise": {
               "direction": "HigherIsBetter",
@@ -362,17 +400,26 @@
                 "precision": {
                   "mode": "Truncate",
                   "precision": 0.1
-                }
+                },
+                "duration": true
               },
               {
                 "name": "landedWithinWindow",
                 "kind": "Flag",
-                "declaredBeforeLaunch": false
+                "declaredBeforeLaunch": false,
+                "whenNotRecorded": {
+                  "kind": "Flag",
+                  "flag": true
+                }
               },
               {
                 "name": "launchedInWorkingTime",
                 "kind": "Flag",
-                "declaredBeforeLaunch": false
+                "declaredBeforeLaunch": false,
+                "whenNotRecorded": {
+                  "kind": "Flag",
+                  "flag": true
+                }
               }
             ],
             "flights": {
@@ -386,7 +433,8 @@
               }
             },
             "group": {
-              "minPerGroup": 5
+              "minPerGroup": 5,
+              "minEnforcement": "Should"
             },
             "normalise": {
               "direction": "HigherIsBetter",
@@ -444,22 +492,35 @@
                 "precision": {
                   "mode": "Truncate",
                   "precision": 0.1
-                }
+                },
+                "duration": true
               },
               {
                 "name": "landedWithinWindow",
                 "kind": "Flag",
-                "declaredBeforeLaunch": false
+                "declaredBeforeLaunch": false,
+                "whenNotRecorded": {
+                  "kind": "Flag",
+                  "flag": true
+                }
               },
               {
                 "name": "launchedInWorkingTime",
                 "kind": "Flag",
-                "declaredBeforeLaunch": false
+                "declaredBeforeLaunch": false,
+                "whenNotRecorded": {
+                  "kind": "Flag",
+                  "flag": true
+                }
               },
               {
                 "name": "launchedOnSignal",
                 "kind": "Flag",
-                "declaredBeforeLaunch": false
+                "declaredBeforeLaunch": false,
+                "whenNotRecorded": {
+                  "kind": "Flag",
+                  "flag": true
+                }
               }
             ],
             "flights": {
@@ -473,7 +534,8 @@
               }
             },
             "group": {
-              "minPerGroup": 5
+              "minPerGroup": 5,
+              "minEnforcement": "Should"
             },
             "normalise": {
               "direction": "HigherIsBetter",
@@ -538,17 +600,26 @@
                 "precision": {
                   "mode": "Truncate",
                   "precision": 0.1
-                }
+                },
+                "duration": true
               },
               {
                 "name": "landedWithinWindow",
                 "kind": "Flag",
-                "declaredBeforeLaunch": false
+                "declaredBeforeLaunch": false,
+                "whenNotRecorded": {
+                  "kind": "Flag",
+                  "flag": true
+                }
               },
               {
                 "name": "launchedInWorkingTime",
                 "kind": "Flag",
-                "declaredBeforeLaunch": false
+                "declaredBeforeLaunch": false,
+                "whenNotRecorded": {
+                  "kind": "Flag",
+                  "flag": true
+                }
               }
             ],
             "flights": {
@@ -560,7 +631,8 @@
               "maxLaunches": 2
             },
             "group": {
-              "minPerGroup": 5
+              "minPerGroup": 5,
+              "minEnforcement": "Should"
             },
             "normalise": {
               "direction": "HigherIsBetter",
@@ -616,17 +688,26 @@
                 "precision": {
                   "mode": "Truncate",
                   "precision": 0.1
-                }
+                },
+                "duration": true
               },
               {
                 "name": "landedWithinWindow",
                 "kind": "Flag",
-                "declaredBeforeLaunch": false
+                "declaredBeforeLaunch": false,
+                "whenNotRecorded": {
+                  "kind": "Flag",
+                  "flag": true
+                }
               },
               {
                 "name": "launchedInWorkingTime",
                 "kind": "Flag",
-                "declaredBeforeLaunch": false
+                "declaredBeforeLaunch": false,
+                "whenNotRecorded": {
+                  "kind": "Flag",
+                  "flag": true
+                }
               },
               {
                 "name": "targetTime",
@@ -652,7 +733,8 @@
               }
             },
             "group": {
-              "minPerGroup": 5
+              "minPerGroup": 5,
+              "minEnforcement": "Should"
             },
             "normalise": {
               "direction": "HigherIsBetter",
@@ -716,17 +798,26 @@
                 "precision": {
                   "mode": "Truncate",
                   "precision": 0.1
-                }
+                },
+                "duration": true
               },
               {
                 "name": "landedWithinWindow",
                 "kind": "Flag",
-                "declaredBeforeLaunch": false
+                "declaredBeforeLaunch": false,
+                "whenNotRecorded": {
+                  "kind": "Flag",
+                  "flag": true
+                }
               },
               {
                 "name": "launchedInWorkingTime",
                 "kind": "Flag",
-                "declaredBeforeLaunch": false
+                "declaredBeforeLaunch": false,
+                "whenNotRecorded": {
+                  "kind": "Flag",
+                  "flag": true
+                }
               }
             ],
             "flights": {
@@ -741,7 +832,8 @@
               "maxLaunches": 6
             },
             "group": {
-              "minPerGroup": 5
+              "minPerGroup": 5,
+              "minEnforcement": "Should"
             },
             "normalise": {
               "direction": "HigherIsBetter",
@@ -797,17 +889,26 @@
                 "precision": {
                   "mode": "Truncate",
                   "precision": 0.1
-                }
+                },
+                "duration": true
               },
               {
                 "name": "landedWithinWindow",
                 "kind": "Flag",
-                "declaredBeforeLaunch": false
+                "declaredBeforeLaunch": false,
+                "whenNotRecorded": {
+                  "kind": "Flag",
+                  "flag": true
+                }
               },
               {
                 "name": "launchedInWorkingTime",
                 "kind": "Flag",
-                "declaredBeforeLaunch": false
+                "declaredBeforeLaunch": false,
+                "whenNotRecorded": {
+                  "kind": "Flag",
+                  "flag": true
+                }
               }
             ],
             "flights": {
@@ -821,7 +922,8 @@
               "workingTime": 600
             },
             "group": {
-              "minPerGroup": 5
+              "minPerGroup": 5,
+              "minEnforcement": "Should"
             },
             "normalise": {
               "direction": "HigherIsBetter",
@@ -877,17 +979,26 @@
                 "precision": {
                   "mode": "Truncate",
                   "precision": 0.1
-                }
+                },
+                "duration": true
               },
               {
                 "name": "landedWithinWindow",
                 "kind": "Flag",
-                "declaredBeforeLaunch": false
+                "declaredBeforeLaunch": false,
+                "whenNotRecorded": {
+                  "kind": "Flag",
+                  "flag": true
+                }
               },
               {
                 "name": "launchedInWorkingTime",
                 "kind": "Flag",
-                "declaredBeforeLaunch": false
+                "declaredBeforeLaunch": false,
+                "whenNotRecorded": {
+                  "kind": "Flag",
+                  "flag": true
+                }
               }
             ],
             "flights": {
@@ -907,7 +1018,8 @@
               "workingTime": 600
             },
             "group": {
-              "minPerGroup": 5
+              "minPerGroup": 5,
+              "minEnforcement": "Should"
             },
             "normalise": {
               "direction": "HigherIsBetter",
@@ -962,17 +1074,26 @@
                 "precision": {
                   "mode": "Truncate",
                   "precision": 0.1
-                }
+                },
+                "duration": true
               },
               {
                 "name": "landedWithinWindow",
                 "kind": "Flag",
-                "declaredBeforeLaunch": false
+                "declaredBeforeLaunch": false,
+                "whenNotRecorded": {
+                  "kind": "Flag",
+                  "flag": true
+                }
               },
               {
                 "name": "launchedInWorkingTime",
                 "kind": "Flag",
-                "declaredBeforeLaunch": false
+                "declaredBeforeLaunch": false,
+                "whenNotRecorded": {
+                  "kind": "Flag",
+                  "flag": true
+                }
               }
             ],
             "flights": {
@@ -986,7 +1107,8 @@
               "workingTime": 600
             },
             "group": {
-              "minPerGroup": 5
+              "minPerGroup": 5,
+              "minEnforcement": "Should"
             },
             "normalise": {
               "direction": "HigherIsBetter",
@@ -1042,17 +1164,26 @@
                 "precision": {
                   "mode": "Truncate",
                   "precision": 0.1
-                }
+                },
+                "duration": true
               },
               {
                 "name": "landedWithinWindow",
                 "kind": "Flag",
-                "declaredBeforeLaunch": false
+                "declaredBeforeLaunch": false,
+                "whenNotRecorded": {
+                  "kind": "Flag",
+                  "flag": true
+                }
               },
               {
                 "name": "launchedInWorkingTime",
                 "kind": "Flag",
-                "declaredBeforeLaunch": false
+                "declaredBeforeLaunch": false,
+                "whenNotRecorded": {
+                  "kind": "Flag",
+                  "flag": true
+                }
               }
             ],
             "flights": {
@@ -1064,7 +1195,8 @@
               "workingTime": 600
             },
             "group": {
-              "minPerGroup": 5
+              "minPerGroup": 5,
+              "minEnforcement": "Should"
             },
             "normalise": {
               "direction": "HigherIsBetter",
@@ -1120,17 +1252,26 @@
                 "precision": {
                   "mode": "Truncate",
                   "precision": 0.1
-                }
+                },
+                "duration": true
               },
               {
                 "name": "landedWithinWindow",
                 "kind": "Flag",
-                "declaredBeforeLaunch": false
+                "declaredBeforeLaunch": false,
+                "whenNotRecorded": {
+                  "kind": "Flag",
+                  "flag": true
+                }
               },
               {
                 "name": "launchedInWorkingTime",
                 "kind": "Flag",
-                "declaredBeforeLaunch": false
+                "declaredBeforeLaunch": false,
+                "whenNotRecorded": {
+                  "kind": "Flag",
+                  "flag": true
+                }
               }
             ],
             "flights": {
@@ -1151,7 +1292,8 @@
               "maxLaunches": 5
             },
             "group": {
-              "minPerGroup": 5
+              "minPerGroup": 5,
+              "minEnforcement": "Should"
             },
             "normalise": {
               "direction": "HigherIsBetter",
@@ -1206,21 +1348,30 @@
                 "precision": {
                   "mode": "Truncate",
                   "precision": 0.1
-                }
+                },
+                "duration": true
               },
               {
                 "name": "landedWithinWindow",
                 "kind": "Flag",
-                "declaredBeforeLaunch": false
+                "declaredBeforeLaunch": false,
+                "whenNotRecorded": {
+                  "kind": "Flag",
+                  "flag": true
+                }
               },
               {
                 "name": "launchedInWorkingTime",
                 "kind": "Flag",
-                "declaredBeforeLaunch": false
+                "declaredBeforeLaunch": false,
+                "whenNotRecorded": {
+                  "kind": "Flag",
+                  "flag": true
+                }
               }
             ],
             "flights": {
-              "$kind": "last"
+              "$kind": "single"
             },
             "timing": {
               "kind": "Fixed",
@@ -1230,7 +1381,8 @@
               "maxLaunches": 1
             },
             "group": {
-              "minPerGroup": 5
+              "minPerGroup": 5,
+              "minEnforcement": "Should"
             },
             "normalise": {
               "direction": "HigherIsBetter",
@@ -1288,17 +1440,26 @@
                 "precision": {
                   "mode": "Truncate",
                   "precision": 0.1
-                }
+                },
+                "duration": true
               },
               {
                 "name": "landedWithinWindow",
                 "kind": "Flag",
-                "declaredBeforeLaunch": false
+                "declaredBeforeLaunch": false,
+                "whenNotRecorded": {
+                  "kind": "Flag",
+                  "flag": true
+                }
               },
               {
                 "name": "launchedInWorkingTime",
                 "kind": "Flag",
-                "declaredBeforeLaunch": false
+                "declaredBeforeLaunch": false,
+                "whenNotRecorded": {
+                  "kind": "Flag",
+                  "flag": true
+                }
               }
             ],
             "flights": {
@@ -1312,7 +1473,8 @@
               "workingTime": 600
             },
             "group": {
-              "minPerGroup": 5
+              "minPerGroup": 5,
+              "minEnforcement": "Should"
             },
             "normalise": {
               "direction": "HigherIsBetter",
@@ -1371,6 +1533,7 @@
           "minRounds": 3
         },
         "drops": [],
+        "tieBreaks": [],
         "promotion": {
           "kind": "TopN",
           "topN": {
@@ -1394,17 +1557,26 @@
                 "precision": {
                   "mode": "Truncate",
                   "precision": 0.1
-                }
+                },
+                "duration": true
               },
               {
                 "name": "landedWithinWindow",
                 "kind": "Flag",
-                "declaredBeforeLaunch": false
+                "declaredBeforeLaunch": false,
+                "whenNotRecorded": {
+                  "kind": "Flag",
+                  "flag": true
+                }
               },
               {
                 "name": "launchedInWorkingTime",
                 "kind": "Flag",
-                "declaredBeforeLaunch": false
+                "declaredBeforeLaunch": false,
+                "whenNotRecorded": {
+                  "kind": "Flag",
+                  "flag": true
+                }
               }
             ],
             "flights": {
@@ -1417,7 +1589,8 @@
               }
             },
             "group": {
-              "minPerGroup": 5
+              "minPerGroup": 5,
+              "minEnforcement": "Should"
             },
             "normalise": {
               "direction": "HigherIsBetter",
@@ -1473,17 +1646,26 @@
                 "precision": {
                   "mode": "Truncate",
                   "precision": 0.1
-                }
+                },
+                "duration": true
               },
               {
                 "name": "landedWithinWindow",
                 "kind": "Flag",
-                "declaredBeforeLaunch": false
+                "declaredBeforeLaunch": false,
+                "whenNotRecorded": {
+                  "kind": "Flag",
+                  "flag": true
+                }
               },
               {
                 "name": "launchedInWorkingTime",
                 "kind": "Flag",
-                "declaredBeforeLaunch": false
+                "declaredBeforeLaunch": false,
+                "whenNotRecorded": {
+                  "kind": "Flag",
+                  "flag": true
+                }
               }
             ],
             "flights": {
@@ -1497,7 +1679,8 @@
               }
             },
             "group": {
-              "minPerGroup": 5
+              "minPerGroup": 5,
+              "minEnforcement": "Should"
             },
             "normalise": {
               "direction": "HigherIsBetter",
@@ -1555,22 +1738,35 @@
                 "precision": {
                   "mode": "Truncate",
                   "precision": 0.1
-                }
+                },
+                "duration": true
               },
               {
                 "name": "landedWithinWindow",
                 "kind": "Flag",
-                "declaredBeforeLaunch": false
+                "declaredBeforeLaunch": false,
+                "whenNotRecorded": {
+                  "kind": "Flag",
+                  "flag": true
+                }
               },
               {
                 "name": "launchedInWorkingTime",
                 "kind": "Flag",
-                "declaredBeforeLaunch": false
+                "declaredBeforeLaunch": false,
+                "whenNotRecorded": {
+                  "kind": "Flag",
+                  "flag": true
+                }
               },
               {
                 "name": "launchedOnSignal",
                 "kind": "Flag",
-                "declaredBeforeLaunch": false
+                "declaredBeforeLaunch": false,
+                "whenNotRecorded": {
+                  "kind": "Flag",
+                  "flag": true
+                }
               }
             ],
             "flights": {
@@ -1584,7 +1780,8 @@
               }
             },
             "group": {
-              "minPerGroup": 5
+              "minPerGroup": 5,
+              "minEnforcement": "Should"
             },
             "normalise": {
               "direction": "HigherIsBetter",
@@ -1649,17 +1846,26 @@
                 "precision": {
                   "mode": "Truncate",
                   "precision": 0.1
-                }
+                },
+                "duration": true
               },
               {
                 "name": "landedWithinWindow",
                 "kind": "Flag",
-                "declaredBeforeLaunch": false
+                "declaredBeforeLaunch": false,
+                "whenNotRecorded": {
+                  "kind": "Flag",
+                  "flag": true
+                }
               },
               {
                 "name": "launchedInWorkingTime",
                 "kind": "Flag",
-                "declaredBeforeLaunch": false
+                "declaredBeforeLaunch": false,
+                "whenNotRecorded": {
+                  "kind": "Flag",
+                  "flag": true
+                }
               }
             ],
             "flights": {
@@ -1671,7 +1877,8 @@
               "maxLaunches": 2
             },
             "group": {
-              "minPerGroup": 5
+              "minPerGroup": 5,
+              "minEnforcement": "Should"
             },
             "normalise": {
               "direction": "HigherIsBetter",
@@ -1727,17 +1934,26 @@
                 "precision": {
                   "mode": "Truncate",
                   "precision": 0.1
-                }
+                },
+                "duration": true
               },
               {
                 "name": "landedWithinWindow",
                 "kind": "Flag",
-                "declaredBeforeLaunch": false
+                "declaredBeforeLaunch": false,
+                "whenNotRecorded": {
+                  "kind": "Flag",
+                  "flag": true
+                }
               },
               {
                 "name": "launchedInWorkingTime",
                 "kind": "Flag",
-                "declaredBeforeLaunch": false
+                "declaredBeforeLaunch": false,
+                "whenNotRecorded": {
+                  "kind": "Flag",
+                  "flag": true
+                }
               },
               {
                 "name": "targetTime",
@@ -1763,7 +1979,8 @@
               }
             },
             "group": {
-              "minPerGroup": 5
+              "minPerGroup": 5,
+              "minEnforcement": "Should"
             },
             "normalise": {
               "direction": "HigherIsBetter",
@@ -1827,17 +2044,26 @@
                 "precision": {
                   "mode": "Truncate",
                   "precision": 0.1
-                }
+                },
+                "duration": true
               },
               {
                 "name": "landedWithinWindow",
                 "kind": "Flag",
-                "declaredBeforeLaunch": false
+                "declaredBeforeLaunch": false,
+                "whenNotRecorded": {
+                  "kind": "Flag",
+                  "flag": true
+                }
               },
               {
                 "name": "launchedInWorkingTime",
                 "kind": "Flag",
-                "declaredBeforeLaunch": false
+                "declaredBeforeLaunch": false,
+                "whenNotRecorded": {
+                  "kind": "Flag",
+                  "flag": true
+                }
               }
             ],
             "flights": {
@@ -1852,7 +2078,8 @@
               "maxLaunches": 6
             },
             "group": {
-              "minPerGroup": 5
+              "minPerGroup": 5,
+              "minEnforcement": "Should"
             },
             "normalise": {
               "direction": "HigherIsBetter",
@@ -1908,17 +2135,26 @@
                 "precision": {
                   "mode": "Truncate",
                   "precision": 0.1
-                }
+                },
+                "duration": true
               },
               {
                 "name": "landedWithinWindow",
                 "kind": "Flag",
-                "declaredBeforeLaunch": false
+                "declaredBeforeLaunch": false,
+                "whenNotRecorded": {
+                  "kind": "Flag",
+                  "flag": true
+                }
               },
               {
                 "name": "launchedInWorkingTime",
                 "kind": "Flag",
-                "declaredBeforeLaunch": false
+                "declaredBeforeLaunch": false,
+                "whenNotRecorded": {
+                  "kind": "Flag",
+                  "flag": true
+                }
               }
             ],
             "flights": {
@@ -1932,7 +2168,8 @@
               "workingTime": 600
             },
             "group": {
-              "minPerGroup": 5
+              "minPerGroup": 5,
+              "minEnforcement": "Should"
             },
             "normalise": {
               "direction": "HigherIsBetter",
@@ -1988,17 +2225,26 @@
                 "precision": {
                   "mode": "Truncate",
                   "precision": 0.1
-                }
+                },
+                "duration": true
               },
               {
                 "name": "landedWithinWindow",
                 "kind": "Flag",
-                "declaredBeforeLaunch": false
+                "declaredBeforeLaunch": false,
+                "whenNotRecorded": {
+                  "kind": "Flag",
+                  "flag": true
+                }
               },
               {
                 "name": "launchedInWorkingTime",
                 "kind": "Flag",
-                "declaredBeforeLaunch": false
+                "declaredBeforeLaunch": false,
+                "whenNotRecorded": {
+                  "kind": "Flag",
+                  "flag": true
+                }
               }
             ],
             "flights": {
@@ -2018,7 +2264,8 @@
               "workingTime": 600
             },
             "group": {
-              "minPerGroup": 5
+              "minPerGroup": 5,
+              "minEnforcement": "Should"
             },
             "normalise": {
               "direction": "HigherIsBetter",
@@ -2073,17 +2320,26 @@
                 "precision": {
                   "mode": "Truncate",
                   "precision": 0.1
-                }
+                },
+                "duration": true
               },
               {
                 "name": "landedWithinWindow",
                 "kind": "Flag",
-                "declaredBeforeLaunch": false
+                "declaredBeforeLaunch": false,
+                "whenNotRecorded": {
+                  "kind": "Flag",
+                  "flag": true
+                }
               },
               {
                 "name": "launchedInWorkingTime",
                 "kind": "Flag",
-                "declaredBeforeLaunch": false
+                "declaredBeforeLaunch": false,
+                "whenNotRecorded": {
+                  "kind": "Flag",
+                  "flag": true
+                }
               }
             ],
             "flights": {
@@ -2097,7 +2353,8 @@
               "workingTime": 600
             },
             "group": {
-              "minPerGroup": 5
+              "minPerGroup": 5,
+              "minEnforcement": "Should"
             },
             "normalise": {
               "direction": "HigherIsBetter",
@@ -2153,17 +2410,26 @@
                 "precision": {
                   "mode": "Truncate",
                   "precision": 0.1
-                }
+                },
+                "duration": true
               },
               {
                 "name": "landedWithinWindow",
                 "kind": "Flag",
-                "declaredBeforeLaunch": false
+                "declaredBeforeLaunch": false,
+                "whenNotRecorded": {
+                  "kind": "Flag",
+                  "flag": true
+                }
               },
               {
                 "name": "launchedInWorkingTime",
                 "kind": "Flag",
-                "declaredBeforeLaunch": false
+                "declaredBeforeLaunch": false,
+                "whenNotRecorded": {
+                  "kind": "Flag",
+                  "flag": true
+                }
               }
             ],
             "flights": {
@@ -2175,7 +2441,8 @@
               "workingTime": 600
             },
             "group": {
-              "minPerGroup": 5
+              "minPerGroup": 5,
+              "minEnforcement": "Should"
             },
             "normalise": {
               "direction": "HigherIsBetter",
@@ -2231,17 +2498,26 @@
                 "precision": {
                   "mode": "Truncate",
                   "precision": 0.1
-                }
+                },
+                "duration": true
               },
               {
                 "name": "landedWithinWindow",
                 "kind": "Flag",
-                "declaredBeforeLaunch": false
+                "declaredBeforeLaunch": false,
+                "whenNotRecorded": {
+                  "kind": "Flag",
+                  "flag": true
+                }
               },
               {
                 "name": "launchedInWorkingTime",
                 "kind": "Flag",
-                "declaredBeforeLaunch": false
+                "declaredBeforeLaunch": false,
+                "whenNotRecorded": {
+                  "kind": "Flag",
+                  "flag": true
+                }
               }
             ],
             "flights": {
@@ -2262,7 +2538,8 @@
               "maxLaunches": 5
             },
             "group": {
-              "minPerGroup": 5
+              "minPerGroup": 5,
+              "minEnforcement": "Should"
             },
             "normalise": {
               "direction": "HigherIsBetter",
@@ -2317,21 +2594,30 @@
                 "precision": {
                   "mode": "Truncate",
                   "precision": 0.1
-                }
+                },
+                "duration": true
               },
               {
                 "name": "landedWithinWindow",
                 "kind": "Flag",
-                "declaredBeforeLaunch": false
+                "declaredBeforeLaunch": false,
+                "whenNotRecorded": {
+                  "kind": "Flag",
+                  "flag": true
+                }
               },
               {
                 "name": "launchedInWorkingTime",
                 "kind": "Flag",
-                "declaredBeforeLaunch": false
+                "declaredBeforeLaunch": false,
+                "whenNotRecorded": {
+                  "kind": "Flag",
+                  "flag": true
+                }
               }
             ],
             "flights": {
-              "$kind": "last"
+              "$kind": "single"
             },
             "timing": {
               "kind": "Fixed",
@@ -2341,7 +2627,8 @@
               "maxLaunches": 1
             },
             "group": {
-              "minPerGroup": 5
+              "minPerGroup": 5,
+              "minEnforcement": "Should"
             },
             "normalise": {
               "direction": "HigherIsBetter",
@@ -2399,17 +2686,26 @@
                 "precision": {
                   "mode": "Truncate",
                   "precision": 0.1
-                }
+                },
+                "duration": true
               },
               {
                 "name": "landedWithinWindow",
                 "kind": "Flag",
-                "declaredBeforeLaunch": false
+                "declaredBeforeLaunch": false,
+                "whenNotRecorded": {
+                  "kind": "Flag",
+                  "flag": true
+                }
               },
               {
                 "name": "launchedInWorkingTime",
                 "kind": "Flag",
-                "declaredBeforeLaunch": false
+                "declaredBeforeLaunch": false,
+                "whenNotRecorded": {
+                  "kind": "Flag",
+                  "flag": true
+                }
               }
             ],
             "flights": {
@@ -2423,7 +2719,8 @@
               "workingTime": 600
             },
             "group": {
-              "minPerGroup": 5
+              "minPerGroup": 5,
+              "minEnforcement": "Should"
             },
             "normalise": {
               "direction": "HigherIsBetter",
@@ -2479,17 +2776,26 @@
                 "precision": {
                   "mode": "Truncate",
                   "precision": 0.1
-                }
+                },
+                "duration": true
               },
               {
                 "name": "landedWithinWindow",
                 "kind": "Flag",
-                "declaredBeforeLaunch": false
+                "declaredBeforeLaunch": false,
+                "whenNotRecorded": {
+                  "kind": "Flag",
+                  "flag": true
+                }
               },
               {
                 "name": "launchedInWorkingTime",
                 "kind": "Flag",
-                "declaredBeforeLaunch": false
+                "declaredBeforeLaunch": false,
+                "whenNotRecorded": {
+                  "kind": "Flag",
+                  "flag": true
+                }
               }
             ],
             "flights": {
@@ -2508,7 +2814,8 @@
               "maxLaunches": 3
             },
             "group": {
-              "minPerGroup": 5
+              "minPerGroup": 5,
+              "minEnforcement": "Should"
             },
             "normalise": {
               "direction": "HigherIsBetter",
