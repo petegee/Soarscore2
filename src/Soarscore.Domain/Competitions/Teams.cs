@@ -5,48 +5,18 @@ using System.Collections.Immutable;
 
 namespace Soarscore.Domain.Competitions;
 
-/// <summary>One scoring team. <see cref="IParsable{TSelf}"/> lets query-string values
-/// bind to it.</summary>
-public readonly record struct ScoringTeamId(Guid Value) : IParsable<ScoringTeamId>
+/// <summary>One scoring team.</summary>
+public readonly record struct ScoringTeamId(Guid Value)
 {
     public static ScoringTeamId New() => new(Guid.CreateVersion7());
-
-    public static ScoringTeamId Parse(string s, IFormatProvider? provider) => new(Guid.Parse(s, provider));
-
-    public static bool TryParse(string? s, IFormatProvider? provider, out ScoringTeamId result)
-    {
-        if (Guid.TryParse(s, provider, out var value))
-        {
-            result = new ScoringTeamId(value);
-            return true;
-        }
-
-        result = default;
-        return false;
-    }
 
     public override string ToString() => Value.ToString();
 }
 
-/// <summary>One protection group. <see cref="IParsable{TSelf}"/> lets query-string values
-/// bind to it.</summary>
-public readonly record struct ProtectionGroupId(Guid Value) : IParsable<ProtectionGroupId>
+/// <summary>One protection group.</summary>
+public readonly record struct ProtectionGroupId(Guid Value)
 {
     public static ProtectionGroupId New() => new(Guid.CreateVersion7());
-
-    public static ProtectionGroupId Parse(string s, IFormatProvider? provider) => new(Guid.Parse(s, provider));
-
-    public static bool TryParse(string? s, IFormatProvider? provider, out ProtectionGroupId result)
-    {
-        if (Guid.TryParse(s, provider, out var value))
-        {
-            result = new ProtectionGroupId(value);
-            return true;
-        }
-
-        result = default;
-        return false;
-    }
 
     public override string ToString() => Value.ToString();
 }
