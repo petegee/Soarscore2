@@ -15,9 +15,10 @@ public class DrawAcceptancePropertyTests
 {
     private static readonly DateTimeOffset Now = new(2026, 8, 24, 9, 0, 0, TimeSpan.Zero);
 
-    private static readonly ClassDefinition F3K = Corpus.All[0].Definition;
+    // A Shall minimum, so the model keeps the "field too small to draw" refusal in its transitions.
+    private static readonly ClassDefinition ShallF3K = F3KSeedMinimumTests.WithShallMinimums(SeedF3K.Definition);
 
-    // SeedF3K's Group.MinPerGroup literal (F3K.9.1).
+    // The F3K minimum group size, F3K.9.1: a group must consist of at least 5 competitors.
     private const int MinPerGroupFloor = 5;
 
     private static readonly string[] CatalogueHead = ["A", "B", "C", "D", "E"];
@@ -50,9 +51,9 @@ public class DrawAcceptancePropertyTests
     {
         var adoptedRules = new AdoptedRules
         {
-            Definition = F3K,
+            Definition = ShallF3K,
             SourceClassId = "content-hash-abc123",
-            SourceVersion = F3K.Version,
+            SourceVersion = ShallF3K.Version,
             AdoptedAt = Now,
         };
         var created = new CompetitionCreated(
