@@ -1123,7 +1123,9 @@ classDiagram
     %% 5.5.11.8.1 a): a drawn five-pilot group against a SHOULD-schedule min-6
     %% is a legitimate flying of the class. The datum lives beside the number,
     %% never on the parameter: a ParameterRef minimum inherits the class's
-    %% hardness when resolved. F3J and F5J mark Should.
+    %% hardness when resolved. F3B, F3J, F3K, F5J and NZ E-RES mark Should.
+    %% The F3B and F3K rules say "must"; their Should records NZ club practice,
+    %% not the rule (F3B.1.8 b, F3K.9.1).
     %% minValidResults is nullable; unset means the class states no annulment
     %% threshold, and no group is annulled for want of valid results.
     %% Optional on Task, and ABSENT IS NOT THE SAME STATEMENT AS A

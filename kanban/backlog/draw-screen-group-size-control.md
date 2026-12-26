@@ -30,8 +30,8 @@ supports this; nothing exposes it.
   (the `DrawPhase` record's doc comment) and `Competition.ResolveSchedule`.
 - **Behaviour to carry over from the brief**, re-checked against the code:
   - *Which control to show* comes from the class definition's
-    `phases[n].tasks[m].group`: literal SHALL minimum (F3K 5) → prefill the
-    minimum, below it is refused; literal SHOULD minimum (F3J/F5J 6) → below it
+    `phases[n].tasks[m].group`: literal SHALL minimum (F3F 10) → prefill the
+    minimum, below it is refused; literal SHOULD minimum (F3K 5, F3J/F5J 6) → below it
     draws with a warning the CD acknowledges at `/accept-draw`; parameterised
     (F5K, F5L, ALES200) → size comes from `/bind-parameter`, the draw-time
     value overrides for shaping; no group constraint (ALES123, Radian) → whole
@@ -46,7 +46,7 @@ supports this; nothing exposes it.
     classes).
 - **Worked examples (acceptance candidates):** ALES123, 9 pilots, Y=4 → 5 + 4
   with one `operationalGroups` warning; F3K, 12 pilots, Y=6 → 2 × 6, no
-  warnings; F3K, 12, Y=3 → refused; F3J, 12, Y=4 → 3 × 4 with a recorded
-  warning; no size given → the class-minimum draw unchanged.
+  warnings; F3K, 12, Y=3 → 4 × 3 with a recorded warning; F3F, 20, Y=9 →
+  refused; F3J, 12, Y=4 → 3 × 4 with a recorded warning; no size given → the class-minimum draw unchanged.
 - **Non-goal:** a group-scored Class P pipeline (`SeedNzPRadian.cs` records why
   it is not yet expressible).

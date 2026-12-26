@@ -25,6 +25,7 @@ public sealed class DrawingACatalogueChoicePhaseSteps
     private CompetitionId competitionId;
     private List<string> namedTaskRefs = [];
     private HttpResponseMessage? drawResponse;
+    private IReadOnlyList<Advisory> sizeWarnings = [];
 
     [Given(@"^the F3K class is published and adopted by a competition with (\d+) registered competitors$")]
     public Task GivenTheF3KClassIsPublishedAndAdoptedByACompetitionWithRegisteredCompetitors(int count) =>
@@ -33,6 +34,10 @@ public sealed class DrawingACatalogueChoicePhaseSteps
     [Given(@"^the NZ F3K GliderScore class is published and adopted by a competition with (\d+) registered competitors$")]
     public Task GivenTheNzF3KGliderScoreClassIsPublishedAndAdoptedByACompetitionWithRegisteredCompetitors(int count) =>
         PublishAndAdoptAsync(SeedNzF3KGliderscore.Definition, count);
+
+    [Given(@"^the NZ F3K NDC class is published and adopted by a competition with (\d+) registered competitors$")]
+    public Task GivenTheNzF3KNdcClassIsPublishedAndAdoptedByACompetitionWithRegisteredCompetitors(int count) =>
+        PublishAndAdoptAsync(SeedNzF3KNdc.Definition, count);
 
     private async Task PublishAndAdoptAsync(ClassDefinition definition, int count)
     {
@@ -65,19 +70,68 @@ public sealed class DrawingACatalogueChoicePhaseSteps
     }
 
     [When("^the CD attempts to draw the preliminary phase naming these tasks$")]
-    public async Task WhenTheCdAttemptsToDrawThePreliminaryPhaseNamingTheseTasks(Table table)
+    public Task WhenTheCdAttemptsToDrawThePreliminaryPhaseNamingTheseTasks(Table table) =>
+        AttemptToDrawAsync(table, targetGroupSize: null);
+
+    [When(@"^the CD attempts to draw the preliminary phase in groups of (\d+) naming these tasks$")]
+    public Task WhenTheCdAttemptsToDrawThePreliminaryPhaseInGroupsNamingTheseTasks(int groupSize, Table table) =>
+        AttemptToDrawAsync(table, groupSize);
+
+    private async Task AttemptToDrawAsync(Table table, int? targetGroupSize)
     {
         ArgumentNullException.ThrowIfNull(table);
         this.namedTaskRefs = [.. table.Rows.Select(row => row["task"])];
         this.drawResponse = await ApiClient.PostCommandRawAsync(
-            Client, "/draw-phase", new DrawPhase(this.competitionId, this.namedTaskRefs.Count, this.namedTaskRefs));
+            Client, "/draw-phase", new DrawPhase(this.competitionId, this.namedTaskRefs.Count, this.namedTaskRefs, targetGroupSize));
+    }
+
+    [Then("^every round is drawn in groups of ([0-9, ]+) pilots$")]
+    public async Task ThenEveryRoundIsDrawnInGroupsOf(string sizes)
+    {
+        ArgumentNullException.ThrowIfNull(sizes);
+        this.drawResponse!.StatusCode.Should().Be(HttpStatusCode.OK, "a short group or field warns, it is never refused");
+        var expected = sizes.Split(',').Select(size => int.Parse(size, System.Globalization.CultureInfo.InvariantCulture)).ToArray();
+
+        var rounds = (await CompetitionPhaseAsync()).Rounds;
+        rounds.Should().HaveCount(this.namedTaskRefs.Count);
+        rounds.Should().AllSatisfy(round =>
+            round.TaskRounds.Single().Groups.Select(g => g.CompetitorRefs.Length).Should().Equal(expected));
+    }
+
+    [Then(@"^the draw warns once a round that (groups|a field) of (\d+) (?:are|is) below the class minimum of (\d+)$")]
+    public async Task ThenTheDrawWarnsOnceARound(string shortOf, int size, int minimum)
+    {
+        var code = shortOf == "groups" ? "drawPhase.groupBelowClassMinimum" : "drawPhase.fieldTooSmall";
+        using var document = System.Text.Json.JsonDocument.Parse(
+            await this.drawResponse!.Content.ReadAsStringAsync(Xunit.TestContext.Current.CancellationToken));
+        document.RootElement.TryGetProperty("warnings", out var warningsElement).Should().BeTrue();
+        this.sizeWarnings = [.. System.Text.Json.JsonSerializer
+            .Deserialize<IReadOnlyList<Advisory>>(warningsElement.GetRawText(), ApiClient.Options)!
+            .Where(w => w.Code == code)];
+
+        this.sizeWarnings.Select(w => w.Message.Split(':')[0]).Should().Equal(
+            this.namedTaskRefs.Select((task, index) => $"Round {index + 1} ('{task}')"));
+        this.sizeWarnings.Should().OnlyContain(w => w.Message.Contains($"({size})") && w.Message.Contains($"({minimum})"));
+    }
+
+    [Then("^the competition still shows those warnings$")]
+    public async Task ThenTheCompetitionStillShowsThoseWarnings()
+    {
+        var phase = await CompetitionPhaseAsync();
+        phase.Warnings.Where(w => w.Code == this.sizeWarnings[0].Code).Should().BeEquivalentTo(this.sizeWarnings);
+    }
+
+    private async Task<Phase> CompetitionPhaseAsync()
+    {
+        var view = await ApiClient.GetAsync<CompetitionView>(Client, new Uri($"/competition?id={this.competitionId.Value}", UriKind.RelativeOrAbsolute));
+        return view.Competition.Phases.Single();
     }
 
     [Then("^each round is scheduled with its named task$")]
     public async Task ThenEachRoundIsScheduledWithItsNamedTask()
     {
-        var view = await ApiClient.GetAsync<CompetitionView>(Client, new Uri($"/competition?id={this.competitionId.Value}", UriKind.RelativeOrAbsolute));
-        var rounds = view.Competition.Phases.Single().Rounds.OrderBy(r => r.Ordinal).ToList();
+        var phase = await CompetitionPhaseAsync();
+        var rounds = phase.Rounds.OrderBy(r => r.Ordinal).ToList();
 
         rounds.Should().HaveCount(this.namedTaskRefs.Count);
         rounds.Select(r => r.TaskRounds.Single().TaskRef).Should().BeEquivalentTo(this.namedTaskRefs, o => o.WithStrictOrdering());

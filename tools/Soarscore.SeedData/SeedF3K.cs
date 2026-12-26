@@ -27,7 +27,7 @@ internal static class SeedF3K
         Metrics = FlightMetrics,
         Flights = new LastFlight(),                                            // "only the last flight is taken into account"
         Timing = new() { Kind = WorkingTimeKind.Fixed, WorkingTime = NumberOrParam.Param("workingTime.A") },
-        Group = new() { MinPerGroup = 5 },                                     // F3K.9.1
+        Group = new() { MinPerGroup = 5, MinEnforcement = MinEnforcement.Should },  // F3K.9.1 requires at least 5 in a group; Should records NZ club practice, not the rule
         Normalise = new()
         {
             Direction = NormalisationDirection.HigherIsBetter,

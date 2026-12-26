@@ -37,6 +37,8 @@
 ### 1. Publish F3K's real class definition.
 ### Actual response in this run: 200, body
 ###   "f049fcea21944528de98792dda60e9b7152d32380f06f7e93306c6775b612098"
+### The hash is of the F3K definition as it stood on that run; a re-run with the
+### regenerated body returns a different one.
 POST {{baseUrl}}/publish-class-definition
 Content-Type: application/json
 

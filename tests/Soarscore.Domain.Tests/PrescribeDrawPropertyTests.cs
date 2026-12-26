@@ -18,7 +18,10 @@ public class PrescribeDrawPropertyTests
 
     private static readonly ClassDefinition F3K = Corpus.All[0].Definition;
 
-    // SeedF3K's Group.MinPerGroup literal (F3K.9.1).
+    // A Shall minimum, so a group below it is a rejection with its own code.
+    private static readonly ClassDefinition ShallF3K = F3KSeedMinimumTests.WithShallMinimums(F3K);
+
+    // The F3K minimum group size, F3K.9.1: a group must consist of at least 5 competitors.
     private const int MinPerGroupFloor = 5;
 
     private static readonly string[] CatalogueHead = ["A", "B", "C"];
@@ -233,19 +236,19 @@ public class PrescribeDrawPropertyTests
             var taskRefs = CatalogueHead.Take(t.rounds).ToImmutableArray();
             var ids = Enumerable.Range(0, t.fieldSize).Select(_ => CompetitorId.New()).ToArray();
 
-            var source = Registered(F3K, ids);
+            var source = Registered(ShallF3K, ids);
             var drawn = source.DrawPhase(t.rounds, taskRefs, Now);
             drawn.IsSuccess.Should().BeTrue(drawn.Code ?? "generation succeeded");
 
             // Non-vacuity: the unmutated feedback must be legal, or rejecting
             // a mutant proves nothing.
-            var pristine = Registered(F3K, ids);
+            var pristine = Registered(ShallF3K, ids);
             pristine.PrescribeDraw(FeedBack(drawn.Value), "property", Now).IsSuccess
                 .Should().BeTrue("the base prescription must be legal before mutating it");
 
             var (mutated, withdrawnId) = Mutate(drawn.Value, t.mutation, t.seed);
 
-            var target = Registered(F3K, ids);
+            var target = Registered(ShallF3K, ids);
             if (withdrawnId is { } victim)
             {
                 var withdrawal = target.WithdrawCompetitor(victim, Now);
@@ -271,7 +274,7 @@ public class PrescribeDrawPropertyTests
         var taskRefs = ImmutableArray.Create("A", "B");
         var ids = Enumerable.Range(0, fieldSize).Select(_ => CompetitorId.New()).ToArray();
 
-        var source = Registered(F3K, ids);
+        var source = Registered(ShallF3K, ids);
         var drawn = source.DrawPhase(2, taskRefs, Now);
         drawn.IsSuccess.Should().BeTrue();
 
@@ -281,7 +284,7 @@ public class PrescribeDrawPropertyTests
         {
             var (mutated, withdrawnId) = Mutate(drawn.Value, mutation, seed: ((int)mutation + 1) * 13);
 
-            var target = Registered(F3K, ids);
+            var target = Registered(ShallF3K, ids);
             if (withdrawnId is { } victim)
             {
                 var withdrawal = target.WithdrawCompetitor(victim, Now);

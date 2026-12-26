@@ -204,7 +204,8 @@
             }
           },
           "group": {
-            "minPerGroup": 5
+            "minPerGroup": 5,
+            "minEnforcement": "Should"
           },
           "flightValidWhen": {
             "$kind": "allOf",
@@ -285,7 +286,8 @@
             "maxLaunches": 2
           },
           "group": {
-            "minPerGroup": 5
+            "minPerGroup": 5,
+            "minEnforcement": "Should"
           },
           "flightValidWhen": {
             "$kind": "allOf",
@@ -366,7 +368,8 @@
             "workingTime": 600
           },
           "group": {
-            "minPerGroup": 5
+            "minPerGroup": 5,
+            "minEnforcement": "Should"
           },
           "flightValidWhen": {
             "$kind": "allOf",
@@ -453,7 +456,8 @@
             "workingTime": 600
           },
           "group": {
-            "minPerGroup": 5
+            "minPerGroup": 5,
+            "minEnforcement": "Should"
           },
           "flightValidWhen": {
             "$kind": "allOf",
