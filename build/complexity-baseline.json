@@ -666,7 +666,7 @@
     },
     "src/Soarscore.Domain/Competitions/Teams.cs": {
       "cyclomatic": 2,
-      "lines": 102
+      "lines": 78
     },
     "src/Soarscore.Domain/Entries/Entry.Amend.cs": {
       "cyclomatic": 6,

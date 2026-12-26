@@ -334,7 +334,7 @@ not by test).
 - **Re-triage of `ProtectedPair`:** `<= 0` to `< 0` is equivalent (equal ids give
   the same pair) and is accepted in `build/mutation-accepted.json`. `<= 0` to
   `> 0` is not: it makes `A` the larger id, and no test checks that `A` is the
-  smaller. It stays counted and is in `kanban/in-progress/team-id-parsing-tests.md`.
+  smaller. It stays counted and is in `kanban/completed/team-id-parsing-tests.md`.
 - **Acceptance criterion 3 shown (new code):** an untested `count > 3` method added
   to `UnorderedPairs.cs` made the gate fail, 2 against 0, naming
   `UnorderedPairs.cs:20 NoCoverage Comparison 'count > 3' -> 'count >= 3'` and
@@ -343,7 +343,7 @@ not by test).
   accepted-mutants file, and that accepted and stale entries behave as above.
 - **Not shown:** the removed-assertion variant of criterion 3, and a clean-clone run
   (the first run restores Mutato from NuGet).
-- **WI-5:** done. Stubs: `kanban/in-progress/team-id-parsing-tests.md` (seven
+- **WI-5:** done. Stubs: `kanban/completed/team-id-parsing-tests.md` (seven
   `Teams.cs` mutants). Superseded 2026-12-20: the full baseline survivors are
   recorded in the `test-gaps` story.
 

@@ -61,3 +61,11 @@ Not corpus-affecting: pairing, the draw and scoring are unchanged.
 - The new property test fails if `ProtectedPair` puts the larger id in `A`.
 - The mutation gate reports no unkilled mutant in `Teams.cs`, and
   `build/mutation-baseline.json` records 0 for it.
+
+## Outcome (2026-12-27)
+- WI-1, WI-2 and WI-3 are done as planned; `Teams.cs` went from 7 unkilled mutants to 0.
+- Added beyond the plan: `tests/Soarscore.Domain.Tests/TeamIdTextTests.cs`. With
+  the parsers gone, the mutation gate reported two unkilled `ToString` mutants, one
+  per id. WI-1 keeps `ToString` and the last criterion needs 0, so each id now has a
+  test that it prints as its bare Guid. Why the earlier recorded runs did not list
+  these two is not known.
