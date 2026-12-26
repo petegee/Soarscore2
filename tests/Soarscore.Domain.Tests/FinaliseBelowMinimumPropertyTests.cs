@@ -71,7 +71,8 @@ public class FinaliseBelowMinimumPropertyTests
     public void The_generator_reaches_every_class_of_case()
     {
         var seen = new System.Collections.Concurrent.ConcurrentDictionary<string, bool>();
-        Cases.Sample(c => seen[Classification(c)] = true);
+        // "Tasks unmet" alone is about one case in 27, so the default 100 samples can miss it.
+        Cases.Sample(c => seen[Classification(c)] = true, iter: 2_000);
 
         seen.Keys.Should().BeEquivalentTo("nothing flown", "both unmet", "rounds unmet", "tasks unmet", "all met");
     }
