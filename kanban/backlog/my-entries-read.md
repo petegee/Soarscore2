@@ -17,4 +17,4 @@ one read per competition. No screen asks for this yet.
 
 - Confirm with the owner that the UI still wants a cross-competition catch-up
   list.
-- Do `kanban/backlog/my-competitions-read.md` first: it may be enough.
+- Do `kanban/in-progress/my-competitions-read.md` first: it may be enough.

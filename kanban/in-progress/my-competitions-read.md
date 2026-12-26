@@ -1,5 +1,7 @@
 # Story — One read for the competitions I am a competitor in
 
+**Started:** 2026-12-27
+
 **Raised:** 2026-12-27 (hand-over `ss_my-competitions-read` from SoarscoreUI, raised there 2026-11-12)
 
 ## What
