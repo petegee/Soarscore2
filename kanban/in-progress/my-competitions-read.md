@@ -32,6 +32,15 @@ with 40 past competitions means about 40 reads to open the list.
     It serves only the capture policy today
     (`ICompetitionsQuery.FindCompetitorForPersonAsync`).
   - No event removes a competitor: a registration is either live or withdrawn.
+- **Audit corrections (owner approved, 2026-12-28):**
+  - The glossary says a competitor who pulls out before the draw is accepted is
+    removed; the code records a withdrawal. This story follows the code, so that
+    competition stays in the list, flagged withdrawn. The docs mismatch is in
+    `kanban/tech-debt.md`.
+  - `CompetitionCompetitorRow`'s header says it is never served to list views.
+    The read returns its own response record and that comment is corrected.
+  - The test plan now fixes the row order and covers the signed-out caller, the
+    unlinked caller and the OpenAPI entry.
 - **Two corrections to the hand-over:**
   - It says "competitor entry". In the glossary a **Competitor** is a person's
     participation in a competition; an **Entry** is one turn within a group.
@@ -77,19 +86,25 @@ Not corpus-affecting.
   - Another person's registrations never change the caller's list.
   - A caller with no linked person gets an empty list, not an error.
   - The list is the same whatever roles the caller holds.
-  - Two reads of the same state return the same rows in the same order.
-  - The read gives the same rows on both stores.
+  - Rows are ordered by competition reference, so two reads of the same state
+    return the same list.
+  - The read gives the same rows, in the same order, on both stores.
 - **Scenarios:**
   - `FindingMyCompetitions.feature`: "I see the competitions I am entered in, past and future"
   - `FindingMyCompetitions.feature`: "A competition I have withdrawn from is shown as withdrawn"
   - `FindingMyCompetitions.feature`: "Another pilot's competitions are not in my list"
   - `FindingMyCompetitions.feature`: "Someone who is in no competition sees an empty list"
   - `FindingMyCompetitions.feature`: "An organiser who also flies sees only the competitions they fly in"
+  - `FindingMyCompetitions.feature`: "Someone who is not signed in is refused"
+- **Other tests:** a handler test for the caller with no linked person (and an
+  HTTP check if such a sign-in is easy to set up), and an OpenAPI test that the
+  read is published, like `CompetitionPenaltiesOpenApiTests`.
 
 ## Work items
 
 - **WI-1** — Add the "my competitions" query and its handler, reading the
-  competitor rows for the caller's person. User: Pilot.
+  competitor rows for the caller's person. Return a new response record, never
+  `CompetitionCompetitorRow`, and correct that row's header comment. User: Pilot.
 - **WI-2** — Answer it from both stores, with a store-backed test.
 - **WI-3** — Map it as a GET query, give it its authorisation policy row, and
   publish it in the OpenAPI document.

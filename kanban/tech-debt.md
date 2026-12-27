@@ -267,3 +267,4 @@ the discharging story and git history are the record.
   differ from their seeds in `tools/Soarscore.SeedData/json/`. The walkthroughs beside
   them publish these copies, so a re-run tests old class rules. Regenerating them edits
   `docs/`, so it needs the owner's approval.
+- [ ] Docs say an early pull-out removes the competitor. `docs/soaring-domain-glossary.md` (Competitor) and `docs/aggregate-roots.md` (field freeze) say a pilot who pulls out before the draw is accepted is removed, but `WithdrawCompetitor` records a withdrawal at any time and no event removes anyone. Correcting the docs needs the owner's approval.
