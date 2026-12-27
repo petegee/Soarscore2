@@ -21,4 +21,9 @@ public interface ICompetitionsQuery
     /// policy denies. Read model only.
     /// </summary>
     Task<CompetitorLookup?> FindCompetitorForPersonAsync(CompetitionId competitionRef, PersonId personId, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Every competitor registration a person holds, withdrawn ones included, in no promised order.
+    /// </summary>
+    Task<IReadOnlyList<CompetitionCompetitorRow>> FindCompetitorRowsForPersonAsync(PersonId personId, CancellationToken cancellationToken = default);
 }

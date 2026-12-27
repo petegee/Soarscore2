@@ -161,6 +161,7 @@ internal static class Composition
         builder.Services.AddScoped<ICommandHandler<RecordReflightRuling, CompetitionId>, RecordReflightRulingHandler>();
         builder.Services.AddScoped<ICommandHandler<RecordTieBreakOutcome, CompetitionId>, RecordTieBreakOutcomeHandler>();
         builder.Services.AddScoped<IQueryHandler<FindCompetitions, IReadOnlyList<CompetitionSummary>>, FindCompetitionsHandler>();
+        builder.Services.AddScoped<IQueryHandler<FindMyCompetitions, IReadOnlyList<MyCompetition>>, FindMyCompetitionsHandler>();
         builder.Services.AddScoped<IQueryHandler<GetCompetition, CompetitionView>, GetCompetitionHandler>();
         builder.Services.AddScoped<IQueryHandler<GetCompetitionEventLog, CompetitionEventLogView>, GetCompetitionEventLogHandler>();
         builder.Services.AddScoped<IQueryHandler<GetCompetitionPenalties, IReadOnlyList<CompetitionPenaltyView>>, GetCompetitionPenaltiesHandler>();

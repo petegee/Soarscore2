@@ -195,6 +195,68 @@ public abstract class CompetitorEventStoreTests<TFixture>(TFixture fixture) : IC
         inSecond.CompetitorRef.Should().Be(secondId.Value);
     }
 
+    private sealed record PersonUser(PersonId? PersonId) : ICurrentUser
+    {
+        public bool IsAuthenticated => true;
+
+        public IReadOnlyList<PersonRole> Roles => [];
+
+        public string? Provider => null;
+
+        public string? Subject => null;
+
+        public string? Email => null;
+
+        public bool EmailVerified => false;
+
+        public string? Name => null;
+
+        public bool HasRole(PersonRole role) => false;
+
+        public Actor Actor => Actor.Anonymous;
+    }
+
+    private static readonly string[] MyCompetitionClasses = ["20-f3b", "79-nz-c-premier-duration", "81-nz-m-ndc"];
+
+    [Fact]
+    public async Task FindMyCompetitions_lists_only_the_persons_registrations_in_competition_reference_order()
+    {
+        ClassDefinition[] definitions =
+        [
+            .. MyCompetitionClasses.Select(name => Corpus.All.Single(c => c.FileName == name).Definition),
+        ];
+        var competitions = new List<CompetitionId>();
+        foreach (var definition in definitions)
+        {
+            competitions.Add(await CreateCompetitionAsync(fixture, definition, "My Competitions"));
+        }
+
+        var person = await RegisterPersonAsync(fixture, "pilot-mine@example.com");
+        var other = await RegisterPersonAsync(fixture, "pilot-not-mine@example.com");
+
+        var registerHandler = new RegisterCompetitorHandler(fixture.EventStore, TimeProvider.System, TestActor.CurrentUser);
+        var live = await registerHandler.HandleAsync(new RegisterCompetitor(competitions[0], person), TestContext.Current.CancellationToken);
+        var withdrawing = await registerHandler.HandleAsync(new RegisterCompetitor(competitions[1], person), TestContext.Current.CancellationToken);
+        var theirs = await registerHandler.HandleAsync(new RegisterCompetitor(competitions[2], other), TestContext.Current.CancellationToken);
+        live.IsSuccess.Should().BeTrue();
+        withdrawing.IsSuccess.Should().BeTrue();
+        theirs.IsSuccess.Should().BeTrue();
+
+        var withdrawHandler = new WithdrawCompetitorHandler(fixture.EventStore, TimeProvider.System, TestActor.CurrentUser);
+        var withdrawn = await withdrawHandler.HandleAsync(new WithdrawCompetitor(competitions[1], withdrawing.Value), TestContext.Current.CancellationToken);
+        withdrawn.IsSuccess.Should().BeTrue();
+
+        var handler = new FindMyCompetitionsHandler(new PersonUser(person), fixture.CompetitionsQuery);
+        var mine = await handler.HandleAsync(new FindMyCompetitions(), TestContext.Current.CancellationToken);
+
+        mine.IsSuccess.Should().BeTrue();
+        mine.Value.Should().Equal(new[]
+        {
+            new MyCompetition(competitions[0], live.Value, Withdrawn: false),
+            new MyCompetition(competitions[1], withdrawing.Value, Withdrawn: true),
+        }.OrderBy(row => row.CompetitionRef.Value));
+    }
+
     [Fact]
     public async Task Competitions_read_model_dropped_and_fully_replayed_with_competitor_events_present_lands_identical()
     {

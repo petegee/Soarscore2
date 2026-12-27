@@ -124,6 +124,14 @@ internal sealed class FakeCompetitionsQuery : ICompetitionsQuery
 
     public Task<CompetitorLookup?> FindCompetitorForPersonAsync(CompetitionId competitionRef, PersonId personId, CancellationToken cancellationToken = default) =>
         Task.FromResult(this.competitors.GetValueOrDefault((competitionRef, personId)));
+
+    public Task<IReadOnlyList<CompetitionCompetitorRow>> FindCompetitorRowsForPersonAsync(PersonId personId, CancellationToken cancellationToken = default) =>
+        Task.FromResult<IReadOnlyList<CompetitionCompetitorRow>>(
+        [
+            .. this.competitors
+                .Where(c => c.Key.PersonRef == personId)
+                .Select(c => new CompetitionCompetitorRow(c.Value.CompetitorRef, c.Key.CompetitionRef, personId, c.Value.WithdrawnAt)),
+        ]);
 }
 
 /// <summary>Hand-written fake (LADR-0003 "Doubles") — resolves handlers from a fixed dictionary, no real DI container.</summary>
