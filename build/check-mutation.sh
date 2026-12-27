@@ -113,8 +113,8 @@ printf '%s\n' "${files[@]}" > "$work/scope.txt"
 echo "Mutating ${#files[@]} file(s):"; sed 's/^/  /' "$work/scope.txt"
 
 # One fixed seed and one thread: a random seed lets a failing property kill any mutant.
-# Left out: one test class hangs the coverage pass, the other asserts timing.
-excluded=PhaseDrawTimingTests,F3BSeedMinimumAndPenaltyTests
+# Left out: test classes that stall the coverage pass or assert timing.
+excluded=PhaseDrawTimingTests,F3BSeedMinimumAndPenaltyTests,F3KSeedMinimumTimingTests
 limit="${SOARSCORE_MUTATION_TIMEOUT:-3000}" # seconds, per project
 
 # mutate <output dir> <file>...: mutates the files per project into <output dir>/<project>
