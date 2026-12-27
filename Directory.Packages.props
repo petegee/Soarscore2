@@ -47,7 +47,7 @@
          rather than float independently (LADR-0003 "all versions pinned").
          Referenced directly by Soarscore.Api: the mock persona seeder mints
          tokens with JsonWebTokenHandler, not only validates them. -->
-    <PackageVersion Include="Microsoft.IdentityModel.JsonWebTokens" Version="8.23.0" />
+    <PackageVersion Include="Microsoft.IdentityModel.JsonWebTokens" Version="8.26.0" />
     <!-- Transitive via Fisher, pinned to match rather than float independently
          (LADR-0003 "all versions pinned"). Referenced directly by
          Soarscore.Infrastructure for the same reason Npgsql is — see its comment. -->
