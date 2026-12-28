@@ -321,6 +321,9 @@
     "src/Soarscore.Application/Queries/Competitions/FindCompetitions.cs": {
       "duplicates": 0
     },
+    "src/Soarscore.Application/Queries/Competitions/FindMyCompetitions.cs": {
+      "duplicates": 0
+    },
     "src/Soarscore.Application/Queries/Competitions/GetCompetition.cs": {
       "duplicates": 0
     },

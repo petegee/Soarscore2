@@ -149,6 +149,9 @@ public sealed class CorsPreflightSmokeTests
 
         public Task<CompetitorLookup?> FindCompetitorForPersonAsync(CompetitionId competitionRef, PersonId personId, CancellationToken cancellationToken = default) =>
             throw new InvalidOperationException("boom");
+
+        public Task<IReadOnlyList<CompetitionCompetitorRow>> FindCompetitorRowsForPersonAsync(PersonId personId, CancellationToken cancellationToken = default) =>
+            throw new InvalidOperationException("boom");
     }
 
     private static HttpRequestMessage Preflight(string path, string? origin = null)

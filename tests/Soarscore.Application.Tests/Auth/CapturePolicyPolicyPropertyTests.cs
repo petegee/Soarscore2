@@ -213,6 +213,10 @@ public class CapturePolicyPolicyPropertyTests
         public Task<CompetitorLookup?> FindCompetitorForPersonAsync(
             CompetitionId competitionRef, PersonId personId, CancellationToken cancellationToken = default) =>
             throw new InvalidOperationException("The competitor lookup must not run for an unlinked identity.");
+
+        public Task<IReadOnlyList<CompetitionCompetitorRow>> FindCompetitorRowsForPersonAsync(
+            PersonId personId, CancellationToken cancellationToken = default) =>
+            throw new NotSupportedException();
     }
 
     /// <summary>

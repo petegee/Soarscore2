@@ -90,6 +90,7 @@ public static class DocumentedPolicyTable
         [typeof(FindTapes)] = "A",
         [typeof(GetTape)] = "A",
         [typeof(FindCompetitions)] = "A",
+        [typeof(FindMyCompetitions)] = "A",
         [typeof(GetCompetition)] = "A",
         [typeof(GetCompetitionEventLog)] = "O",
         [typeof(GetCompetitionPenalties)] = "A",

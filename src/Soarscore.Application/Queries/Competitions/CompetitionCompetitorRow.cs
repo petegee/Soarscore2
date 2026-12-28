@@ -1,5 +1,5 @@
-// One row per competitor, so the capture policy can map a person to a competitor without
-// widening list rows with person data. Never served to list views.
+// One row per competitor, so a person maps to a competitor without widening list rows with
+// person data. A response carries its own record, never this row.
 
 using Soarscore.Domain.Competitions;
 using Soarscore.Domain.People;

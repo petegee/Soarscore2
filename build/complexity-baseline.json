@@ -42,7 +42,7 @@
     },
     "src/Soarscore.Api/Composition.cs": {
       "cyclomatic": 5,
-      "lines": 391
+      "lines": 392
     },
     "src/Soarscore.Api/Program.cs": {
       "cyclomatic": 1,
@@ -50,7 +50,7 @@
     },
     "src/Soarscore.Api/Queries/Queries.cs": {
       "cyclomatic": 1,
-      "lines": 52
+      "lines": 53
     },
     "src/Soarscore.Api/Routing/EndpointRouteBuilderExtensions.cs": {
       "cyclomatic": 21,
@@ -90,7 +90,7 @@
     },
     "src/Soarscore.Application/Auth/CommandPolicyTable.cs": {
       "cyclomatic": 1,
-      "lines": 120
+      "lines": 121
     },
     "src/Soarscore.Application/Auth/CommandScopes.cs": {
       "cyclomatic": 1,
@@ -428,6 +428,10 @@
       "cyclomatic": 1,
       "lines": 13
     },
+    "src/Soarscore.Application/Queries/Competitions/FindMyCompetitions.cs": {
+      "cyclomatic": 2,
+      "lines": 29
+    },
     "src/Soarscore.Application/Queries/Competitions/GetCompetition.cs": {
       "cyclomatic": 2,
       "lines": 25
@@ -462,7 +466,7 @@
     },
     "src/Soarscore.Application/Queries/Competitions/ICompetitionsQuery.cs": {
       "cyclomatic": 1,
-      "lines": 19
+      "lines": 23
     },
     "src/Soarscore.Application/Queries/Competitions/PairwiseCoOccurrence.cs": {
       "cyclomatic": 5,
@@ -858,7 +862,7 @@
     },
     "src/Soarscore.Infrastructure/Competitions/DocumentCompetitionsQuery.cs": {
       "cyclomatic": 3,
-      "lines": 43
+      "lines": 50
     },
     "src/Soarscore.Infrastructure/Entries/DocumentEntryQuery.cs": {
       "cyclomatic": 7,

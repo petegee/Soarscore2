@@ -10,7 +10,7 @@ using HttpStatusCode = System.Net.HttpStatusCode;
 namespace Soarscore.Acceptance.Tests.Steps;
 
 [Binding]
-public sealed class TaskRoundEntriesAccessSteps(CapturePolicyState state)
+public sealed class TaskRoundEntriesAccessSteps(CapturePolicyState state, RefusedReadState refusal)
 {
     private readonly CapturePolicyState state = state;
 
@@ -29,7 +29,7 @@ public sealed class TaskRoundEntriesAccessSteps(CapturePolicyState state)
     [When(@"^an anonymous caller reads the entries of round (\d+)'s task-round$")]
     public async Task WhenAnAnonymousCallerReadsTheEntriesOfRoundsTaskRound(int roundOrdinal)
     {
-        this.response = await AuthApi.GetAnonymousAsync(PathFor(roundOrdinal));
+        refusal.Response = await AuthApi.GetAnonymousAsync(PathFor(roundOrdinal));
     }
 
     [Then("^the read returns that entry$")]
@@ -45,7 +45,7 @@ public sealed class TaskRoundEntriesAccessSteps(CapturePolicyState state)
     [Then("^the read is refused as not signed in$")]
     public async Task ThenTheReadIsRefusedAsNotSignedIn()
     {
-        this.response!.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
-        (await AuthApi.ProblemTitleAsync(this.response)).Should().Be("auth.notAuthenticated");
+        refusal.Response!.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+        (await AuthApi.ProblemTitleAsync(refusal.Response)).Should().Be("auth.notAuthenticated");
     }
 }

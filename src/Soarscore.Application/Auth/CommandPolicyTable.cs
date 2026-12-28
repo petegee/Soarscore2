@@ -93,6 +93,7 @@ public static class CommandPolicyTable
         [typeof(FindTapes)] = new AuthenticatedPolicy(),
         [typeof(GetTape)] = new AuthenticatedPolicy(),
         [typeof(FindCompetitions)] = new AuthenticatedPolicy(),
+        [typeof(FindMyCompetitions)] = new AuthenticatedPolicy(),
         [typeof(GetCompetition)] = new AuthenticatedPolicy(),
         [typeof(GetCompetitionEventLog)] = new OrganiserPolicy(),
         // Any signed-in caller reads the list: the Contest Director and pilots see the same penalties.

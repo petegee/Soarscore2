@@ -34,6 +34,7 @@ internal static class QueryEndpoints
         app.MapQuery<GetTape, TapeView>("/tape");
 
         app.MapQuery<FindCompetitions, IReadOnlyList<CompetitionSummary>>("/competitions");
+        app.MapQuery<FindMyCompetitions, IReadOnlyList<MyCompetition>>("/my-competitions");
         app.MapQuery<GetCompetition, CompetitionView>("/competition");
         app.MapQuery<GetCompetitionEventLog, CompetitionEventLogView>("/competition-event-log");
         app.MapQuery<GetCompetitionPenalties, IReadOnlyList<CompetitionPenaltyView>>("/competition-penalties");

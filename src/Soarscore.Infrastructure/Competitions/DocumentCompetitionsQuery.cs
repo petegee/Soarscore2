@@ -48,4 +48,12 @@ public sealed class DocumentCompetitionsQuery(IDocumentSessionFactory sessions) 
             .Select(r => new CompetitorLookup(r.Id, r.WithdrawnAt))
             .SingleOrDefault();
     }
+
+    // Ids filtered in memory, as above.
+    public async Task<IReadOnlyList<CompetitionCompetitorRow>> FindCompetitorRowsForPersonAsync(PersonId personId, CancellationToken cancellationToken = default)
+    {
+        await using var session = sessions.QuerySession();
+        var all = await session.Query<CompetitionCompetitorRow>().ToListAsync(cancellationToken);
+        return [.. all.Where(r => r.PersonRef == personId)];
+    }
 }
