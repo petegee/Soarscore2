@@ -76,7 +76,7 @@
          SwaggerGen document. Reverses half of LADR-0003's "API documentation"
          row (UI yes, but still one spec generator). MIT; no Microsoft.OpenApi
          dependency, so it composes with the 2.7.5 security pin above. -->
-    <PackageVersion Include="Swashbuckle.AspNetCore.SwaggerUI" Version="10.3.1" />
+    <PackageVersion Include="Swashbuckle.AspNetCore.SwaggerUI" Version="11.0.1" />
     <!-- capture-a-score-steel-thread-plan.md WI-13, LADR-0003's Reqnroll entry:
          Gherkin/BDD over xunit.v3 — repo's xunit.v3 3.2.2 / xunit.runner.visualstudio
          3.1.5 satisfy the ≥3.0.2 floor Reqnroll.xunit.v3 3.3.4 declares. -->
